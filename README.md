@@ -16,7 +16,7 @@ Play directly in your browser, without downloading an APK or creating an
 account. On supported browsers, Beat Blobs can also be installed as a PWA.
 
 [Source on GitHub](https://github.com/quadpunk/Beatblobs-public) ·
-[Android builds]([https://github.com/quadpunk/Beatblobs-public/actions](https://github.com/quadpunk/Beatblobs-public/releases/tag/Beatblobs)) ·
+[Android builds](https://github.com/quadpunk/Beatblobs-public/actions](https://github.com/quadpunk/Beatblobs-public/releases/tag/Beatblobs)) ·
 [Run locally](#run-the-web-version) ·
 [Game features](#game-features) ·
 [Licensing](#licensing)
