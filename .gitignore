@@ -1,0 +1,22 @@
+.gradle/
+build/
+app/build/
+local.properties
+.idea/
+*.iml
+
+# Never commit private chart collections, signing keys or local song exports.
+**/mididb/
+**/charts-db.json
+*.mid
+*.midi
+*.sng
+*.chart
+*.apk
+*.aab
+*.jks
+*.keystore
+*.p12
+.env
+.env.*
+key.properties

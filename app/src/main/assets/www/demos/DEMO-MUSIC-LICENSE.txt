@@ -1,0 +1,17 @@
+Beat my guitar – original demo recording
+
+Copyright (c) 2026 the creator of Beat my guitar (Beat Blobs project owner).
+All rights reserved except for the limited permission below.
+
+The original recording (beat-my-guitar.mp3) and its companion demo analysis
+(long-demo-analysis.json) may be copied, redistributed, and played as the
+bundled, unmodified Long Demo within the Beat Blobs game and its
+redistributed versions, with this notice retained.
+
+No general license to use, modify, remix, sell, sublicense or redistribute
+the recording separately from the game is granted. All other rights
+remain with the creator. This demo recording and its companion analysis
+are not covered by the MIT license for the game code.
+
+For additional permission, contact the project owner through the project's
+GitHub repository.

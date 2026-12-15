@@ -1,0 +1,212 @@
+package se.beatblobs.app;
+
+import android.app.Activity;
+import android.content.ClipData;
+import android.content.Intent;
+import android.content.pm.ApplicationInfo;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.view.View;
+import android.view.WindowInsets;
+import android.view.WindowInsetsController;
+import android.view.WindowManager;
+import android.webkit.ValueCallback;
+import android.webkit.JavascriptInterface;
+import android.webkit.WebChromeClient;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.widget.Toast;
+
+import androidx.webkit.WebViewAssetLoader;
+
+/**
+ * Beat Blobs som Android-app: spelet (HTML/JS) ligger i appens assets och visas i en WebView i helskärm.
+ * Filerna serveras via https://appassets.androidplatform.net/ så att fetch, workers och IndexedDB fungerar som på webben.
+ * MIDI går via Androids eget MIDI-stöd (MidiBridge) eftersom WebView saknar Web MIDI.
+ */
+public class MainActivity extends Activity {
+    private static final int FILE_REQ = 4711;
+    private static final String START_URL = "https://appassets.androidplatform.net/assets/www/index.html";
+
+    private WebView web;
+    private MidiBridge midi;
+    private HapticBridge haptics;
+    private ValueCallback<Uri[]> fileCallback;
+    private long lastBack = 0;
+    private volatile boolean swedish = false;
+
+    /** Only receives the web game's language choice for our native prompts. */
+    public final class LanguageBridge {
+        @JavascriptInterface
+        public void setLanguage(String language) {
+            swedish = "sv".equals(language);
+        }
+    }
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+
+        if ((getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0) {
+            WebView.setWebContentsDebuggingEnabled(true); // felsök med chrome://inspect
+        }
+
+        final WebViewAssetLoader loader = new WebViewAssetLoader.Builder()
+                .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this))
+                .build();
+
+        web = new WebView(this);
+        web.setBackgroundColor(0xFF1B1140);
+        setContentView(web);
+        // USB/Bluetooth keyboards deliver ordinary key events to the WebView.
+        web.setFocusable(true);
+        web.setFocusableInTouchMode(true);
+        web.requestFocus();
+
+        WebSettings s = web.getSettings();
+        s.setJavaScriptEnabled(true);
+        s.setDomStorageEnabled(true);
+        s.setDatabaseEnabled(true);
+        s.setMediaPlaybackRequiresUserGesture(false);
+        s.setAllowFileAccess(false);
+        s.setAllowContentAccess(true);
+        s.setLoadWithOverviewMode(true);
+        s.setUseWideViewPort(true);
+        s.setSupportZoom(false);
+
+        web.setWebViewClient(new WebViewClient() {
+            @Override
+            public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+                return loader.shouldInterceptRequest(request.getUrl());
+            }
+
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                Uri u = request.getUrl();
+                if ("appassets.androidplatform.net".equals(u.getHost())) return false;
+                try { startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (Exception ignored) { }
+                return true;
+            }
+        });
+
+        web.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
+                if (fileCallback != null) fileCallback.onReceiveValue(null);
+                fileCallback = callback;
+                Intent i = new Intent(Intent.ACTION_GET_CONTENT);
+                i.addCategory(Intent.CATEGORY_OPENABLE);
+                i.setType("*/*");
+                i.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, params.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE);
+                try {
+                    startActivityForResult(Intent.createChooser(i, swedish ? "Välj fil" : "Choose file"), FILE_REQ);
+                } catch (Exception e) {
+                    fileCallback = null;
+                    return false;
+                }
+                return true;
+            }
+        });
+
+        midi = new MidiBridge(this, web);
+        web.addJavascriptInterface(midi, "BBNative");
+        haptics = new HapticBridge(this);
+        web.addJavascriptInterface(haptics, "BBHaptics");
+        web.addJavascriptInterface(new LanguageBridge(), "BBLocale");
+        // Använd en ny URL för varje APK-version, utan att rensa IndexedDB eller inställningar.
+        // Samma origin behåller användarens låtar, egna noter och kalibrering.
+        String buildUrl = START_URL;
+        try {
+            buildUrl += "?build=" + getPackageManager().getPackageInfo(getPackageName(), 0).versionCode;
+        } catch (Exception ignored) { }
+        web.loadUrl(buildUrl);
+        hideSystemUi();
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode != FILE_REQ || fileCallback == null) return;
+        Uri[] result = null;
+        if (resultCode == RESULT_OK && data != null) {
+            ClipData clip = data.getClipData();
+            if (clip != null && clip.getItemCount() > 0) {
+                result = new Uri[clip.getItemCount()];
+                for (int i = 0; i < clip.getItemCount(); i++) result[i] = clip.getItemAt(i).getUri();
+            } else if (data.getData() != null) {
+                result = new Uri[]{data.getData()};
+            }
+        }
+        fileCallback.onReceiveValue(result);
+        fileCallback = null;
+    }
+
+    @Override
+    @SuppressWarnings("deprecation")
+    public void onBackPressed() {
+        // Spelet bestämmer: pausa / tillbaka till menyn. Svarar det 0 (huvudmenyn) stänger ett andra tryck appen.
+        web.evaluateJavascript("window.__bbBack?String(window.__bbBack()):'0'", value -> {
+            if (value != null && value.contains("1")) return;
+            long now = System.currentTimeMillis();
+            if (now - lastBack < 2000) {
+                finish();
+            } else {
+                lastBack = now;
+                Toast.makeText(this, swedish ? "Tryck bakåt igen för att avsluta" : "Press back again to exit", Toast.LENGTH_SHORT).show();
+            }
+        });
+    }
+
+    @Override
+    protected void onPause() {
+        if (haptics != null) haptics.setForeground(false);
+        // pausa en pågående låt när appen hamnar i bakgrunden
+        web.evaluateJavascript("try{window.__bbPause&&window.__bbPause()}catch(e){}", null);
+        web.onPause();
+        super.onPause();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (haptics != null) haptics.setForeground(true);
+        web.onResume();
+        hideSystemUi();
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus) hideSystemUi();
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (haptics != null) haptics.setForeground(false);
+        if (midi != null) midi.close();
+        if (web != null) web.destroy();
+        super.onDestroy();
+    }
+
+    @SuppressWarnings("deprecation")
+    private void hideSystemUi() {
+        if (Build.VERSION.SDK_INT >= 30) {
+            getWindow().setDecorFitsSystemWindows(false);
+            WindowInsetsController c = getWindow().getInsetsController();
+            if (c != null) {
+                c.hide(WindowInsets.Type.statusBars() | WindowInsets.Type.navigationBars());
+                c.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+            }
+        } else {
+            getWindow().getDecorView().setSystemUiVisibility(
+                    View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_FULLSCREEN
+                            | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                            | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN);
+        }
+    }
+}
