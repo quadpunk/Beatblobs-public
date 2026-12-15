@@ -7,7 +7,7 @@ songs, build streaks and chase a high score with a touchscreen, computer
 keyboard or connected MIDI controller.
 
 Beat Blobs is available as an Android app and a browser/PWA game. This public
-source edition is based on version **1.1.18** and contains no third-party
+source edition is based on version **1.1.20** and contains no third-party
 commercial song chart collections.
 
 ## [▶ Play Beat Blobs online](https://quadpunk.github.io/Beatblobs-public/)
@@ -46,10 +46,22 @@ for these stills.*
 - **Your sounds:** play the song's drums, use built-in drum samples or load
   your own samples.
 - **Rhythm and feedback:** scores, multipliers, streak effects and haptics
-  on supported platforms.
+  on supported platforms. The Groove boost countdown pauses through gaps
+  without playable notes.
 - **Ready to play:** Short Demo, Long Demo (the original song *Beat my guitar*)
   and practice tracks. New installations default to the song's drums, On Pads
   timing and a metronome for practice tracks; saved selections are respected.
+- **Local high scores & timing analytics:** personal records for full songs,
+  filtered by difficulty, pads, game mode and chart type. See recent runs,
+  weighted accuracy, timing consistency, mean offset, mean absolute timing error,
+  a timing distribution and instrument-by-instrument statistics. No online account
+  or upload is required.
+- **Backup & restore:** save a full local backup of your music, custom charts,
+  samples, practice patterns, settings and scores, or a smaller backup without
+  audio. Restore on Android or in the browser; relink original audio files as
+  needed. Keep the backup file outside the app (Documents or Downloads).
+- **Archive songs:** remove audio to regain storage while retaining your own
+  charts and score history. Reimport a matching recording to reuse your data.
 - **Languages:** English and Swedish, with local storage of songs and settings.
 
 ## Getting started
@@ -58,6 +70,21 @@ for these stills.*
 2. Select your visual style, controls, difficulty and timing target.
 3. Start the song and hit the corresponding pads as the notes reach the target.
 4. Keep your streak alive and improve your score.
+
+## Back up your library
+
+Open **My songs → Backup & restore**, or find it in Settings. Choose a full or
+small backup and save the `.bbbackup` file somewhere you control. A full backup
+includes the original audio, including imported stems and custom samples.
+A small backup contains the library, notes and scores, but not audio or samples.
+
+On a new installation or device, open the same screen, select the backup file
+and review the preview before restoring. Existing songs and samples are
+preserved, matching records retain the best score, and backup settings replace
+current settings. The file is processed locally; Beat Blobs does not upload it.
+If you deliberately choose a cloud-backed file location, that provider manages
+the file. Keep a copy and verify it before uninstalling. Very large backups may
+be limited by browser memory or free disk space.
 
 ## Run the web version
 

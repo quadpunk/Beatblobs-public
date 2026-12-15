@@ -128,6 +128,7 @@ body.adult .ll{text-shadow:0 0 8px currentColor}
       <button class="cy" id="bLongDemo">Long Demo</button>
       <button class="pu" id="bLes">Övningsbanor</button>
       <button class="alt" id="bFree">Fritt spel</button>
+      <button class="alt" id="bStats">High scores</button>
     </div>
     <input type="file" id="file" accept="audio/*,.mp3,.wav,.ogg,.opus,.m4a,.flac,.zip,.sng,.chart,.mid,.midi,.ini" multiple hidden>
     <div id="songname"></div>
@@ -198,17 +199,40 @@ body.adult .ll{text-shadow:0 0 8px currentColor}
     <h2>Mina låtar</h2>
     <div class="small">Låtarna sparas bara här på din enhet, aldrig någon annanstans.</div>
     <div id="libList"></div>
-    <div class="row"><button class="pk" id="bAdd">Lägg till låt (mp3, flac, wav…)</button><button class="alt" id="bLibBack">Tillbaka</button></div>
+    <div class="row"><button class="pk" id="bAdd">Lägg till låt (mp3, flac, wav…)</button><button class="alt" id="bLibStats">High scores</button><button class="alt" id="bLibBack">Tillbaka</button></div>
+    <button class="alt" id="bBackupLib">Säkerhetskopiering</button>
+    <input id="backupRelinkFile" type="file" accept="audio/*,.mp3,.wav,.flac,.ogg,.opus,.m4a,.aac" hidden>
     <div class="lbl">Notbibliotek</div>
     <div class="small" id="cdbInfo"></div>
     <div class="row"><button class="alt" id="bCdb">Importera charts (zip, .sng)</button><button class="alt" id="bCdbDir">Importera mapp</button></div>
     <input type="file" id="cdbFile" accept=".zip,.sng,.chart,.mid,.midi,.ini" multiple hidden><input type="file" id="cdbDir" webkitdirectory multiple hidden>
   </div>
 </div>
+<div id="backup" class="scr">
+  <div class="panel">
+    <h2>Säkerhetskopiering</h2>
+    <div class="small">Spara en fil i Dokument eller Hämtade filer, utanför Beat Blobs. Behåll den även om du avinstallerar appen.</div>
+    <div class="lbl">Skapa säkerhetskopia</div>
+    <button class="pk" id="bBackupFull">Komplett backup</button>
+    <div class="small">Alla egna låtar inklusive ljudfiler, noter, samples, high scores och inställningar.</div>
+    <button class="alt" id="bBackupLight">Liten backup (utan ljud)</button>
+    <div class="small">Noter, låtregister, övningar, high scores och inställningar. Koppla sedan originalens ljudfiler igen.</div>
+    <div class="lbl">Återställ</div>
+    <button class="alt" id="bBackupImport">Öppna backupfil</button>
+    <input id="backupInput" type="file" accept=".bbbackup,application/octet-stream" hidden>
+    <div class="small">Befintliga låtar och samples behålls. Bästa resultat slås ihop. Sparade inställningar ersätter dina nuvarande.</div>
+    <div id="backupStatus" class="small" role="status" aria-live="polite" style="white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55"></div>
+    <button id="bBackupRestore" hidden>Återställ säkerhetskopian</button>
+    <button id="bBackupReload" hidden>Starta om appen</button>
+    <button class="alt" id="bBackupBack">Tillbaka</button>
+  </div>
+</div>
+
 <div id="song" class="scr">
   <div class="panel">
     <h2 id="songT">Låt</h2>
     <div class="small" id="songInfo"></div>
+    <div class="row"><div id="songStatsSummary" class="small"></div><button class="alt" id="bSongStats">Låtstatistik</button></div>
     <div><div class="lbl">Svårighet</div><div class="seg" id="songDiffSeg" role="group" aria-label="Svårighet"><button type="button" data-d="easy">Lätt</button><button type="button" data-d="medium">Mellan</button><button type="button" data-d="adv">Svår</button><button type="button" data-d="hard">Expert</button></div><div class="small" id="songDiffHint" style="margin-top:4px"></div></div>
     <div class="lbl">Noter</div>
     <div class="seg" id="chartSeg"><button data-c="auto">Automatiska</button><button data-c="mine">Mina noter</button></div>
@@ -230,6 +254,59 @@ body.adult .ll{text-shadow:0 0 8px currentColor}
     <div class="small" id="drumInfo"></div>
     <button class="alt" id="bSongSamples" hidden>Redigera egna samples</button>
     <div class="row"><button id="bSongGo">Spela</button><button class="cy" id="bRec">Spela in egna noter</button><button class="alt" id="bSongBack">Tillbaka</button></div>
+  </div>
+</div>
+
+<!-- LOKALA HIGH SCORES OCH TIMINGSTATISTIK -->
+<style>
+#stats .panel{width:min(780px,100%);display:flex;flex-direction:column;gap:12px;padding:18px}
+.statsHead{display:flex;align-items:center;gap:12px;justify-content:space-between}
+.statsHead h2{margin:0;overflow-wrap:anywhere}
+.statsHead button,.statsList button{min-height:40px;padding:7px 12px;font-size:14px}
+#stats .statsFilters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.statsFilters label{display:grid;gap:4px;font-size:12px;opacity:.94}
+.statsFilters select{width:100%;min-height:40px;padding:5px 8px;font-size:14px}
+.statsIntro{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}
+.statsList{display:grid;gap:8px}
+.statsCard{border:1px solid rgba(255,255,255,.15);background:rgba(0,0,0,.26);border-radius:16px;padding:12px;display:grid;gap:8px}
+body.adult .statsCard{border-color:rgba(62,240,255,.23);border-radius:10px;background:rgba(16,14,39,.8)}
+.statsSongRow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center}
+.statsSongRow strong,.statsSongRow small{display:block;overflow-wrap:anywhere}
+.statsSongRow small,.statsSub{font-size:12px;opacity:.82}
+.statsScore{font-size:clamp(20px,4vw,27px);color:var(--cy);font-weight:800;font-variant-numeric:tabular-nums;text-align:right}
+.statsPill{color:var(--cy);font-size:13px;font-weight:650}
+.statsMetrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.statsMetric{background:rgba(0,0,0,.27);border-radius:11px;padding:8px 10px;display:grid;gap:2px;min-width:0}
+.statsMetric b{font-size:clamp(17px,3vw,23px);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.statsMetric small{font-size:12px;opacity:.80;line-height:1.25}
+.statsTitle{font-weight:700;font-size:16px;color:var(--yel)}
+.statsBins{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;align-items:end}
+.statsBin{display:grid;gap:4px;text-align:center;font-size:11px;font-variant-numeric:tabular-nums}
+.statsBin .barArea{height:46px;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.3);border-radius:5px}
+.statsBin i{display:block;width:70%;border-radius:3px 3px 0 0;background:var(--pur)}
+.statsBin.mid i{background:var(--cy)}
+.statsTable{display:grid;grid-template-columns:minmax(0,1.3fr) repeat(3,minmax(0,.8fr));gap:5px 8px;font-size:12px;align-items:center;font-variant-numeric:tabular-nums}
+.statsTable span{overflow-wrap:anywhere}
+.statsTable .head{opacity:.72;font-weight:600}
+.statsTable .num{text-align:right}
+#songStatsSummary:empty{display:none}
+#songStatsSummary{font-size:13px;color:var(--cy)}
+@media(max-width:540px){#stats .panel{padding:12px;gap:10px}#stats .statsFilters{grid-template-columns:repeat(2,minmax(0,1fr))}.statsMetrics{grid-template-columns:repeat(2,minmax(0,1fr))}.statsSongRow{grid-template-columns:minmax(0,1fr) auto}.statsTable{font-size:11px;gap:4px}}
+</style>
+<div id="stats" class="scr">
+  <div class="panel">
+    <div class="statsHead"><h2 id="statsTitle">High scores</h2><button class="alt" id="bStatsBack">Tillbaka</button></div>
+    <div class="statsIntro"><span class="small" id="statsIntro">Statistik sparas lokalt på din enhet.</span><button class="alt" id="bStatsAll" hidden>Alla låtar</button></div>
+    <div class="statsFilters">
+      <label>Svårighet<select id="statsDiff"><option value="all">Alla</option><option value="easy">Lätt</option><option value="medium">Mellan</option><option value="adv">Svår</option><option value="hard">Expert</option></select></label>
+      <label>Antal pads<select id="statsPads"><option value="all">Alla</option><option value="4">4 pads</option><option value="8">8 pads</option></select></label>
+      <label>Spelläge<select id="statsMode"><option value="all">Alla</option><option value="practice">Öva</option><option value="challenge">Utmaning</option></select></label>
+      <label>Noter<select id="statsChart"><option value="all">Alla</option><option value="auto">Automatiska</option><option value="mine">Mina noter</option></select></label>
+    </div>
+    <div class="small" id="statsCount"></div>
+    <div id="statsList" class="statsList"></div>
+    <div id="statsLegacy" class="statsList"></div>
+    <div class="small" id="statsNote">Timing mäts mot spelets noter efter kalibrering. Missade noter ingår i träffsäkerheten, men inte i timingmåtten.</div>
   </div>
 </div>
 
@@ -388,6 +465,7 @@ body.adult #big{top:43%;width:min(86vw,840px);margin-inline:auto;line-height:1.1
     <div id="resTiming"></div>
     <div id="resFix" hidden><span id="resFixT"></span> <button class="alt" id="bResFix">Justera</button></div>
     <button class="alt" id="bRetryRec" hidden>Försök spara igen</button>
+    <button class="alt" id="bResStats" hidden>Låtstatistik</button>
     <div class="row"><button id="bAgain">Spela igen</button><button class="alt" id="bMenu2">Meny</button></div>
   </div>
 </div>
@@ -411,6 +489,7 @@ input[type=range]{width:100%;height:32px;accent-color:var(--yel)}
     <h2>Pads &amp; inställningar</h2>
     <div class="small" id="latInfo"></div>
     <div class="small" id="buildInfo" style="opacity:.6"></div>
+    <button class="alt" id="bBackupSet">Säkerhetskopiering</button>
     <button class="alt" id="bKeyWiz" style="width:100%;margin-top:8px">Koppla tangenter</button>
     <div id="midiSettings">
     <div class="small" id="devList">Inga MIDI-enheter</div>
@@ -554,7 +633,7 @@ input[type=range]{width:100%;height:32px;accent-color:var(--yel)}
 {
 /* ================= Data ================= */
 const $=id=>document.getElementById(id);
-const BUILD='v1.1.18-public';
+const BUILD='v1.1.20-public';
 // 8 instrument, var och ett med sin blob
 const INS=[
  {k:'K',name:'Kick',blob:'Bumm',col:0xff5b5b,css:'#ff5b5b'},
@@ -805,6 +884,7 @@ const lib={db:null,
     r.onupgradeneeded=()=>r.result.createObjectStore('songs',{keyPath:'id'});r.onsuccess=()=>{this.db=r.result;res(this.db)};r.onerror=()=>rej(r.error)}catch(e){rej(e)}})},
   async tx(mode,fn){const db=await this.open();return new Promise((res,rej)=>{const t=db.transaction('songs',mode),st=t.objectStore('songs');const r=fn(st);t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)})},
   all(){return this.tx('readonly',st=>st.getAll())},
+  keys(){return this.tx('readonly',st=>st.getAllKeys())},
   get(id){return this.tx('readonly',st=>st.get(id))},
   put(rec){return this.tx('readwrite',st=>st.put(rec))},
   del(id){return this.tx('readwrite',st=>st.delete(id))},
@@ -829,10 +909,426 @@ async function renderLib(){
   const box=$('libList');let songs=[];
   cdbInfo();try{songs=(await lib.all()).filter(r=>!r.chartOnly).sort((a,b)=>b.added-a.added)}catch(e){box.innerHTML=`<div id="libEmpty">${esc(T('Den här webbläsaren kan inte spara låtar. Du kan ändå lägga till och spela en låt.'))}</div>`;return}
   if(!songs.length){box.innerHTML=`<div id="libEmpty">${esc(T('Inga sparade låtar än. Lägg till en ljudfil så kommer den ihåg den till nästa gång.'))}</div>`;return}
-  box.innerHTML=songs.map(x=>`<div class="li"><div class="n"><b>${esc(x.name)}</b><span>${mmss(x.dur)}${x.custom&&x.custom.length?' · '+esc(T('{0} egna noter',x.custom.length)):''}</span></div>
-    <button data-play="${x.id}">${esc(T('Välj'))}</button><button class="alt" data-del="${x.id}">${esc(T('Ta bort'))}</button></div>`).join('');
+  const scoreData=readSongStats(),active=songs.filter(x=>!x.archived),archived=songs.filter(x=>x.archived);
+  const row=x=>{const r=scoreTop(scoreData.find(e=>e.id==='song:'+x.id)),missing=x.archived||x.missingAudio||(!x.data&&!x.parts?.length);return `<div class="li"><div class="n"><b>${esc(x.name)}</b><span>${mmss(x.dur)}${x.custom&&x.custom.length?' · '+esc(T('{0} egna noter',x.custom.length)):''}${r?' · '+esc(T('Personligt rekord · {0}',scoreNum(r.score))):''}${missing?' · '+esc(T('Ljudfil saknas')):''}</span></div>
+    <button ${missing?'data-relink':'data-play'}="${esc(x.id)}">${esc(T(missing?'Koppla ljudfil':'Välj'))}</button>${!missing?`<button class="alt" data-del="${esc(x.id)}">${esc(T('Arkivera'))}</button>`:''}</div>`};
+  box.innerHTML=active.map(row).join('')+(archived.length?`<div class="lbl">${esc(T('Arkiverade låtar'))}</div><div class="small">${esc(T('Ljudet tas bort, men noter och rekord sparas.'))}</div>`+archived.map(row).join(''):'');
 }
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// ---- Lokala låtrekord och musikalisk timingstatistik (ingen nätverksåtkomst) ----
+Object.assign(EN,{
+  'High scores':'High scores','Låtstatistik':'Song statistics','Visa high scores':'High scores',
+  'Statistik sparas lokalt på din enhet.':'Statistics are stored locally on your device.',
+  'Alla låtar':'All songs','Alla':'All','Spelläge':'Game mode','Öva':'Practice',
+  'Poäng':'Score','Träffsäkerhet':'Accuracy','Längsta streak':'Longest streak',
+  'Taktfasthet':'Timing consistency','Snittavvikelse':'Mean offset','Genomsnittligt timingfel':'Mean absolute error',
+  'Inom ±20 ms':'Within ±20 ms','Slag träffade':'Notes hit','Mätt tempo':'Chart tempo',
+  'Bästa poängrunda':'Best-scoring run','Senaste spelningen':'Latest run','Tidigare spelningar':'Recent runs',
+  'Inga rekord för de valda inställningarna.':'No records for the selected settings.',
+  'Inga spelningar än.':'No recorded runs yet.','Inga nya rekord ännu.':'No new records yet.',
+  'Tidigare rekord (endast poäng)':'Earlier records (score only)',
+  'Äldre poäng sparades utan detaljerad timing eller information om hela låten.':'Older scores were saved without detailed timing or full-song information.',
+  'Hel låt, originaltempo, ingen loop.':'Full song, original tempo, no loop.',
+  'Topplistan sorteras efter råpoäng. Längre låtar kan ge fler poäng.':'The leaderboard is sorted by raw score. Longer songs can yield more points.',
+  'Tidigare score':'Earlier score','{0} registrerade spelningar · {1} hela låtar':'{0} recorded runs · {1} full songs',
+  '{0} låtar med rekord':'{0} songs with records','{0} spelningar':'{0} runs',
+  'Full låt':'Full song','Justering / del / loop':'Adjusted tempo / section / loop','Avbruten':'Ended early','Misslyckad':'Failed',
+  'Rundans noter':'Chart notes','Spelad del':'Section played','Tempo {0} %':'Tempo {0}%',
+  'Timing mäts mot spelets noter efter kalibrering. Missade noter ingår i träffsäkerheten, men inte i timingmåtten.':'Timing is measured against game notes after calibration. Misses count towards accuracy, but not timing metrics.',
+  'Standardavvikelse för träffarna. Lägre är jämnare.':'Standard deviation of hit timing. Lower is steadier.',
+  'Avvikelsens riktning: − tidig, + sen.':'Offset direction: − early, + late.',
+  'Timingprofil':'Timing profile','Slag':'Hits','Instrument':'Instrument','Spridning':'Spread','Snitt':'Mean',
+  'Dynamik':'Dynamics','{0} av {1} betoningar rätt':'{0} of {1} accents correct',
+  'Timingdata saknas eller för få träffar.':'Timing data is unavailable or there are too few hits.',
+  'Statistiken kunde inte sparas permanent. Den finns kvar tills sidan stängs.':'Statistics could not be saved permanently. They remain until the page closes.',
+  'Ingen hel låt: sparad som övningsresultat.':'Not a full song: saved as a practice result.',
+  'Personligt rekord · {0}':'Personal best · {0}','Inget nytt rekord ännu':'No new record yet',
+  '–':'–'
+});
+const SCORE_STATS_KEY='bb_songStatsV1',SCORE_RECENT_LIMIT=6;
+let scoreMemory=null,scoreStorageWarning=false;
+function readSongStats(){
+  if(scoreStorageWarning&&scoreMemory)return scoreMemory;
+  try{const parsed=JSON.parse(localStorage.getItem(SCORE_STATS_KEY)||'[]');
+    return Array.isArray(parsed)?parsed.filter(e=>e&&typeof e.id==='string'&&typeof e.name==='string'&&Array.isArray(e.records)&&Array.isArray(e.recent)):[]}
+  catch(e){return scoreMemory||[]}
+}
+function persistSongStats(data){
+  scoreMemory=data;
+  try{localStorage.setItem(SCORE_STATS_KEY,JSON.stringify(data));scoreStorageWarning=false;return true}
+  catch(e){scoreStorageWarning=true;return false}
+}
+const scoreNum=(n,d=0)=>Number.isFinite(n)?Number(n).toLocaleString(S.lang==='sv'?'sv-SE':'en-US',{maximumFractionDigits:d,minimumFractionDigits:0}):'–';
+const scoreMs=(v,signed=false)=>Number.isFinite(v)?(signed&&Math.round(v)>0?'+':'')+scoreNum(v)+' ms':'–';
+const scorePct=n=>Number.isFinite(n)?scoreNum(n,1)+' %':'–';
+const scoreDiff=d=>T(({easy:'Lätt',medium:'Mellan',adv:'Svår',hard:'Expert'})[d]||'Alla');
+function scoreIdentity(rec,name,dur){
+  if(rec?.demo)return {id:'demo:'+String(rec.demoKey||'short'),name:rec.demoKey==='long'?'Beat my guitar':'Demolåt',demo:true};
+  if(rec?.id)return {id:'song:'+String(rec.id),name:String(name||rec.name||''),demo:false};
+  return {id:'temp:'+String(name||'')+':'+Math.round(Number(dur)||0),name:String(name||''),demo:false}
+}
+function currentScoreIdentity(){return scoreIdentity(game.songRec,game.song,game.dur||game.buf?.duration)}
+const displayScoreName=e=>e.demo?T(e.name):e.name;
+function timingSummary(hits){
+  const ds=hits.map(h=>h.d).filter(Number.isFinite),n=ds.length;
+  if(!n)return {n:0,mean:null,sd:null,mae:null,within:null,bins:[0,0,0,0,0],by:[]};
+  const calc=a=>{const n=a.length,mean=a.reduce((s,x)=>s+x,0)/n,
+    sd=n>=3?Math.sqrt(a.reduce((s,x)=>s+(x-mean)**2,0)/n):null;
+    return {n,mean:Math.round(mean*10)/10,sd:sd==null?null:Math.round(sd*10)/10,mae:Math.round(a.reduce((s,x)=>s+Math.abs(x),0)/n*10)/10}};
+  const by=Array.from({length:8},(_,ins)=>{const a=hits.filter(h=>h.ins===ins&&Number.isFinite(h.d)).map(h=>h.d);return a.length?{ins,...calc(a)}:null}).filter(Boolean);
+  const bins=[0,0,0,0,0];for(const d of ds)bins[d< -50?0:d< -20?1:d<=20?2:d<=50?3:4]++;
+  return {...calc(ds),within:Math.round(bins[2]*1000/n)/10,bins,by};
+}
+function songStatsConfig(g,s){
+  const seg=g.playback||g.seg||{a:0,b:g.buf?.duration||g.dur||0,rate:1,loops:1},dur=Number(g.buf?.duration||g.dur||0);
+  const rate=Number(seg.rate)||1,loops=Number(seg.loops)||1;
+  const full=dur>0&&Math.abs(Number(seg.a)||0)<.01&&Math.abs((Number(seg.b)||0)-dur)<.01&&Math.abs(rate-1)<.001&&loops===1;
+  return {diff:s.diff,pads:Number(s.lanes),mode:g.challenge?'challenge':'practice',chart:g.useCustom?'mine':'auto',timing:g.timingTarget==='line'?'line':'pads',rate,loops,full,a:Number(seg.a)||0,b:Number(seg.b)||0};
+}
+function scoreConfigKey(c){return [c.diff,c.pads,c.mode,c.chart].join('|')}
+function buildSongRun(g,s){
+  const cfg=songStatsConfig(g,s),cnt=g.cnt.map(n=>Math.max(0,Number(n)||0)),[p,good,ok,miss]=cnt;
+  const judged=cnt.reduce((a,b)=>a+b,0),total=g.notes.filter(n=>!n.demo).length;
+  const allJudged=judged>=total&&total>0&&g.notes.every(n=>n.demo||n.st===1||n.st===2);
+  const status=g.failed?'failed':g.statsEndedEarly||!allJudged?'stopped':cfg.full?'full':'section';
+  const bpm=Number.isFinite(g.beatDur)&&g.beatDur>0?Math.round(60/g.beatDur*cfg.rate*10)/10:null;
+  return {date:Date.now(),score:Math.max(0,Number(g.score)||0),acc:judged?Math.round((p+.7*good+.4*ok)*1000/judged)/10:null,
+    combo:Number(g.maxCombo)||0,cnt,total,judged,hit:p+good+ok,bpm,cfg,status,timing:timingSummary(g.hits||[]),dynOk:Number(g.dynOk)||0,dynTot:Number(g.dynTot)||0};
+}
+function recordSongResult(g,s){
+  if(g.lesson||g.free||g.rec||g.calRun||!g.song)return null;
+  // finishGame has a single result transition; never count repeated callbacks from the same run.
+  if(g.statsRecordedRun===g.runId&&g.runId!=null)return g.statsLastResult||null;
+  const identity=scoreIdentity(g.songRec,g.song,g.dur||g.buf?.duration),run=buildSongRun(g,s),data=readSongStats();
+  let song=data.find(e=>e.id===identity.id);
+  if(!song){song={...identity,plays:0,fullRuns:0,records:[],recent:[]};data.push(song)}
+  Object.assign(song,identity);song.plays=(Number(song.plays)||0)+1;
+  song.recent=[run,...song.recent].slice(0,SCORE_RECENT_LIMIT);
+  let prev=null,isBest=false;
+  if(run.status==='full'){
+    song.fullRuns=(Number(song.fullRuns)||0)+1;
+    const key=scoreConfigKey(run.cfg),i=song.records.findIndex(r=>r.key===key);prev=i>=0?song.records[i].run:null;
+    if(!prev||run.score>prev.score||(run.score===prev.score&&run.acc>(prev.acc??-1))){
+      const next={key,run};
+      if(i>=0)song.records[i]=next;else song.records.push(next);
+      isBest=true;
+    }
+  }
+  const saved=persistSongStats(data),result={run,prev,isBest,saved};
+  g.statsRecordedRun=g.runId;g.statsLastResult=result;
+  return result
+}
+function scoreFilter(){
+  return {diff:$('statsDiff').value,pads:$('statsPads').value,mode:$('statsMode').value,chart:$('statsChart').value}
+}
+function scoreMatches(c,f){return (f.diff==='all'||c.diff===f.diff)&&(f.pads==='all'||String(c.pads)===String(f.pads))&&(f.mode==='all'||c.mode===f.mode)&&(f.chart==='all'||c.chart===f.chart)}
+function scoreTop(song,f={diff:'all',pads:'all',mode:'all',chart:'all'}){
+  return song?.records.filter(x=>x.run&&scoreMatches(x.run.cfg,f)).map(x=>x.run).sort((a,b)=>b.score-a.score||(b.acc??0)-(a.acc??0))[0]||null
+}
+function statsConfigLabel(c){return [scoreDiff(c.diff),c.pads+' pads',T(c.mode==='challenge'?'Utmaning':'Öva'),T(c.chart==='mine'?'Mina noter':'Automatiska'),T(c.timing==='line'?'På linjen':'På padsen')].join(' · ')}
+function statsStatus(run){return T(({full:'Full låt',section:'Justering / del / loop',failed:'Misslyckad',stopped:'Avbruten'})[run.status]||'Avbruten')}
+function statsDate(date){try{return new Date(date).toLocaleString(S.lang==='sv'?'sv-SE':'en-US',{dateStyle:'medium',timeStyle:'short'})}catch(e){return ''}}
+function songBestSummary(id,f){const song=readSongStats().find(e=>e.id===id),r=scoreTop(song,f);return r?T('Personligt rekord · {0}',scoreNum(r.score)):''}
+function updateSongStatsSummary(){
+  const id=currentScoreIdentity().id,f={diff:S.diff,pads:S.lanes,mode:S.challenge?'challenge':'practice',chart:game.useCustom?'mine':'auto'};
+  $('songStatsSummary').textContent=songBestSummary(id,f)||T('Inget nytt rekord ännu');
+}
+function statMetric(title,value,hint=''){return '<div class="statsMetric"><b>'+esc(value)+'</b><small>'+esc(T(title))+(hint?' · '+esc(hint):'')+'</small></div>'}
+function statsDetails(run,title){
+  if(!run)return '';
+  const c=run.cfg,t=run.timing||{n:0,bins:[],by:[]},hitRatio=run.judged?scorePct(run.hit*100/run.judged):'–';
+  const detailMeta=statsConfigLabel(c)+' · '+statsStatus(run)+' · '+statsDate(run.date);
+  const timeRange=(c.full?'':T('Spelad del')+' '+mmss(c.a)+'–'+mmss(c.b)+' · '+T('Tempo {0} %',Math.round(c.rate*100))+(c.loops>1?' · ×'+c.loops:''));
+  const info=statMetric('Poäng',scoreNum(run.score))+statMetric('Träffsäkerhet',scorePct(run.acc))+statMetric('Längsta streak',scoreNum(run.combo))+
+    statMetric('Taktfasthet',scoreMs(t.sd),T('Spridning'))+statMetric('Snittavvikelse',scoreMs(t.mean,true))+statMetric('Genomsnittligt timingfel',scoreMs(t.mae))+
+    statMetric('Inom ±20 ms',scorePct(t.within),scoreNum(t.n)+' '+T('Slag'))+statMetric('Slag träffade',scoreNum(run.hit)+' / '+scoreNum(run.judged),hitRatio)+statMetric('Mätt tempo',Number.isFinite(run.bpm)?scoreNum(run.bpm,1)+' BPM':'–');
+  const hits=t.n?'<div class="statsTitle">'+esc(T('Timingprofil'))+'</div><div class="statsBins">'+['< −50','−50…−20','±20','+20…+50','> +50'].map((l,i)=>'<div class="statsBin '+(i===2?'mid':'')+'"><b>'+esc(scorePct(t.bins[i]*100/t.n))+'</b><div class="barArea"><i style="height:'+Math.round(t.bins[i]*100/t.n)+'%"></i></div><span>'+esc(l)+' ms</span></div>').join('')+'</div>':'';
+  const rows=t.by?.length?'<div class="statsTable"><span class="head">'+esc(T('Instrument'))+'</span><span class="head num">'+esc(T('Slag'))+'</span><span class="head num">'+esc(T('Snitt'))+'</span><span class="head num">'+esc(T('Spridning'))+'</span>'+t.by.map(x=>'<span style="color:'+INS[x.ins].css+'">'+esc(T(INS[x.ins].name))+'</span><span class="num">'+esc(scoreNum(x.n))+'</span><span class="num">'+esc(scoreMs(x.mean,true))+'</span><span class="num">'+esc(scoreMs(x.sd))+'</span>').join('')+'</div>':'';
+  return '<section class="statsCard"><div class="statsTitle">'+esc(T(title))+'</div><div class="statsSub">'+esc(detailMeta)+(timeRange?'<br>'+esc(timeRange):'')+'</div><div class="statsMetrics">'+info+'</div>'+
+    '<div class="statsSub">'+esc(['Perfekt','Bra','OK','Miss'].map((k,i)=>T(k)+' '+scoreNum(run.cnt[i])).join(' · '))+' · '+esc(T('Rundans noter')+' '+scoreNum(run.total))+'</div>'+
+    (run.dynTot?'<div class="statsSub">'+esc(T('Dynamik')+': '+T('{0} av {1} betoningar rätt',run.dynOk,run.dynTot))+'</div>':'')+
+    (hits||'<div class="small">'+esc(T('Timingdata saknas eller för få träffar.'))+'</div>')+rows+
+    '<div class="statsSub">'+esc(T('Standardavvikelse för träffarna. Lägre är jämnare.')+' '+T('Avvikelsens riktning: − tidig, + sen.'))+'</div></section>'
+}
+// Äldre rekord visas separat: de saknar tillförlitliga uppgifter om hela låten och timing.
+function legacySongScores(f,subject=null){
+  const rows=[];
+  try{for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i),m=/^bb_best_(.+)_(easy|medium|adv|hard)_(4|8)(?:_(-?\d+)-(-?\d+)_([0-9.]+)(_mine)?)?(_ch)?$/.exec(key||'');
+    if(!m||(subject&&m[1]!==subject.name))continue;
+    const cfg={diff:m[2],pads:+m[3],mode:m[8]?'challenge':'practice',chart:m[7]?'mine':'auto'};
+    if(!scoreMatches(cfg,f))continue;const score=Number(JSON.parse(localStorage.getItem(key)||'0'));if(!Number.isFinite(score)||score<=0)continue;
+    rows.push({name:m[1],cfg,score,part:m[4]!=null?mmss(+m[4])+'–'+mmss(+m[5])+' · '+Math.round(+m[6]*100)+' %':''});
+  }}catch(e){}
+  return rows.sort((a,b)=>b.score-a.score).slice(0,15);
+}
+let statsOrigin='menu',statsSubject=null,statsVisible=[];
+function openStats(origin,identity=null){
+  if(game.on)return;
+  statsOrigin=origin;statsSubject=identity;
+  $('statsDiff').value=S.diff;$('statsPads').value=String(S.lanes);$('statsMode').value=S.challenge?'challenge':'practice';$('statsChart').value=origin==='song'&&game.useCustom?'mine':'all';
+  game.mode='stats';show('stats');renderStats();
+}
+function closeStats(){
+  const dst=['menu','song','lib','res'].includes(statsOrigin)?statsOrigin:'menu';
+  game.mode=dst;show(dst);if(dst==='song')renderSong();else if(dst==='lib')renderLib();else if(dst==='menu')refreshBest();
+}
+function renderStats(){
+  const data=readSongStats(),f=scoreFilter(),list=$('statsList'),subject=statsSubject;
+  $('statsTitle').textContent=subject?displayScoreName(subject):T('High scores');
+  $('bStatsAll').hidden=!subject;
+  $('statsIntro').textContent=T('Statistik sparas lokalt på din enhet.')+' '+T('Hel låt, originaltempo, ingen loop.')+(!subject?' '+T('Topplistan sorteras efter råpoäng. Längre låtar kan ge fler poäng.'):'');
+  $('statsNote').textContent=T('Timing mäts mot spelets noter efter kalibrering. Missade noter ingår i träffsäkerheten, men inte i timingmåtten.')+(scoreStorageWarning?' '+T('Statistiken kunde inte sparas permanent. Den finns kvar tills sidan stängs.'):'');
+  if(subject){
+    const song=data.find(e=>e.id===subject.id),best=scoreTop(song,f),last=song?.recent[0];
+    $('statsCount').textContent=song?T('{0} registrerade spelningar · {1} hela låtar',song.plays,song.fullRuns):T('Inga spelningar än.');
+    let body=best?statsDetails(best,'Bästa poängrunda'):'<div class="statsCard small">'+esc(T('Inga rekord för de valda inställningarna.'))+'</div>';
+    if(last&&(!best||best.date!==last.date||best.score!==last.score))body+=statsDetails(last,'Senaste spelningen');
+    else if(last)body+='<div class="small">'+esc(T('Senaste spelningen')+' · '+statsDate(last.date))+'</div>';
+    if(song?.recent.length>1)body+='<section class="statsCard"><div class="statsTitle">'+esc(T('Tidigare spelningar'))+'</div>'+song.recent.slice(1).map(r=>'<div class="statsSongRow"><div><strong>'+esc(statsStatus(r))+'</strong><small>'+esc(statsConfigLabel(r.cfg)+' · '+statsDate(r.date)+' · '+T('Träffsäkerhet')+' '+scorePct(r.acc)+' · '+T('Taktfasthet')+' '+scoreMs(r.timing?.sd))+'</small></div><div class="statsScore">'+esc(scoreNum(r.score))+'</div></div>').join('')+'</section>';
+    list.innerHTML=body;
+  }else{
+    statsVisible=data.map(song=>({song,best:scoreTop(song,f)})).filter(x=>x.best).sort((a,b)=>b.best.score-a.best.score||(b.best.acc??0)-(a.best.acc??0));
+    // Include songs with recent unranked runs separately so all recorded songs remain accessible.
+    const extra=data.filter(song=>!statsVisible.some(x=>x.song.id===song.id)).sort((a,b)=>(b.recent[0]?.date||0)-(a.recent[0]?.date||0)).map(song=>({song,best:null}));
+    const ranked=statsVisible.length;statsVisible.push(...extra);
+    $('statsCount').textContent=T('{0} låtar med rekord',ranked);
+    list.innerHTML=statsVisible.length?statsVisible.map(({song,best},i)=>'<section class="statsCard"><div class="statsSongRow"><div><strong>'+esc((i<ranked?(i+1)+'. ':'')+displayScoreName(song))+'</strong><small>'+esc(best?statsConfigLabel(best.cfg):T('Inga rekord för de valda inställningarna.'))+' · '+esc(T('{0} spelningar',song.plays))+'</small></div><div class="statsScore">'+(best?esc(scoreNum(best.score)):'–')+'</div></div>'+(best?'<div class="statsSub">'+esc(T('Träffsäkerhet')+' '+scorePct(best.acc)+' · '+T('Taktfasthet')+' '+scoreMs(best.timing?.sd)+' · '+T('Längsta streak')+' '+scoreNum(best.combo))+'</div>':'')+'<button class="alt" data-score-index="'+i+'">'+esc(T('Låtstatistik'))+'</button></section>').join(''):'<div class="statsCard small">'+esc(T('Inga spelningar än.'))+'</div>';
+  }
+  const earlier=legacySongScores(f,subject);
+  $('statsLegacy').innerHTML=earlier.length?'<section class="statsCard"><div class="statsTitle">'+esc(T('Tidigare rekord (endast poäng)'))+'</div><div class="statsSub">'+esc(T('Äldre poäng sparades utan detaljerad timing eller information om hela låten.'))+'</div>'+earlier.map(r=>'<div class="statsSongRow"><div><strong>'+esc(r.name==='Demolåt'?T(r.name):r.name)+'</strong><small>'+esc([scoreDiff(r.cfg.diff),r.cfg.pads+' pads',T(r.cfg.mode==='challenge'?'Utmaning':'Öva'),r.part].filter(Boolean).join(' · '))+'</small></div><div class="statsScore">'+esc(scoreNum(r.score))+'</div></div>').join('')+'</section>':'';
+}
+$('bStats').onclick=()=>openStats('menu');
+$('bLibStats').onclick=()=>openStats('lib');
+$('bSongStats').onclick=()=>openStats('song',currentScoreIdentity());
+$('bResStats').onclick=()=>openStats('res',currentScoreIdentity());
+$('bStatsBack').onclick=closeStats;
+$('bStatsAll').onclick=()=>{statsSubject=null;renderStats();$('stats').querySelector('.panel').scrollTop=0};
+for(const id of ['statsDiff','statsPads','statsMode','statsChart'])$(id).onchange=renderStats;
+$('statsList').onclick=e=>{const i=e.target.dataset.scoreIndex;if(i==null||!statsVisible[+i])return;statsSubject=statsVisible[+i].song;renderStats();$('stats').querySelector('.panel').scrollTop=0};
+
+
+// ---- User-owned offline backup: BB 1, framed JSON + original binary audio ----
+Object.assign(EN,{
+  'Säkerhetskopiering':'Backup & restore','Skapa säkerhetskopia':'Create a backup',
+  'Spara en fil i Dokument eller Hämtade filer, utanför Beat Blobs. Behåll den även om du avinstallerar appen.':'Save a file in Documents or Downloads, outside Beat Blobs. Keep it even if you uninstall the app.',
+  'Komplett backup':'Full backup','Liten backup (utan ljud)':'Small backup (no audio)',
+  'Alla egna låtar inklusive ljudfiler, noter, samples, high scores och inställningar.':'All your songs including audio, notes, samples, high scores and settings.',
+  'Noter, låtregister, övningar, high scores och inställningar. Koppla sedan originalens ljudfiler igen.':'Notes, song library, practice patterns, high scores and settings. Relink the original audio files afterwards.',
+  'Återställ':'Restore','Öppna backupfil':'Open backup file',
+  'Befintliga låtar och samples behålls. Bästa resultat slås ihop. Sparade inställningar ersätter dina nuvarande.':'Existing songs and samples are kept. Best results are merged. Saved settings replace your current settings.',
+  'Återställ säkerhetskopian':'Restore backup','Starta om appen':'Restart app',
+  'Välj var backupen ska sparas…':'Choose where to save the backup…','Sparar backup ({0}/{1})…':'Saving backup ({0}/{1})…',
+  'Backup sparad: {0}':'Backup saved: {0}','Nedladdning startad: {0}. Kontrollera att filen har sparats.':'Download started: {0}. Check that the file has been saved.',
+  'Avbrutet.':'Cancelled.','Backup misslyckades: {0}':'Backup failed: {0}',
+  'Kontrollerar backupfilen…':'Checking backup file…','Ogiltig, skadad eller inkompatibel backupfil.':'Invalid, damaged or incompatible backup file.',
+  'Komplett':'Full','Utan ljud':'Without audio',
+  '{0} backup · {1} låtar · {2} notark · {3} samples · {4} statistikposter':'{0} backup · {1} songs · {2} charts · {3} samples · {4} statistics entries',
+  'Säkerhetskopian innehåller låtar utan ljud. Koppla originalfilerna under Mina låtar.':'The backup includes songs without audio. Relink the original files in My songs.',
+  'Återställer…':'Restoring…','Återställt! Starta om appen för att använda allt.':'Restored! Restart the app to use everything.',
+  'Återställningen kunde inte slutföras. En del data kan ha sparats. Du kan försöka igen: {0}':'Restore could not finish. Some data may have been saved. You can try again: {0}',
+  'En annan låt har samma ID. Ingen data har ändrats.':'A different song has the same ID. No data has been changed.',
+  'Ljudfil saknas':'Audio missing','Koppla ljudfil':'Relink audio','Välj samma originalinspelning som du använde tidigare.':'Choose the same original recording you used before.',
+  'Ljudfilen har fel längd. Välj den ursprungliga ljudfilen.':'Audio duration differs. Choose the original audio file.',
+  'Ljudfilen kunde inte kopplas: {0}':'Could not relink audio: {0}'
+});
+const BB_MAGIC='BBBACKUP1\n',BB_CHUNK=1024*1024,BB_MAX_HEADER=64*1024*1024;
+const bbEncoder=new TextEncoder(),bbDecoder=new TextDecoder('utf-8',{fatal:true});
+const bbTable=Uint32Array.from({length:256},(_,i)=>{let c=i;for(let j=0;j<8;j++)c=c&1?0xedb88320^(c>>>1):c>>>1;return c>>>0});
+function bbCrcStep(bytes,c=0xffffffff){for(let i=0;i<bytes.length;i++)c=bbTable[(c^bytes[i])&255]^(c>>>8);return c>>>0}
+function bbCrc(bytes){return (bbCrcStep(bytes)^0xffffffff)>>>0}
+function bbBytes(v){return v instanceof ArrayBuffer?new Uint8Array(v):ArrayBuffer.isView(v)?new Uint8Array(v.buffer,v.byteOffset,v.byteLength):null}
+const bbId=v=>typeof v==='string'&&/^[A-Za-z0-9._:-]{1,160}$/.test(v);
+const bbObj=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
+const bbPrefKey=k=>['bb_settings','bb_myLessons','bb_lesSel',SCORE_STATS_KEY].includes(k)||/^bb_(?:best|stars)_.+/.test(k);
+const bbBad=()=>new Error(T('Ogiltig, skadad eller inkompatibel backupfil.'));
+function bbPrefs(){
+  const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(bbPrefKey(k))o[k]=JSON.parse(localStorage.getItem(k))}
+  o[SCORE_STATS_KEY]=readSongStats();return o
+}
+function bbSongMeta(r){const o={};for(const k of ['id','name','added','dur','onsets','weak','ana','eng','custom','chart','chartMeta','chartOnly','missingAudio','archived'])if(r[k]!==undefined)o[k]=r[k];return o}
+function bbMedia(r,full){
+  if(!full||r.chartOnly)return [];
+  if(r.parts?.length)return r.parts.map(p=>({kind:'part',name:String(p.n),bytes:bbBytes(p.bytes)}));
+  return r.data?[{kind:'data',bytes:bbBytes(r.data)}]:[];
+}
+async function bbWriteRecord(w,h,media=[]){
+  h.media=media.map(p=>{if(!p.bytes?.byteLength)throw bbBad();return {kind:p.kind,name:p.name,size:p.bytes.byteLength,crc:bbCrc(p.bytes)}});
+  const json=bbEncoder.encode(JSON.stringify(h));if(json.length>BB_MAX_HEADER)throw bbBad();
+  const head=new Uint8Array(8),d=new DataView(head.buffer);d.setUint32(0,json.length,true);d.setUint32(4,bbCrc(json),true);
+  await w.write(head);await w.write(json);
+  for(const p of media)for(let i=0;i<p.bytes.length;i+=BB_CHUNK)await w.write(p.bytes.subarray(i,i+BB_CHUNK))
+}
+async function bbExport(w,full,progress=()=>{}){
+  const ids=await lib.keys(),samples=full?await sampleDB.all():[],prefs=bbPrefs(),counts={songs:0,samples:0,prefs:0};
+  await w.write(bbEncoder.encode(BB_MAGIC));await bbWriteRecord(w,{type:'start',version:1,full,created:Date.now()});
+  for(let i=0;i<ids.length;i++){
+    const r=await lib.get(ids[i]);if(!r)continue;const meta=bbSongMeta(r),media=bbMedia(r,full);
+    if(!r.chartOnly)meta.missingAudio=!media.length;
+    await bbWriteRecord(w,{type:'song',meta},media);counts.songs++;progress(i+1,ids.length+samples.length)
+  }
+  for(const s of samples){await bbWriteRecord(w,{type:'sample',ins:s.ins,name:s.name},[{kind:'data',bytes:bbBytes(s.data)}]);counts.samples++;progress(ids.length+counts.samples,ids.length+samples.length)}
+  await bbWriteRecord(w,{type:'prefs',prefs});counts.prefs++;
+  await bbWriteRecord(w,{type:'end',counts});
+}
+function bbValidateStats(arr){
+  const validRun=r=>bbObj(r)&&bbObj(r.cfg)&&['easy','medium','adv','hard'].includes(r.cfg.diff)&&[4,8].includes(r.cfg.pads)&&['challenge','practice'].includes(r.cfg.mode)&&['mine','auto'].includes(r.cfg.chart)&&Number.isFinite(r.score)&&Number.isFinite(r.date)&&Array.isArray(r.cnt)&&r.cnt.length===4&&(!r.timing||bbObj(r.timing)&&Array.isArray(r.timing.bins)&&Array.isArray(r.timing.by));
+  return Array.isArray(arr)&&arr.every(s=>bbObj(s)&&typeof s.id==='string'&&typeof s.name==='string'&&Number.isFinite(s.plays)&&Number.isFinite(s.fullRuns)&&Array.isArray(s.records)&&s.records.every(x=>bbObj(x)&&typeof x.key==='string'&&validRun(x.run))&&Array.isArray(s.recent)&&s.recent.every(validRun))
+}
+function bbValidatePrefs(p){
+  if(!bbObj(p))throw bbBad();
+  for(const [k,v] of Object.entries(p)){
+    if(!bbPrefKey(k))throw bbBad();
+    if(k===SCORE_STATS_KEY&&!bbValidateStats(v))throw bbBad();
+    if(k==='bb_settings'&&!bbObj(v))throw bbBad();
+    if(k==='bb_myLessons'&&(!Array.isArray(v)||v.some(x=>!bbObj(x)||typeof x.name!=='string')))throw bbBad();
+    if(/^bb_(best|stars)_/.test(k)&&!Number.isFinite(v))throw bbBad();
+  }
+}
+async function bbInspect(file){
+  let pos=0,mode=null,prefs=null;const songs=[],samples=[],ids=new Set(),slots=new Set();
+  const read=async n=>{if(!Number.isSafeInteger(n)||n<0||n>file.size-pos)throw bbBad();const a=new Uint8Array(await file.slice(pos,pos+n).arrayBuffer());if(a.length!==n)throw bbBad();pos+=n;return a};
+  if(bbDecoder.decode(await read(BB_MAGIC.length))!==BB_MAGIC)throw bbBad();
+  while(pos<file.size){
+    const raw=await read(8),d=new DataView(raw.buffer),n=d.getUint32(0,true);
+    if(n===0||n>BB_MAX_HEADER)throw bbBad();const bytes=await read(n);if(bbCrc(bytes)!==d.getUint32(4,true))throw bbBad();
+    const h=JSON.parse(bbDecoder.decode(bytes),(k,v)=>{if(['__proto__','constructor','prototype'].includes(k))throw bbBad();return v});
+    if(!bbObj(h)||!Array.isArray(h.media))throw bbBad();
+    if(h.type==='start'){if(mode!==null||h.version!==1||typeof h.full!=='boolean'||h.media.length)throw bbBad();mode=h.full}
+    else if(mode===null)throw bbBad();
+    else if(h.type==='song'){
+      const m=h.meta;if(prefs||!bbObj(m)||!bbId(m.id)||ids.has(m.id)||typeof m.name!=='string'||(!m.chartOnly&&(!Number.isFinite(m.dur)||m.dur<=0))||['custom','onsets','weak'].some(k=>m[k]!=null&&!Array.isArray(m[k])))throw bbBad();
+      if((!mode||m.chartOnly)&&h.media.length)throw bbBad();
+      if(h.media.length&&!(h.media.length===1&&h.media[0]?.kind==='data')&&!h.media.every(a=>a?.kind==='part'&&typeof a.name==='string'))throw bbBad();
+      ids.add(m.id);songs.push(h);
+    }else if(h.type==='sample'){
+      if(prefs||!mode||!Number.isInteger(h.ins)||h.ins<0||h.ins>7||slots.has(h.ins)||typeof h.name!=='string'||h.media.length!==1||h.media[0]?.kind!=='data'||h.media[0].size>20*1024*1024)throw bbBad();slots.add(h.ins);samples.push(h)
+    }else if(h.type==='prefs'){
+      if(prefs||h.media.length)throw bbBad();bbValidatePrefs(h.prefs);prefs=h.prefs
+    }else if(h.type==='end'){
+      if(!prefs||h.media.length||h.counts?.songs!==songs.length||h.counts?.samples!==samples.length||h.counts?.prefs!==1||pos!==file.size)throw bbBad();
+      return {file,full:mode,songs,samples,prefs}
+    }else throw bbBad();
+    for(const a of h.media){
+      if(!bbObj(a)||!Number.isSafeInteger(a.size)||a.size<=0||a.size>file.size-pos||!Number.isInteger(a.crc)||a.crc<0||a.crc>0xffffffff)throw bbBad();
+      a.offset=pos;let c=0xffffffff,left=a.size;
+      while(left){const b=await read(Math.min(BB_CHUNK,left));c=bbCrcStep(b,c);left-=b.length}
+      if(((c^0xffffffff)>>>0)!==a.crc)throw bbBad()
+    }
+  }
+  throw bbBad()
+}
+function bbMergeStats(a,b){
+  const result=new Map(a.map(x=>[x.id,x]));
+  for(const s of b){const old=result.get(s.id);if(!old){result.set(s.id,s);continue}
+    const records=new Map(old.records.map(r=>[r.key,r]));
+    for(const r of s.records){const p=records.get(r.key)?.run;if(!p||r.run.score>p.score||(r.run.score===p.score&&(r.run.acc??-1)>(p.acc??-1)))records.set(r.key,r)}
+    const recent=[...new Map([...old.recent,...s.recent].map(r=>[JSON.stringify(r),r])).values()].sort((a,b)=>b.date-a.date).slice(0,SCORE_RECENT_LIMIT);
+    result.set(s.id,{...old,plays:Math.max(old.plays,s.plays,recent.length),fullRuns:Math.max(old.fullRuns,s.fullRuns),records:[...records.values()],recent})
+  }
+  return [...result.values()]
+}
+async function bbRestore(p){
+  // Detect accidental ID collisions before any writes. Keep the existing song/audio on a match.
+  for(const h of p.songs){const old=await lib.get(h.meta.id);if(old&&((old.name!==h.meta.name&&songNameSimilarity(old.name,h.meta.name)<.76)||!!old.chartOnly!==!!h.meta.chartOnly||Math.abs((old.dur||0)-(h.meta.dur||0))>.5))throw new Error(T('En annan låt har samma ID. Ingen data har ändrats.'))}
+  const read=a=>p.file.slice(a.offset,a.offset+a.size).arrayBuffer();
+  for(const h of p.songs){
+    const m=bbSongMeta(h.meta),old=await lib.get(m.id);let audio={};
+    if(h.media.length&&(!old||old.missingAudio||(!old.chartOnly&&!old.data&&!old.parts?.length))){
+      if(h.media[0].kind==='part'){audio.parts=[];for(const a of h.media)audio.parts.push({n:a.name,bytes:new Uint8Array(await read(a))});audio.data=audio.parts[0].bytes.buffer}
+      else {audio.data=await read(h.media[0]);audio.parts=null}
+      audio.missingAudio=false;audio.archived=false
+    }
+    if(!old)await lib.put({...m,...(!m.chartOnly&&!h.media.length?{missingAudio:true}:{}),...audio});
+    else if(Object.keys(audio).length||old.custom==null&&m.custom!=null)await lib.patch(m.id,{...(old.custom==null&&m.custom!=null?{custom:m.custom}:{}),...audio})
+  }
+  if(p.samples.length){const slots=new Set((await sampleDB.all()).map(r=>r.ins));for(const s of p.samples)if(!slots.has(s.ins))await sampleDB.put({ins:s.ins,name:s.name,data:await read(s.media[0])})}
+  for(const [k,v] of Object.entries(p.prefs)){
+    if(k===SCORE_STATS_KEY)continue;
+    let value=v;
+    if(/^bb_(best|stars)_/.test(k)){let old=0;try{old=JSON.parse(localStorage.getItem(k)||'0')}catch(e){}value=Math.max(Number(old)||0,v)}
+    else if(k==='bb_myLessons'){const map=new Map((store.get('myLessons',[])||[]).map(x=>[x.name,x]));for(const x of v)if(!map.has(x.name))map.set(x.name,x);value=[...map.values()]}
+    else if(k==='bb_lesSel')continue;
+    localStorage.setItem(k,JSON.stringify(value))
+  }
+  if(p.prefs[SCORE_STATS_KEY]&&!persistSongStats(bbMergeStats(readSongStats(),p.prefs[SCORE_STATS_KEY])))throw new Error('Storage quota');
+}
+let bbTarget=null;
+window.__bbBackupTarget=(token,status)=>{if(bbTarget?.token===token){const cb=bbTarget;bbTarget=null;cb.resolve(status)}};
+function bbBase64(a){let s='';for(let i=0;i<a.length;i+=16384)s+=String.fromCharCode(...a.subarray(i,i+16384));return btoa(s)}
+async function bbWriter(name){
+  if(window.BBBackup){
+    const token='b'+Date.now()+Math.random().toString(36).slice(2);
+    const target=new Promise(resolve=>{bbTarget={token,resolve}});
+    if(!window.BBBackup.begin(token,name)){bbTarget=null;throw new Error('File picker unavailable')}
+    const status=await target;if(status!=='ready'){if(status==='cancel')throw new DOMException('Cancelled','AbortError');throw new Error('Could not open file')}
+    return {download:false,write:async a=>{for(let i=0;i<a.length;i+=128*1024)if(!window.BBBackup.write(token,bbBase64(a.subarray(i,i+128*1024))))throw new Error('Could not write file')},close:async()=>{if(!window.BBBackup.finish(token))throw new Error('Could not finish file')},abort:async()=>window.BBBackup.abort(token)}
+  }
+  if(window.showSaveFilePicker){
+    try{const handle=await window.showSaveFilePicker({suggestedName:name,types:[{description:'Beat Blobs backup',accept:{'application/octet-stream':['.bbbackup']}}]});const w=await handle.createWritable();return {download:false,write:a=>w.write(a),close:()=>w.close(),abort:()=>w.abort()}}
+    catch(e){if(e.name!=='SecurityError'&&e.name!=='NotSupportedError')throw e}
+  }
+  const pieces=[];return {download:true,write:async a=>pieces.push(a),abort:async()=>{pieces.length=0},close:async()=>{const url=URL.createObjectURL(new Blob(pieces,{type:'application/octet-stream'}));pieces.length=0;const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),120000)}}
+}
+let bbOrigin='lib',bbBusy=false,bbPending=null,bbRestored=false,bbRelinkId=null;
+function bbStatus(s){$('backupStatus').textContent=s}
+function bbLock(v){bbBusy=v;for(const id of ['bBackupFull','bBackupLight','bBackupImport','bBackupRestore','bBackupBack'])$(id).disabled=v}
+function bbReset(){bbPending=null;$('bBackupRestore').hidden=true;$('bBackupReload').hidden=true;bbStatus('')}
+function openBackup(from){bbOrigin=from;bbReset();game.mode='backup';show('backup')}
+async function bbSave(full){
+  if(bbBusy)return;bbReset();bbLock(true);bbStatus(T('Välj var backupen ska sparas…'));
+  const name='BeatBlobs-'+(full?'full':'small')+'-'+new Date().toISOString().replace(/[:.]/g,'-')+'.bbbackup';let w;
+  try{w=await bbWriter(name);await bbExport(w,full,(i,n)=>bbStatus(T('Sparar backup ({0}/{1})…',i,n)));await w.close();bbStatus(T(w.download?'Nedladdning startad: {0}. Kontrollera att filen har sparats.':'Backup sparad: {0}',name))}
+  catch(e){if(w)try{await w.abort()}catch(_){}bbStatus(e.name==='AbortError'?T('Avbrutet.'):T('Backup misslyckades: {0}',e.message||e))}
+  finally{bbLock(false)}
+}
+$('bBackupLib').onclick=()=>openBackup('lib');
+$('bBackupSet').onclick=()=>openBackup('set');
+$('bBackupBack').onclick=()=>{if(bbBusy||bbRestored)return;bbReset();game.mode=bbOrigin;show(bbOrigin);if(bbOrigin==='lib')renderLib();else updSet()};
+$('bBackupFull').onclick=()=>bbSave(true);
+$('bBackupLight').onclick=()=>bbSave(false);
+$('bBackupImport').onclick=()=>{bbReset();$('backupInput').click()};
+$('backupInput').onchange=async e=>{
+  const file=e.target.files[0];e.target.value='';if(!file||bbBusy)return;
+  bbReset();bbLock(true);bbStatus(T('Kontrollerar backupfilen…'));
+  try{const p=await bbInspect(file);bbPending=p;
+    bbStatus(T('{0} backup · {1} låtar · {2} notark · {3} samples · {4} statistikposter',T(p.full?'Komplett':'Utan ljud'),p.songs.filter(h=>!h.meta.chartOnly).length,p.songs.filter(h=>h.meta.chartOnly).length,p.samples.length,p.prefs[SCORE_STATS_KEY]?.length||0)+(p.songs.some(h=>!h.meta.chartOnly&&!h.media.length)?'\n'+T('Säkerhetskopian innehåller låtar utan ljud. Koppla originalfilerna under Mina låtar.'):''));
+    $('bBackupRestore').hidden=false
+  }catch(e){bbStatus(T('Ogiltig, skadad eller inkompatibel backupfil.'))}finally{bbLock(false)}
+};
+$('bBackupRestore').onclick=async()=>{
+  if(bbBusy||!bbPending)return;bbLock(true);bbStatus(T('Återställer…'));
+  try{await bbRestore(bbPending);bbRestored=true;bbPending=null;$('bBackupRestore').hidden=true;$('bBackupReload').hidden=false;bbStatus(T('Återställt! Starta om appen för att använda allt.'))}
+  catch(e){bbStatus(T('Återställningen kunde inte slutföras. En del data kan ha sparats. Du kan försöka igen: {0}',e.message||e))}
+  finally{if(!bbRestored)bbLock(false)}
+};
+$('bBackupReload').onclick=()=>location.reload();
+$('backupRelinkFile').onchange=async e=>{
+  const file=e.target.files[0],id=bbRelinkId;e.target.value='';bbRelinkId=null;if(!id||!file)return;
+  try{const r=await lib.get(id);if(!r)return;ensureCtx();const bytes=await file.arrayBuffer(),audio=await ctx.decodeAudioData(bytes.slice(0));
+    if(Math.abs(audio.duration-r.dur)>Math.max(.5,r.dur*.005))throw new Error(T('Ljudfilen har fel längd. Välj den ursprungliga ljudfilen.'));
+    await lib.patch(id,{data:bytes,parts:null,missingAudio:false,archived:false});renderLib()
+  }catch(e){alertBox(T('Ljudfilen kunde inte kopplas: {0}',e.message||e))}
+};
+
+
+// Free audio space without losing the song ID, chart or score history.
+Object.assign(EN,{'Arkiverade låtar':'Archived songs','Ljudet tas bort, men noter och rekord sparas.':'Audio is removed, but notes and records are kept.',
+  'Arkivera':'Archive','Arkivera?':'Archive?','Återanvänd sparade noter och rekord för ”{0}”?':'Reuse saved notes and records for “{0}”?'});
+function songArchivedName(name){return String(name||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\.(mp3|wav|flac|ogg|opus|m4a|aac|aiff|wma|zip|sng)$/,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim()}
+function songNameSimilarity(a,b){
+  a=songArchivedName(a);b=songArchivedName(b);if(!a||!b)return 0;if(a===b)return 1;
+  if(Math.min(a.length,b.length)<5)return 0;
+  let row=Array.from({length:b.length+1},(_,i)=>i);
+  for(let i=1;i<=a.length;i++){let prev=row[0];row[0]=i;for(let j=1;j<=b.length;j++){const p=row[j];row[j]=Math.min(row[j]+1,row[j-1]+1,prev+(a[i-1]===b[j-1]?0:1));prev=p}}
+  return 1-row[b.length]/Math.max(a.length,b.length)
+}
+async function findArchivedSong(name,dur){
+  const found=[];for(const id of await lib.keys()){const r=await lib.get(id);if(!r||r.chartOnly||!(r.archived||r.missingAudio)||Math.abs(r.dur-dur)>Math.max(.5,dur*.005))continue;
+    const similarity=songNameSimilarity(name,r.name);if(similarity>=.76)found.push({r,similarity})}
+  found.sort((a,b)=>b.similarity-a.similarity);if(!found.length||found[1]&&found[0].similarity-found[1].similarity<.08)return null;
+  const r=found[0].r;return window.confirm(T('Återanvänd sparade noter och rekord för ”{0}”?',r.name))?r:null
+}
 
 /* ================= Ljud ================= */
 let ctx=null,noiseBuf=null,musicGain,analyser,anaData;
@@ -2646,6 +3142,26 @@ function show(id){if(id!=='hud'&&id!=='pause'&&(game.on||game.src||game.srcs?.le
 // chart = [{t,ins}] ; startar uppspelning
 // Övningsbanor följer också svårighetsgraden: Lätt = kick + hi-hat på åttondelar, Mellan = utan clap/crash som egna ljud, Svår = allt
 function lessonChart(c,d=S.diff){return foldNotes(thinChart(c,d,game.beat0,game.beatDur),d)}
+// Aktiva notpassager: låt groove-boostern vila genom längre pauser i chartet.
+function buildGrooveWindows(notes,beat){
+  const half=Math.max(.18,Math.min(.9,(Number.isFinite(beat)&&beat>0?beat:.5)*.55)),out=[];
+  for(const n of notes){if(n.demo||!Number.isFinite(n.t))continue;
+    const a=Math.max(0,n.t-half),b=n.t+half,last=out[out.length-1];
+    if(last&&a<=last[1])last[1]=Math.max(last[1],b);else out.push([a,b]);
+  }return out;
+}
+function grooveActivitySeconds(windows,st,dt){
+  if(!Number.isFinite(st)||!Number.isFinite(dt)||dt<=0||st<=0||!windows?.length)return 0;
+  const from=Math.max(0,st-dt);let lo=0,hi=windows.length;
+  while(lo<hi){const m=(lo+hi)>>1;if(windows[m][1]<=from)lo=m+1;else hi=m}
+  let active=0;for(let i=lo;i<windows.length&&windows[i][0]<st;i++)active+=Math.max(0,Math.min(st,windows[i][1])-Math.max(from,windows[i][0]));
+  return Math.min(dt,active);
+}
+function tickGrooveMeter(g,st,dt){
+  if(!g.groove||g.paused||g.failed)return false;
+  g.meter=Math.max(0,g.meter-grooveActivitySeconds(g.grooveWindows,st,dt)/6.5);
+  if(g.meter<=0){g.groove=false;return true}return false;
+}
 function startGame(){try{return startGameRun()}catch(e){abortGame(e);return false}}
 function startGameRun(){
   stopRun();ensureCtx();
@@ -2653,7 +3169,7 @@ function startGameRun(){
   let chart=plain?[]:L?lessonChart(game.chart):(game.useCustom&&game.custom?game.custom:buildChart(game.raw,S.diff));
   game.fold=(plain||game.useCustom)?FOLD.hard:FOLD[S.diff];
   if(!chart.length&&!plain){alertBox(T('Hittade inga trumslag på den här svårighetsgraden. Prova Svår eller en annan låt.'));return}
-  game.runId=(game.runId||0)+1;clearFx();
+  game.runId=(game.runId||0)+1;game.statsEndedEarly=false;game.statsLastResult=null;clearFx();
   resetStreakFeedback();initStreakBolts();game.timingTarget=selectedTiming();buildHighway(S.lanes,game.timingTarget);setEnv(ADULT()?'neon':(S.env||'club'));prewarm();
   // del av låten, tempo och loop räknas om till "realtid" sedan start
   const seg=Object.assign({},(!L&&!game.free&&game.seg)||{a:0,b:game.buf?game.buf.duration:0,rate:1,loops:1});
@@ -2667,6 +3183,7 @@ function startGameRun(){
   game.beatR=game.beatDur/seg.rate;game.beat0R=(game.beat0-seg.a)/seg.rate;
   if(!Number.isFinite(game.beatR)||game.beatR<=0)game.beatR=.5;
   if(!Number.isFinite(game.beat0R))game.beat0R=0;
+  game.grooveWindows=buildGrooveWindows(game.notes,game.beatR);
   game.graceT=(L||plain)?0:(((game.beat0R%game.beatR)+game.beatR)%game.beatR)+game.beatR*4;
   djFx.up=djFx.sad=0;Object.assign(game,{vClk:null,vNow:0,lastSt:0,pauseSt:null,pauseElapsed:null,counting:false,party:0,on:true,paused:false,next:0,nearI:0,ev:0,score:0,combo:0,maxCombo:0,cnt:[0,0,0,0],hype:0,meter:0,groove:false,grooveN:0,mode:'game',
     hits:[],dynOk:0,dynTot:0,life:.75,failed:false,firstFrame:true,missRow:0,phr:{},recNotes:[],challenge:!!S.challenge&&!plain&&!game.calRun});
@@ -2704,11 +3221,20 @@ function finishGame(){
   const real=game.notes.filter(n=>!n.demo&&(n.st===1||n.st===2)),tot=real.length,[p,g,o,m]=game.cnt,acc=tot?(p+g*.7+o*.4)/tot:0;
   const failed=game.failed,grade=failed?'–':acc>.95?'S':acc>.85?'A':acc>.7?'B':acc>.5?'C':'D';
   const L=game.lesson,segKey=game.seg&&!L?'_'+Math.round(game.seg.a)+'-'+Math.round(game.seg.b)+'_'+game.seg.rate+(game.useCustom?'_mine':''):'';
-  const key='best_'+game.song+'_'+(L?'les'+S.tempo+(S.diff==='hard'?'':S.diff):S.diff)+'_'+S.lanes+segKey+(game.challenge?'_ch':''),best=store.get(key,0);
+  const key='best_'+game.song+'_'+(L?'les'+S.tempo+(S.diff==='hard'?'':S.diff):S.diff)+'_'+S.lanes+segKey+(game.challenge?'_ch':''),best=L?store.get(key,0):0;
+  let songResult=null;
+  if(!L&&!game.free){try{songResult=recordSongResult(game,S)}catch(e){console.warn('Song statistics:',e)}}
+  $('bResStats').hidden=!!L||game.free;
   $('resSong').textContent=(L?T(L.name):T(game.song))+' · '+(L?'tempo '+Math.round(S.tempo*100)+' %':game.useCustom?T('egna noter'):T({easy:'Lätt',medium:'Mellan',adv:'Svår',hard:'Expert'}[S.diff]))+' · '+S.lanes+' pads'+(game.challenge?' · '+T('Utmaning'):'');
   $('grade').textContent=grade;$('resScore').textContent=game.score.toLocaleString(S.lang==='en'?'en-US':'sv-SE');
-  $('resRec').textContent=failed?T('Publiken gick hem! Försök igen.'):game.score>best?T('Nytt rekord!'):best?T('Rekord: {0}',best.toLocaleString(S.lang==='en'?'en-US':'sv-SE')):'';
-  if(!failed&&game.score>best)store.set(key,game.score);
+  if(L){
+    $('resRec').textContent=failed?T('Publiken gick hem! Försök igen.'):game.score>best?T('Nytt rekord!'):best?T('Rekord: {0}',scoreNum(best)):'';
+    if(!failed&&game.score>best)store.set(key,game.score);
+  }else if(songResult){
+    $('resRec').textContent=failed?T('Publiken gick hem! Försök igen.'):songResult.run.status!=='full'?T('Ingen hel låt: sparad som övningsresultat.'):songResult.isBest?T('Nytt rekord!'):songResult.prev?T('Rekord: {0}',scoreNum(songResult.prev.score)):'';
+    if(!songResult.saved)$('resRec').textContent+=' '+T('Statistiken kunde inte sparas permanent. Den finns kvar tills sidan stängs.');
+  }else $('resRec').textContent=failed?T('Publiken gick hem! Försök igen.'):'';
+
   // stjärnor för övningsbanor
   let stars=0;if(L&&!failed){stars=acc>=.95?3:acc>=.85?2:acc>=.7?1:0;if(S.tempo<.85)stars=Math.min(stars,2);
     const sk='stars_'+L.name;if(stars>store.get(sk,0))store.set(sk,stars)}
@@ -2761,7 +3287,7 @@ async function endRecording(){
   game.useCustom=!!game.custom?.length;
   $('resSong').textContent=T(game.song)+' · '+T('Inspelning');$('grade').textContent='●';$('resScore').textContent=T('{0} slag',notes.length);
   $('resStats').innerHTML='';$('resMore').textContent='';$('resTiming').innerHTML='';$('resStars').innerHTML='';$('resFix').hidden=true;
-  $('bRetryRec').hidden=true;recordingSavePending(false);
+  $('bResStats').hidden=true;$('bRetryRec').hidden=true;recordingSavePending(false);
   $('bAgain').textContent=T(game.useCustom?'Spela mina noter':'Spela in på nytt');$('bMenu2').textContent=T('Låtinställningar');show('res');
   if(!notes.length){$('resRec').textContent=T(game.useCustom?'Inga slag spelades in. Tidigare noter finns kvar.':'Inga slag spelades in.');return}
   const rec=game.songRec;
@@ -2862,7 +3388,7 @@ async function restartGame(d){
 }
 function leavePaused(toResults){
   cancelPauseTransition();game.paused=false;
-  if(toResults||game.rec){if(game.free)toMenu();else endGame()}else toMenu();
+  if(toResults||game.rec){if(game.free)toMenu();else{game.statsEndedEarly=true;endGame()}}else toMenu();
 }
 window.__bbPause=()=>pauseGame();
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseGame()});
@@ -3122,7 +3648,7 @@ $('bChangeDifficulty').onclick=()=>{if(!game.on||!game.paused||game.counting||ga
 $('pauseDiffSeg').onclick=e=>{const d=e.target.dataset.d;if(d&&!e.target.disabled&&game.on&&game.paused&&!$('pauseDiffW').hidden)restartGame(d)};
 $('laneSeg').onclick=e=>{const n=e.target.dataset.n;if(!n)return;S.lanes=+n;saveS();segSel('laneSeg','n',n);buildHighway(S.lanes);refreshBest()};
 segSel('laneSeg','n',S.lanes);setDiff(S.diff);
-function refreshBest(){const b=game.song&&!game.lesson?store.get('best_'+game.song+'_'+S.diff+'_'+S.lanes,0):0;$('best').textContent=b?T('Ditt rekord här: {0}',b.toLocaleString(S.lang==='en'?'en-US':'sv-SE')):''}
+function refreshBest(){let text='';if(game.song&&!game.lesson&&!game.free&&!game.calRun){const id=currentScoreIdentity(),r=songBestSummary(id.id,{diff:S.diff,pads:S.lanes,mode:S.challenge?'challenge':'practice',chart:game.useCustom?'mine':'auto'});if(r)text=displayScoreName(id)+' · '+r}$('best').textContent=text}
 const P=x=>$('loadBar').style.width=Math.round(x*100)+'%';
 // Ladda en låt: avkoda, analysera (eller använd sparad analys) och visa låtskärmen
 async function loadSong(getBuf,name,opts={}){
@@ -3130,6 +3656,10 @@ async function loadSong(getBuf,name,opts={}){
   try{
     $('loadS').textContent=T('Avkodar ljudet…');P(.03);
     const buf=await getBuf();P(.1);
+    // Re-importing archived songs preserves their ID, charts and score identity.
+    let reused=null;if(opts.save&&!opts.id){reused=await findArchivedSong(name,buf.duration);
+      if(reused){opts.id=reused.id;opts.custom=reused.custom;opts.raw=reused.ana===ANA_VER&&reused.eng===(S.engine==='classic'?'cl':'ai')?reused.onsets:null;opts.weak=reused.weak}}
+
     let raw=opts.raw,eng='cl';
     if(raw){delete raw._cc;delete raw._cl;delete raw._st;for(const o of raw)delete o._ride} // rester från äldre versioner som sparat cachen i låtbiblioteket
     if(!raw){let ai=null;
@@ -3146,7 +3676,7 @@ async function loadSong(getBuf,name,opts={}){
     Object.assign(game,{raw,buf,song:name,dur:buf.duration,beat0:bt.ph,beatDur:bt.P,custom,useCustom:useC,
       songRec:{id:opts.id||null,demo:!!opts.demo,demoKey:opts.demoKey||null,name,custom},events:[],stems:null,seg:{a:0,b:buf.duration,rate:1,loops:1}});
     if(opts.save){$('loadS').textContent=T('Sparar i Mina låtar…');
-      const id='s'+Date.now();try{await lib.put({id,name,added:Date.now(),dur:buf.duration,data:opts.save,parts:opts.parts||null,onsets:raw,weak:raw.weak||null,ana:ANA_VER,eng,custom:opts.chart?custom:(useC?custom:null),chart:!!opts.chart,chartMeta:opts.chartMeta||null});game.songRec.id=id;game.songRec.custom=custom}catch(e){console.warn('kunde inte spara',e)}}
+      const id=reused?.id||'s'+Date.now();try{await lib.put({id,name,added:Date.now(),dur:buf.duration,data:opts.save,parts:opts.parts||null,onsets:raw,weak:raw.weak||null,ana:ANA_VER,eng:opts.raw&&reused?reused.eng:eng,custom:opts.chart?custom:(useC?custom:null),chart:!!opts.chart||!!reused?.chart,chartMeta:opts.chartMeta||reused?.chartMeta||null,archived:false,missingAudio:false});game.songRec.id=id;game.songRec.custom=custom}catch(e){console.warn('kunde inte spara',e)}}
     P(1);$('impInfo').textContent='';openSong();if(game.chartNote){$('impInfo').textContent=game.chartNote;segSel('chartSeg','c','mine');$('chartSeg').children[1].disabled=false;renderSong()}
   }catch(err){console.error(err);alertBox(T('Kunde inte läsa filen: {0}',err.message||err))}
 }
@@ -3189,7 +3719,7 @@ function renderSong(){
   $('segAV').textContent=mmss(g.a);$('segBV').textContent=mmss(g.b);
   const n=(game.useCustom&&game.custom?game.custom:buildChart(game.raw,S.diff)).filter(x=>x.t>=g.a&&x.t<g.b).length;
   $('songInfo').textContent=mmss(game.dur)+' · '+T('{0} noter i den valda delen',n)+(game.useCustom?' ('+T('egna noter')+')':' ('+T({easy:'Lätt',medium:'Mellan',adv:'Svår',hard:'Expert'}[S.diff])+')');
-  $('bSongGo').disabled=!n||songStarting;
+  updateSongStatsSummary();$('bSongGo').disabled=!n||songStarting;
   const cv=$('segCv'),W=cv.width=cv.clientWidth*devicePixelRatio,H=cv.height=cv.clientHeight*devicePixelRatio,x=cv.getContext('2d');
   const bins=new Float32Array(Math.max(1,Math.floor(W/(3*devicePixelRatio))));for(const o of game.raw)bins[Math.min(bins.length-1,Math.floor(o.t/game.dur*bins.length))]++;
   const mx=Math.max(1,...bins);x.clearRect(0,0,W,H);
@@ -3304,8 +3834,9 @@ $('bSongBack').onclick=()=>{game.mode='menu';show(game.songRec&&game.songRec.id?
 $('bFile').onclick=()=>{ensureCtx();game.mode='lib';show('lib');renderLib()};
 $('bAdd').onclick=()=>{ensureCtx();$('file').click()};
 $('bLibBack').onclick=()=>{game.mode='menu';show('menu')};
-$('libList').onclick=async e=>{const p=e.target.dataset.play,d=e.target.dataset.del;
-  if(d){if(e.target.dataset.sure){await lib.del(d).catch(()=>{});renderLib()}else{e.target.dataset.sure=1;e.target.textContent=T('Säker?')}return}
+$('libList').onclick=async e=>{const p=e.target.dataset.play,d=e.target.dataset.del,relink=e.target.dataset.relink;
+  if(relink){bbRelinkId=relink;$('backupRelinkFile').click();return}
+  if(d){if(e.target.dataset.sure){try{await lib.patch(d,{data:null,parts:null,archived:true,missingAudio:true});renderLib()}catch(err){alertBox(T('Kunde inte spara ljudet: {0}',err.message||err))}}else{e.target.dataset.sure=1;e.target.textContent=T('Arkivera?')}return}
   if(!p)return;const r=await lib.get(p).catch(()=>null);if(!r)return;
   loadSong(()=>r.parts&&r.parts.length>1?mixParts(r.parts):ctx.decodeAudioData(r.data.slice(0)),r.name,{id:r.id,raw:r.ana===ANA_VER&&r.eng===(S.engine==='classic'?'cl':'ai')?r.onsets:null,weak:r.weak||null,custom:r.custom})};
 // ---- Clone Hero/Rock Band-låtar: zip, .sng eller flera lösa filer (notes.chart/notes.mid + song.ogg/opus och stammar) ----
@@ -3420,7 +3951,7 @@ $('bDemo').onclick=()=>loadDemo('short');$('bLongDemo').onclick=()=>loadDemo('lo
 // Fritt spel
 $('bFree').onclick=async()=>{ensureCtx();if(!await prepareSelectedSamples()||game.mode!=='menu')return;Object.assign(game,{free:true,rec:false,lesson:null,events:[],beat0:0,beatDur:.5,song:'Fritt spel',lead:.3});startGame()};
 // Öva / Utmaning
-$('modeSeg').onclick=e=>{const m=e.target.dataset.m;if(m==null)return;S.challenge=m==='1';saveS();segSel('modeSeg','m',S.challenge?1:0)};
+$('modeSeg').onclick=e=>{const m=e.target.dataset.m;if(m==null)return;S.challenge=m==='1';saveS();segSel('modeSeg','m',S.challenge?1:0);refreshBest()};
 segSel('modeSeg','m',S.challenge?1:0);
 $('pauseB').onclick=pauseGame;$('bRes').onclick=resumeGame;
 $('bRestart').onclick=restartGame;
@@ -3726,7 +4257,7 @@ function renderFrame(now){
       const N=game.notes,near=new Array(NL).fill(0);let i=game.nearI||0;if(i>N.length||(i>0&&N[i-1].t>st))i=0;while(i<N.length&&N[i].t<st-.15)i++;game.nearI=i;
       for(let j=i;j<N.length&&N[j].t<st+.6;j++){const n=N[j];if(!n.st&&n.lane<NL)near[n.lane]=Math.max(near[n.lane],1-Math.max(0,n.t-st)/.6)}
       for(let l=0;l<NL;l++){const p=laneBlob(l);p.userData.near+=(near[l]-p.userData.near)*Math.min(1,dt*18);padTick(p,dt,t)}}
-    if(game.groove&&!game.paused){game.meter-=dt/6.5;if(game.meter<=0){game.meter=0;game.groove=false;updHud()}}
+    if(tickGrooveMeter(game,st,dt))updHud();
     game.hype=game.groove?1:game.meter*.8;
     {const bm=ENVS[envNow].built.meter;$('meterW').hidden=game.free||game.rec||!!bm;
       if(bm)bm.set(game.meter,game.groove,game.meter>.8,t);else{$('meterI').style.width=(game.meter*100).toFixed(1)+'%';$('meter').className=game.groove?'on':game.meter>.8?'near':''}}

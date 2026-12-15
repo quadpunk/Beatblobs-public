@@ -35,6 +35,7 @@ public class MainActivity extends Activity {
     private WebView web;
     private MidiBridge midi;
     private HapticBridge haptics;
+    private BackupBridge backup;
     private ValueCallback<Uri[]> fileCallback;
     private long lastBack = 0;
     private volatile boolean swedish = false;
@@ -117,6 +118,8 @@ public class MainActivity extends Activity {
         web.addJavascriptInterface(midi, "BBNative");
         haptics = new HapticBridge(this);
         web.addJavascriptInterface(haptics, "BBHaptics");
+        backup = new BackupBridge(this, web);
+        web.addJavascriptInterface(backup, "BBBackup");
         web.addJavascriptInterface(new LanguageBridge(), "BBLocale");
         // Använd en ny URL för varje APK-version, utan att rensa IndexedDB eller inställningar.
         // Samma origin behåller användarens låtar, egna noter och kalibrering.
@@ -131,6 +134,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        if (backup != null && backup.onActivityResult(requestCode, resultCode, data)) return;
         if (requestCode != FILE_REQ || fileCallback == null) return;
         Uri[] result = null;
         if (resultCode == RESULT_OK && data != null) {
@@ -189,6 +193,7 @@ public class MainActivity extends Activity {
     protected void onDestroy() {
         if (haptics != null) haptics.setForeground(false);
         if (midi != null) midi.close();
+        if (backup != null) backup.close();
         if (web != null) web.destroy();
         super.onDestroy();
     }
