@@ -1,6 +1,6 @@
 // Beat Blobs PWA – isolera offlinecachen per installation och versionsnummer.
 const PREFIX='beatblobs-web:'+self.registration.scope+':';
-const V=PREFIX+'1.1.20-public';
+const V=PREFIX+'1.1.24-public';
 const FILES=["./","index.html","three.min.js","grooves.json","demos/beat-my-guitar.mp3","demos/long-demo-analysis.json","manifest.webmanifest","fonts/fonts.css","fonts/fredoka-latin-400-normal.woff2","fonts/fredoka-latin-600-normal.woff2","fonts/fredoka-latin-700-normal.woff2","fonts/fredoka-latin-ext-400-normal.woff2","fonts/fredoka-latin-ext-600-normal.woff2","fonts/fredoka-latin-ext-700-normal.woff2","icons/icon-192.png","icons/icon-512.png","icons/maskable-512.png"];
 // The separately licensed AI module is optional; the classic engine must still install offline.
 const OPTIONAL=['adtof/engine.js','adtof/adtof-f16.json'];

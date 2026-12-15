@@ -7,7 +7,7 @@ songs, build streaks and chase a high score with a touchscreen, computer
 keyboard or connected MIDI controller.
 
 Beat Blobs is available as an Android app and a browser/PWA game. This public
-source edition is based on version **1.1.20** and contains no third-party
+source edition is based on version **1.1.24** and contains no third-party
 commercial song chart collections.
 
 ## [▶ Play Beat Blobs online](https://quadpunk.github.io/Beatblobs-public/)
@@ -27,7 +27,7 @@ account. On supported browsers, Beat Blobs can also be installed as a PWA.
 | Adult | Kids |
 | :---: | :---: |
 | ![Adult neon DJ stage with four touch pads](docs/images/adult-gameplay.png) | ![Kids disco stage with colourful dancing Blobs](docs/images/kids-gameplay.png) |
-| Neon lights, a BPM-reactive DJ and speakers. | A colourful disco with animated characters. |
+| Neon, Ibiza and Metal environments, a BPM-reactive DJ and speakers. | A colourful disco with animated characters. |
 
 *Gameplay previews rendered from the current game scene; the HUD was reconstructed
 for these stills.*
@@ -62,7 +62,26 @@ for these stills.*
   needed. Keep the backup file outside the app (Documents or Downloads).
 - **Archive songs:** remove audio to regain storage while retaining your own
   charts and score history. Reimport a matching recording to reuse your data.
-- **Languages:** English and Swedish, with local storage of songs and settings.
+- **Achievements and daily streak:** finish a full song on consecutive local
+  calendar days. Earn Perfect Run, Full Combo, combo milestones, single-song
+  hit-count milestones and timing achievements. Progress is local and included
+  in both backup types.
+- **Extra modes:** Auto Practice suggests the hardest eight-bar passage
+  (three repeats at 85% tempo), Timing Trainer displays live signed timing
+  feedback, Blind Mode hides notes shortly before the hit target, No Fail
+  uses the existing Practice rules, and Humanize varies runtime note targets
+  by up to 12 ms without altering the audio or saved chart. Extra training
+  results have their own records rather than standard records. Hold Notes (experimental) adds
+  sustained notes in clear gaps: press at the head and keep the pad down
+  until the tail reaches the target. MIDI pads must send Note Off on release;
+  MIDI feedback is disabled in this mode to avoid echoed release messages.
+  Quick Notes increases visual scroll speed by 50% without changing hit timing.
+  Extra modes add 10% or 20% to scores; the No Fail extra mode subtracts 20%.
+  Full-song records are tracked separately for each extra mode.
+- **MIDI permission:** requested only after choosing MIDI controls or MIDI
+  calibration, not during startup or touchscreen/keyboard play.
+- **Adult themes:** Neon (default), Ibiza (sunset beach party and palms), and Metal (industrial rock stage with guitars and road cases). Select on the first screen or in Settings. Adult is preselected for new installs; existing style choices are preserved. Themes only change the visual environment.
+- **Languages:** English and Swedish, with a language switch on both the first screen and main menu. Use Back from the main menu to return to the Kids/Adult selector without remapping your controls.
 
 ## Getting started
 
