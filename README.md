@@ -7,7 +7,7 @@ songs, build streaks and chase a high score with a touchscreen, computer
 keyboard or connected MIDI controller.
 
 Beat Blobs is available as an Android app and a browser/PWA game. This public
-source edition is based on version **1.1.17** and contains no third-party
+source edition is based on version **1.1.18** and contains no third-party
 commercial song chart collections.
 
 ## [▶ Play Beat Blobs online](https://quadpunk.github.io/Beatblobs-public/)
@@ -16,7 +16,8 @@ Play directly in your browser, without downloading an APK or creating an
 account. On supported browsers, Beat Blobs can also be installed as a PWA.
 
 [Source on GitHub](https://github.com/quadpunk/Beatblobs-public) ·
-[Android builds](https://github.com/quadpunk/Beatblobs-public/actions) ·
+**[Download Android APK](https://github.com/quadpunk/Beatblobs-public/releases/tag/Beatblobs)** ·
+[Android builds (CI)](https://github.com/quadpunk/Beatblobs-public/actions) ·
 [Run locally](#run-the-web-version) ·
 [Game features](#game-features) ·
 [Licensing](#licensing)
@@ -38,7 +39,7 @@ for these stills.*
   own notes.
 - **Your controls:** four or eight pads, touchscreen play, assignable keyboard
   keys or MIDI controls.
-- **Your timing:** choose On Line or On Touch, adjust note speed and calibrate
+- **Your timing:** choose On Line or On Pads, adjust note speed and calibrate
   input timing.
 - **Your difficulty:** Easy, Medium, Hard and Expert, with Practice and Challenge
   modes. Change difficulty before playing or from the pause menu.
@@ -47,7 +48,8 @@ for these stills.*
 - **Rhythm and feedback:** scores, multipliers, streak effects and haptics
   on supported platforms.
 - **Ready to play:** Short Demo, Long Demo (the original song *Beat my guitar*)
-  and practice tracks.
+  and practice tracks. New installations default to the song's drums, On Pads
+  timing and a metronome for practice tracks; saved selections are respected.
 - **Languages:** English and Swedish, with local storage of songs and settings.
 
 ## Getting started
@@ -67,7 +69,9 @@ Web MIDI, vibration and PWA installation depend on the browser and device.
 
 ### Run locally
 
-The canonical web source is `app/src/main/assets/www/`. No npm
+**Android:** [Download the APK from the Beatblobs release](https://github.com/quadpunk/Beatblobs-public/releases/tag/Beatblobs) once it has been published, and install it on your Android device.
+
+**Web:** The canonical web source is `app/src/main/assets/www/`. No npm
 installation or web backend is required.
 
 From this repository root, run:
@@ -103,6 +107,8 @@ publish the web game automatically. Your fork's Pages URL will be shown under
 source or project documentation.
 
 ## Build Android
+
+Prefer a ready-to-install app? Find the APK on the [Beatblobs release page](https://github.com/quadpunk/Beatblobs-public/releases/tag/Beatblobs) once it has been uploaded.
 
 Install Android Studio with JDK 17 and Android SDK 34. Open this repository
 root as a Gradle project and let the sync finish.

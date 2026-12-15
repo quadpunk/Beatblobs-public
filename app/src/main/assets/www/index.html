@@ -554,7 +554,7 @@ input[type=range]{width:100%;height:32px;accent-color:var(--yel)}
 {
 /* ================= Data ================= */
 const $=id=>document.getElementById(id);
-const BUILD='v1.1.17-public';
+const BUILD='v1.1.18-public';
 // 8 instrument, var och ett med sin blob
 const INS=[
  {k:'K',name:'Kick',blob:'Bumm',col:0xff5b5b,css:'#ff5b5b'},
@@ -628,7 +628,7 @@ function foldNotes(notes,dk){const f=FOLD[dk],out=[],seen=new Set();for(const n 
 const WIN={perfect:.05,good:.1,ok:.16};
 const store={get(k,d){try{const v=localStorage.getItem('bb_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},
              set(k,v){try{localStorage.setItem('bb_'+k,JSON.stringify(v))}catch(e){}}};
-const S=Object.assign({lang:(navigator.language||'en').toLowerCase().startsWith('sv')?'sv':'en',env:'club',map8:null,offsetMs:0,speed:13,snd:'auto',diff:'medium',lanes:4,tempo:.85,lsnd:'full',timingTarget:'line'},store.get('settings',{}));
+const S=Object.assign({lang:(navigator.language||'en').toLowerCase().startsWith('sv')?'sv':'en',env:'club',map8:null,offsetMs:0,speed:13,snd:'auto',diff:'medium',lanes:4,tempo:.85,lsnd:'click',timingTarget:'pads'},store.get('settings',{}));
 // MIDI-positioner (pad 1–8) hålls åtskilda från instrumentgrupperna i 4-padsläget.
 function normalizePadOrder(keys){const seen=new Set();return Array.from({length:8},(_,i)=>{const k=keys?.[i];if(typeof k!=='string'||!/^\d+:\d+$/.test(k)||seen.has(k))return null;seen.add(k);return k})}
 function padOrderFromMap(map){const keys=[];for(const [k,v] of Object.entries(map||{})){const i=Number(v);if(Number.isInteger(i)&&i>=0&&i<8&&!keys[i])keys[i]=k}return normalizePadOrder(keys)}
@@ -647,13 +647,17 @@ function normalizeKeyMap(map,n){const seen=new Set(),defs=defaultKeyMap(n);if(!A
 S.keyMaps={4:normalizeKeyMap(S.keyMaps?.[4],4),8:normalizeKeyMap(S.keyMaps?.[8],8)};
 if(!['virtual','keyboard','midi'].includes(S.input))S.input='virtual';
 if(!window.BBAdtof)S.engine='classic';
-S.drumSound=['song','samples','custom'].includes(S.drumSound)?S.drumSound:(S.drumMode?'song':'samples');
-function selectedDrumSound(){return S.drumSound||'samples'}
+// Nya installationer använder låtens egna trummor. Äldre sparade trumval respekteras.
+S.drumSound=['song','samples','custom'].includes(S.drumSound)?S.drumSound:(S.drumMode===false?'samples':'song');
+S.drumMode=S.drumSound==='song';
+if(!['full','click'].includes(S.lsnd))S.lsnd='click';
+if(!['line','pads'].includes(S.timingTarget))S.timingTarget='pads';
+function selectedDrumSound(){return S.drumSound||'song'}
 function keyLane(code,n){return S.keyMaps[n].findIndex(x=>x.code===code)}
 const MIXDEF={d:[1.5,1,1,1,1,1,1,1],hits:1,music:1,back:.8};
 S.mix=Object.assign({},MIXDEF,S.mix||{});S.mix.d=MIXDEF.d.map((v,i)=>S.mix.d&&S.mix.d[i]!=null?S.mix.d[i]:v);
 const saveS=()=>store.set('settings',S);
-const selectedTiming=()=>S.timingTarget==='pads'?'pads':'line';
+const selectedTiming=()=>S.timingTarget==='line'?'line':'pads';
 const mixG=i=>S.mix.d[i]*S.mix.hits;
 
 // Övningsbanor. Varje sträng = 16 sextondelar i en takt. Flera takter i p = mönstret växlar.
