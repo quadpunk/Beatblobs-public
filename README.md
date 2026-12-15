@@ -67,6 +67,8 @@ Web MIDI, vibration and PWA installation depend on the browser and device.
 
 ### Run locally
 
+[Android builds](https://github.com/quadpunk/Beatblobs-public/actions](https://github.com/quadpunk/Beatblobs-public/releases/tag/Beatblobs))
+
 The canonical web source is `app/src/main/assets/www/`. No npm
 installation or web backend is required.
 
