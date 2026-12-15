@@ -10,8 +10,14 @@ Beat Blobs is available as an Android app and a browser/PWA game. This public
 source edition is based on version **1.1.17** and contains no third-party
 commercial song chart collections.
 
-[Play in your browser](#run-the-web-version) ·
-[Build for Android](#build-android) ·
+## [▶ Play Beat Blobs online](https://quadpunk.github.io/Beatblobs-public/)
+
+Play directly in your browser, without downloading an APK or creating an
+account. On supported browsers, Beat Blobs can also be installed as a PWA.
+
+[Source on GitHub](https://github.com/quadpunk/Beatblobs-public) ·
+[Android builds](https://github.com/quadpunk/Beatblobs-public/actions) ·
+[Run locally](#run-the-web-version) ·
 [Game features](#game-features) ·
 [Licensing](#licensing)
 
@@ -53,6 +59,14 @@ for these stills.*
 
 ## Run the web version
 
+### Play online
+
+Open [quadpunk.github.io/Beatblobs-public](https://quadpunk.github.io/Beatblobs-public/).
+The GitHub Pages link becomes available once the Pages deployment has succeeded.
+Web MIDI, vibration and PWA installation depend on the browser and device.
+
+### Run locally
+
 The canonical web source is `app/src/main/assets/www/`. No npm
 installation or web backend is required.
 
@@ -63,11 +77,30 @@ python3 -m http.server 8000 --directory app/src/main/assets/www
 ```
 
 Open <http://localhost:8000/>. On Windows, use `py -m http.server`
-with the same arguments if that is how Python is installed. For a live
-site, upload the contents of that directory to an HTTPS static web host
-or configure a GitHub Pages deployment to publish that directory.
-Web MIDI, vibration and PWA installation depend on the browser and device.
+with the same arguments if that is how Python is installed.
 Do not open the HTML via `file://`.
+
+### Host your own fork with GitHub Pages
+
+The game is a static HTML, CSS and JavaScript application. No server or npm
+build is needed.
+
+1. Fork the [public repository](https://github.com/quadpunk/Beatblobs-public).
+2. In your fork, go to **Settings → Pages** and choose **GitHub Actions**
+   as the deployment source.
+3. Configure the **Static HTML** workflow (or edit the existing Pages workflow).
+4. Set the upload artifact path to the web game directory:
+
+   ```yaml
+   path: 'app/src/main/assets/www'
+   ```
+
+5. Commit the workflow and check the deployment in the **Actions** tab.
+
+With the Static HTML workflow enabled, pushes to the configured default branch
+publish the web game automatically. Your fork's Pages URL will be shown under
+**Settings → Pages**. This publishes only the browser game, not the Android
+source or project documentation.
 
 ## Build Android
 
@@ -82,7 +115,8 @@ Build a debug APK from Android Studio or use:
 
 On Windows use `gradlew.bat assembleDebug`. The output is in
 `app/build/outputs/apk/debug/`. The GitHub Actions workflow also builds
-the installable debug APK on pushes; retrieve it from the Actions artifact.
+the installable debug APK on pushes; retrieve it from the
+[Actions tab](https://github.com/quadpunk/Beatblobs-public/actions).
 Production release signing and distribution are the publisher's responsibility;
 no signing key is included.
 
@@ -125,6 +159,7 @@ Run `python3 tools/check_public.py` before publishing. The same check
 runs on GitHub Actions. Keep private audio/chart collections, personal
 files and signing credentials out of the repo and its history.
 
-This archive is a clean source snapshot with no Git history. Create a new
-repository, add these files, and commit them as the first revision. Do not
-copy over the old private repository's .git directory or release artifacts.
+The public project is hosted at
+[github.com/quadpunk/Beatblobs-public](https://github.com/quadpunk/Beatblobs-public).
+Do not copy the private repository's Git history or release artifacts into
+the public repository.
