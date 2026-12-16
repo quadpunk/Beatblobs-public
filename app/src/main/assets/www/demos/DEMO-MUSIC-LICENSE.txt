@@ -1,16 +1,23 @@
-Beat Blobs - bundled demo recordings
+BEAT BLOBS – DEMO MUSIC LICENSE
 
-Author: Tricknstraps
+Artist: Tricks & Traps (tricksntraps)
 
-Glory Days
-Flying Temple
-Vessels of Eternity
-Starting Over
+Tracks:
+- Glory Days
+- Flying Temple
+- Vessel of Eternity
+- Starting Over
 
-The four supplied recordings and their companion drum analyses are included
-for use as the bundled demo songs in Beat Blobs. The recordings are not
-covered by the MIT license for the game code. No separate permission for
-standalone redistribution, modification, remixing or any other use of the
-recordings is granted. Other rights remain with their respective rights
-holder(s). The generated Short Demo is part of the original game code.
-Contact the project owner for additional permissions.
+License: CC0 1.0 Universal (Public Domain)
+
+The recordings may be freely used, copied, 
+modified and redistributed, including for
+commercial purposes.
+
+Source:
+https://opengameart.org/content/free-rhythm-game-music-pack-1
+
+License:
+https://creativecommons.org/publicdomain/zero/1.0/
+
+The Beat Blobs game code remains under the MIT license.
