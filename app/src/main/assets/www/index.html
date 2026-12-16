@@ -8,9 +8,12 @@
 <meta name="claude:search" content="Beat Blobs is a rhythm game in the style of Guitar Hero for finger drumming. You load your own songs, which an AI drum model turns into notes for kick, snare, clap, hi-hats, toms and crash, or pick practice tracks that teach basic beats step by step. Notes roll down a 3D highway with 4 or 8 lanes and you hit them on USB MIDI drum pads, keys or touch, while cute blob characters play along in a club, studio, beach or space scene.">
 <meta name="theme-color" content="#1b1140">
 <link rel="stylesheet" href="fonts/fonts.css">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/icon-192.png">
-<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest?v=1.1.34">
+<link rel="icon" href="icons/favicon.ico?v=1.1.34" sizes="16x16 32x32 48x48">
+<link rel="icon" type="image/png" sizes="16x16" href="icons/icon-16.png?v=1.1.34">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png?v=1.1.34">
+<link rel="icon" type="image/png" sizes="48x48" href="icons/icon-48.png?v=1.1.34">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=1.1.34">
 <meta name="mobile-web-app-capable" content="yes">
 <style>
 :root{--bg:#1b1140;--ink:#fff8ec;--pink:#ff5fa2;--yel:#ffd23f;--cy:#3ee0d0;--pur:#a77bff;--panel:rgba(30,18,70,.86)}
@@ -70,12 +73,12 @@ body.adult #pauseB{background:rgba(10,12,32,.72)}
 body.adult .ll{text-shadow:0 0 8px currentColor}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 /* låga skärmar: paneler scrollar; surfplatta: allt lite större */
-.mbox,.scr>.panel{max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
-@media (min-width:760px) and (min-height:700px){.scr>.panel,.mbox{zoom:1.22}.htop,#meterW,#lifeW,#stepLbl,#pauseB{zoom:1.25}#logo{zoom:1.15}}
+/* Menu panels use responsive screen layouts, not scrolling containers. */
+@media (min-width:760px) and (min-height:700px){#menu .mbox{zoom:1}.htop,#meterW,#lifeW,#stepLbl,#pauseB{zoom:1.25}#logo{zoom:1.15}}
 </style>
 </head>
 <body>
-<canvas id="c"></canvas>
+<canvas id="c" tabindex="-1" style="outline:none"></canvas>
 
 <!-- MENY -->
 <style>
@@ -135,17 +138,17 @@ body.adult[data-adult-style="metal"] #logo p{color:#d7d9da}
 <div id="start" class="scr on">
   <button class="alt" id="startLangB" aria-label="Byt språk / Change language">EN</button>
   <div class="panel" id="startP">
-    <div id="startLogo">BEAT BLOBS</div>
+    <div class="startSetup"><div id="startLogo">BEAT BLOBS</div>
     <div class="seg" id="themeSeg"><button data-t="kids">Kids</button><button data-t="adult">Adult</button></div>
     <div class="adultThemePick" id="adultStyleStartBox" hidden><div class="lbl">Adult-tema</div><div class="seg" id="adultStyleStart"><button data-a="neon">Neon</button><button data-a="ibiza">Ibiza</button><button data-a="metal">Metal</button></div></div>
     <button id="stContinue" class="cy" hidden>Fortsätt med nuvarande styrning</button>
-    <div id="startQ">Hur vill du spela?</div>
-    <button id="stVirt" class="stBig alt"><b>Virtuellt</b><span>Spela direkt på pekskärmen</span></button>
+    </div><div class="startPlay"><div id="startQ">Hur vill du spela?</div>
+    <div class="startModes"><button id="stVirt" class="stBig alt"><b>Virtuellt</b><span>Spela direkt på pekskärmen</span></button>
     <button id="stKey" class="stBig alt"><b>Tangentbord</b><span>Koppla egna tangenter till padsen</span></button>
     <button id="stMidi" class="stBig"><b>MIDI</b><span>Trumpads via USB-C, t.ex. Circuit Rhythm</span></button>
-    <div class="small" id="stMsg"></div>
+    </div><div class="small" id="stMsg"></div>
     <div class="row" id="stMidiRow" hidden><button class="alt" id="stSaved">Använd mina sparade pads</button><button class="alt" id="stBack">Tillbaka</button></div>
-  </div>
+  </div></div>
 </div>
 <div id="menu" class="scr">
   <div id="menuNav">
@@ -153,19 +156,18 @@ body.adult[data-adult-style="metal"] #logo p{color:#d7d9da}
   </div>
   <div id="logo"><h1 id="logoTxt">BEAT BLOBS</h1><p>Fingertrumma till vilken låt som helst</p></div>
   <div class="mbox panel">
-    <div style="display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap"><button class="chip alt" id="inputChip" style="box-shadow:none;min-height:36px">Byt styrning</button><button class="chip alt" id="midiChip" hidden style="box-shadow:none;min-height:36px;color:var(--ink);background:rgba(0,0,0,.35)"><span class="dot" id="midiDot"></span><span id="midiTxt">MIDI: söker…</span></button></div>
-    <div class="row">
+    <div class="menuHead"><div style="display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap"><button class="chip alt" id="inputChip" style="box-shadow:none;min-height:36px">Byt styrning</button><button class="chip alt" id="midiChip" hidden style="box-shadow:none;min-height:36px;color:var(--ink);background:rgba(0,0,0,.35)"><span class="dot" id="midiDot"></span><span id="midiTxt">MIDI: söker…</span></button></div>
+    <div id="dailyStatus" role="status"></div><div id="songname"></div>
+    </div><div class="menuActions"><div class="row">
       <button class="pk" id="bFile">Mina låtar (mp3, flac, wav…)</button>
-      <button class="cy" id="bDemo">Short Demo</button>
-      <button class="cy" id="bLongDemo">Long Demo</button>
+      <button class="cy" id="bDemo">Demo</button>
       <button class="pu" id="bLes">Övningsbanor</button>
       <button class="alt" id="bFree">Fritt spel</button>
       <button class="alt" id="bStats">High scores</button>
       <button class="alt" id="bAchievements">Achievements</button>
     </div>
     <input type="file" id="file" accept="audio/*,.mp3,.wav,.ogg,.opus,.m4a,.flac,.zip,.sng,.chart,.mid,.midi,.ini" multiple hidden>
-    <div id="dailyStatus" role="status"></div><div id="songname"></div>
-    <div class="lbl">Svårighet</div>
+    </div><div class="menuOptions"><div class="lbl">Svårighet</div>
     <div class="seg" id="diffSeg"><button data-d="easy">Lätt</button><button data-d="medium">Mellan</button><button data-d="adv">Svår</button><button data-d="hard">Expert</button></div>
     <div id="diffHint"></div>
     <div class="seg" id="modeSeg"><button data-m="0">Öva (kan inte förlora)</button><button data-m="1">Utmaning</button></div>
@@ -175,8 +177,17 @@ body.adult[data-adult-style="metal"] #logo p{color:#d7d9da}
       <button class="alt" id="bSet">Pads &amp; inställningar</button>
       <button class="alt" id="bCal">Kalibrera timing</button>
     </div>
-    <button class="cy" id="bInstall" hidden>Installera som app (fungerar offline)</button>
+    </div><button class="cy" id="bInstall" hidden>Installera som app (fungerar offline)</button>
     <div id="best"></div>
+  </div>
+</div>
+
+<div id="demo" class="scr">
+  <div class="panel">
+    <h2>Demo</h2>
+    <div id="demoList"><button class="cy demoShort" data-demo="short"><b>Short Demo</b></button><button class="alt" data-demo="glory-days"><b>Glory Days</b><span>3:38</span></button><button class="alt" data-demo="flying-temple"><b>Flying Temple</b><span>2:17</span></button><button class="alt" data-demo="vessels-of-eternity"><b>Vessels of Eternity</b><span>5:41</span></button><button class="alt" data-demo="starting-over"><b>Starting Over</b><span>4:49</span></button></div>
+    <div id="demoMsg" class="small" role="status"></div>
+    <button class="alt" id="bDemoBack">Tillbaka</button>
   </div>
 </div>
 
@@ -198,20 +209,20 @@ body.adult[data-adult-style="metal"] #logo p{color:#d7d9da}
 </style>
 <div id="les" class="scr">
   <div class="panel">
-    <h2>Övningsbanor</h2>
+    <div class="lessonTitle"><h2>Övningsbanor</h2>
     <div class="small">Varje bana bygger upp beatet steg för steg: först ett ljud, sedan ett till, tills hela takten går.</div>
-    <div id="lesList"></div>
-    <div class="row">
+    </div><div id="lesList"></div>
+    <div class="lessonOptions"><div class="row">
       <div><div class="lbl">Tempo</div><div class="seg" id="tempoSeg"><button data-t="0.7">70 %</button><button data-t="0.85">85 %</button><button data-t="1">100 %</button></div></div>
       <div><div class="lbl">Timing:</div><div class="seg" id="lesTimingSeg" role="group" aria-label="Timing"><button type="button" data-hit="line">På linjen</button><button type="button" data-hit="pads">På padsen</button></div></div>
       <div><div class="lbl">Lyssna först</div><div class="seg" id="listenSeg"><button data-v="1">Ja</button><button data-v="0">Nej</button></div></div>
       <div><div class="lbl">Ljud</div><div class="seg" id="sndSeg"><button data-s="full">Trummor</button><button data-s="click">Metronom</button></div></div>
       <div><div class="lbl">Bakgrund</div><div class="seg" id="backSeg"><button data-b="off">Av</button><button data-b="bass">Bas</button><button data-b="band">Band</button></div></div>
     </div>
-    <div class="row"><button id="bLesGo">Starta övning</button><button class="alt" id="bLesBack">Tillbaka</button></div>
+    </div><div class="lessonActions"><div class="row"><button id="bLesGo">Starta övning</button><button class="alt" id="bLesBack">Tillbaka</button></div>
     <button class="alt" id="bPatImp" style="width:100%">Importera trummönster (MIDI) som övningsbanor</button><input type="file" id="patFile" accept=".mid,.midi" multiple hidden>
     <div class="small" id="patInfo"></div>
-  </div>
+  </div></div>
 </div>
 
 <!-- MINA LÅTAR -->
@@ -263,30 +274,30 @@ body.adult[data-adult-style="metal"] #logo p{color:#d7d9da}
 
 <div id="song" class="scr">
   <div class="panel">
-    <h2 id="songT">Låt</h2>
+    <div class="songDetails"><h2 id="songT">Låt</h2>
     <div class="small" id="songInfo"></div>
-    <div class="row"><div id="songStatsSummary" class="small"></div><button class="alt" id="bSongStats">Låtstatistik</button></div>
-    <div><div class="lbl">Svårighet</div><div class="seg" id="songDiffSeg" role="group" aria-label="Svårighet"><button type="button" data-d="easy">Lätt</button><button type="button" data-d="medium">Mellan</button><button type="button" data-d="adv">Svår</button><button type="button" data-d="hard">Expert</button></div><div class="small" id="songDiffHint" style="margin-top:4px"></div></div>
-    <div class="lbl">Noter</div>
-    <div class="seg" id="chartSeg"><button data-c="auto">Automatiska</button><button data-c="mine">Mina noter</button></div>
-    <div class="seg" id="cmodeSeg"><button data-k="accurate">Accurate</button><button data-k="arcade">Arcade</button></div>
-    <div class="small" id="cmodeHint"></div>
-    <button class="alt" id="bImp" style="width:100%;margin-top:6px">Importera trumnoter (MIDI eller Clone Hero-chart)</button><input type="file" id="impFile" accept=".mid,.midi,.chart" hidden>
-    <div class="small" id="impInfo"></div>
-    <div class="lbl">Del av låten</div>
-    <canvas id="segCv"></canvas>
-    <div class="rng"><span>Start</span><input type="range" id="segA" min="0" max="100" step="0.5"><b id="segAV"></b></div>
-    <div class="rng"><span>Slut</span><input type="range" id="segB" min="0" max="100" step="0.5"><b id="segBV"></b></div>
-    <div class="row">
-      <div><div class="lbl">Tempo</div><div class="seg" id="rateSeg"><button data-r="0.5">50 %</button><button data-r="0.7">70 %</button><button data-r="0.85">85 %</button><button data-r="1">100 %</button></div></div>
-      <div><div class="lbl">Loopa delen</div><div class="seg" id="loopSeg"><button data-l="0">Nej</button><button data-l="1">Ja</button></div></div>
-    </div>
+    </div><div class="menuTabs" role="tablist" aria-label="Menyflikar" style="--tabs:3"><button class="sel" type="button" role="tab" data-menu-tab="play" aria-selected="true" aria-controls="song-page-play" id="song-tab-play">Spela</button><button type="button" role="tab" data-menu-tab="notes" aria-selected="false" aria-controls="song-page-notes" id="song-tab-notes">Noter</button><button type="button" role="tab" data-menu-tab="section" aria-selected="false" aria-controls="song-page-section" id="song-tab-section">Avsnitt</button></div><div class="tabPage" data-menu-page="play" id="song-page-play" role="tabpanel" aria-labelledby="song-tab-play"><div class="optionGroup"><div><div class="lbl">Svårighet</div><div class="seg" id="songDiffSeg" role="group" aria-label="Svårighet"><button type="button" data-d="easy">Lätt</button><button type="button" data-d="medium">Mellan</button><button type="button" data-d="adv">Svår</button><button type="button" data-d="hard">Expert</button></div><div class="small" id="songDiffHint" style="margin-top:4px"></div></div>
     <div><div class="lbl">Timing:</div><div class="seg" id="songTimingSeg" role="group" aria-label="Timing"><button type="button" data-hit="line">På linjen</button><button type="button" data-hit="pads">På padsen</button></div><div class="small" id="timingHint" style="margin-top:4px"></div></div>
-    <div class="lbl">Trumläge</div>
+    </div><div class="optionGroup"><div class="lbl">Trumläge</div>
     <div class="seg" id="drumSeg"><button data-v="song">Låtens trummor</button><button data-v="samples">Samples</button><button data-v="custom">Egna samples</button></div>
     <div class="small" id="drumInfo"></div>
     <button class="alt" id="bSongSamples" hidden>Redigera egna samples</button>
-    <div class="row"><button id="bSongGo">Spela</button><button class="alt" id="bSongExtra">Extra modes</button><button class="cy" id="bRec">Spela in egna noter</button><button class="alt" id="bSongBack">Tillbaka</button></div>
+    <div class="row"><div id="songStatsSummary" class="small"></div><button class="alt" id="bSongStats">Låtstatistik</button></div>
+    </div></div><div class="tabPage" data-menu-page="notes" id="song-page-notes" role="tabpanel" aria-labelledby="song-tab-notes" hidden=""><div class="optionGroup"><div class="lbl">Noter</div>
+    <div class="seg" id="chartSeg"><button data-c="auto">Automatiska</button><button data-c="mine">Mina noter</button></div>
+    <div class="seg" id="cmodeSeg"><button data-k="accurate">Accurate</button><button data-k="arcade">Arcade</button></div>
+    <div class="small" id="cmodeHint"></div>
+    </div><div class="optionGroup"><button class="alt" id="bImp" style="width:100%;margin-top:6px">Importera trumnoter (MIDI eller Clone Hero-chart)</button><input type="file" id="impFile" accept=".mid,.midi,.chart" hidden>
+    <div class="small" id="impInfo"></div>
+    </div></div><div class="tabPage" data-menu-page="section" id="song-page-section" role="tabpanel" aria-labelledby="song-tab-section" hidden=""><div class="optionGroup wide"><div class="lbl">Del av låten</div>
+    <canvas id="segCv"></canvas>
+    <div class="rng"><span>Start</span><input type="range" id="segA" min="0" max="100" step="0.5"><b id="segAV"></b></div>
+    <div class="rng"><span>Slut</span><input type="range" id="segB" min="0" max="100" step="0.5"><b id="segBV"></b></div>
+    </div><div class="optionGroup wide"><div class="row">
+      <div><div class="lbl">Tempo</div><div class="seg" id="rateSeg"><button data-r="0.5">50 %</button><button data-r="0.7">70 %</button><button data-r="0.85">85 %</button><button data-r="1">100 %</button></div></div>
+      <div><div class="lbl">Loopa delen</div><div class="seg" id="loopSeg"><button data-l="0">Nej</button><button data-l="1">Ja</button></div></div>
+    </div>
+    </div></div><div class="songFooter"><button id="bSongGo">Spela</button><button class="alt" id="bSongExtra">Extra modes</button><button class="cy" id="bRec">Spela in egna noter</button><button class="alt" id="bSongBack">Tillbaka</button></div>
   </div>
 </div>
 
@@ -388,9 +399,9 @@ body.adult .statsCard{border-color:rgba(62,240,255,.23);border-radius:10px;backg
       <label>Extra mode<select id="statsExtra"><option value="normal">Standard</option><option value="auto">Auto Practice</option><option value="timing">Timing Trainer</option><option value="blind">Blind Mode</option><option value="nofail">No Fail</option><option value="human">Humanize</option><option value="hold">Hold Notes (experimentell)</option><option value="quick">Quick Notes</option></select></label>
     </div>
     <div class="small" id="statsCount"></div>
-    <div id="statsList" class="statsList"></div>
+    <div class="statsViewport"><div id="statsList" class="statsList"></div>
     <div id="statsLegacy" class="statsList"></div>
-    <div class="small" id="statsNote">Timing mäts mot spelets noter efter kalibrering. Missade noter ingår i träffsäkerheten, men inte i timingmåtten.</div>
+    </div><div class="small" id="statsNote">Timing mäts mot spelets noter efter kalibrering. Missade noter ingår i träffsäkerheten, men inte i timingmåtten.</div>
   </div>
 </div>
 
@@ -518,6 +529,7 @@ body.adult #failNotice{font-family:"Segoe UI",Roboto,system-ui,sans-serif;font-s
   #meterW[hidden],#prog[hidden]{display:none}</style>
   <div id="lifeW" hidden><div class="b"><i id="lifeI"></i></div><span>PUBLIKEN</span></div>
   <div id="meterW"><div id="meterL">GROOVE</div><div id="meter"><i id="meterI"></i></div></div>
+  <div id="introCount" hidden role="timer"><span id="introCountTitle">Inräkning:</span><b id="introCountN"></b></div>
   <div id="big"></div>
   <div id="judge" class="side"><span class="rays"></span><span class="w"></span><span class="s"></span></div>
   <div id="shout" class="side"></div>
@@ -553,13 +565,14 @@ body.adult #failNotice{font-family:"Segoe UI",Roboto,system-ui,sans-serif;font-s
 <div id="res" class="scr" style="justify-content:flex-end">
   <div class="panel">
     <div class="small" id="resSong"></div>
+    <div class="small" id="resAuthor" hidden></div>
     <div id="grade">A</div>
     <div style="font-size:30px;font-weight:700" id="resScore">0</div>
     <div id="resStars"></div>
     <div id="resRec" style="color:var(--yel);font-weight:700;min-height:22px"></div>
-    <div class="stats" id="resStats"></div>
+    <div class="resultsDetails"><div class="stats" id="resStats"></div>
     <div class="small" id="resMore"></div>
-    <div id="resTiming"></div><div id="resAchievements" role="status"></div><div id="autoPracticeInfo" class="small"></div><button id="bAutoPractice" class="cy" hidden>Auto Practice</button>
+    <div id="resTiming"></div><div id="resAchievements" role="status"></div><div id="autoPracticeInfo" class="small"></div></div><button id="bAutoPractice" class="cy" hidden>Auto Practice</button>
     <div id="resFix" hidden><span id="resFixT"></span> <button class="alt" id="bResFix">Justera</button></div>
     <button class="alt" id="bRetryRec" hidden>Försök spara igen</button>
     <button class="alt" id="bResStats" hidden>Låtstatistik</button>
@@ -584,9 +597,7 @@ input[type=range]{width:100%;height:32px;accent-color:var(--yel)}
 <div id="set" class="scr">
   <div class="panel">
     <h2>Pads &amp; inställningar</h2>
-    <div class="small" id="latInfo"></div>
-    <div class="small" id="buildInfo" style="opacity:.6"></div>
-    <button class="alt" id="bBackupSet">Säkerhetskopiering</button>
+    <div class="menuTabs" role="tablist" aria-label="Menyflikar" style="--tabs:6"><button class="sel" type="button" role="tab" data-menu-tab="controls" aria-selected="true" aria-controls="set-page-controls" id="set-tab-controls">Styrning</button><button type="button" role="tab" data-menu-tab="style" aria-selected="false" aria-controls="set-page-style" id="set-tab-style">Utseende</button><button type="button" role="tab" data-menu-tab="audio" aria-selected="false" aria-controls="set-page-audio" id="set-tab-audio">Ljud &amp; AI</button><button type="button" role="tab" data-menu-tab="timing" aria-selected="false" aria-controls="set-page-timing" id="set-tab-timing">Timing</button><button type="button" role="tab" data-menu-tab="mixer" aria-selected="false" aria-controls="set-page-mixer" id="set-tab-mixer">Mixer</button><button type="button" role="tab" data-menu-tab="info" aria-selected="false" aria-controls="set-page-info" id="set-tab-info">Info</button></div><div class="tabPage" data-menu-page="controls" id="set-page-controls" role="tabpanel" aria-labelledby="set-tab-controls"><div class="optionGroup wide"><div class="small" id="latInfo"></div>
     <button class="alt" id="bKeyWiz" style="width:100%;margin-top:8px">Koppla tangenter</button>
     <div id="midiSettings">
     <div class="small" id="devList">Inga MIDI-enheter</div>
@@ -595,10 +606,8 @@ input[type=range]{width:100%;height:32px;accent-color:var(--yel)}
     <p class="small" style="margin:12px 0 0">Tryck <b>Lär in</b> och slå sedan på den pad som ska spela ljudet. Ge gärna varje pad (1–8) ett eget ljud.</p>
     <div class="lanes" id="laneBox"></div>
     <div class="row"><button class="alt" id="bLearnAll">Lär in alla 8 i tur och ordning</button><button class="alt" id="bClrMap">Rensa pads</button></div></div>
-    <div class="lbl" style="margin-top:14px">Trumläge</div>
-    <div class="seg" id="setDrumSeg"><button data-v="song">Låtens trummor</button><button data-v="samples">Samples</button><button data-v="custom">Egna samples</button></div>
-    <button class="alt" id="bSampleSet" style="width:100%;margin-top:6px">Redigera egna samples</button>
-    <div class="lbl" style="margin-top:14px">Stil</div>
+    </div><div class="optionGroup wide"><button class="alt" id="bBackupSet">Säkerhetskopiering</button>
+    </div></div><div class="tabPage" data-menu-page="style" id="set-page-style" role="tabpanel" aria-labelledby="set-tab-style" hidden=""><div class="optionGroup"><div class="lbl" style="margin-top:14px">Stil</div>
     <div class="seg" id="themeSeg2" style="margin-top:8px"><button data-t="kids">Kids</button><button data-t="adult">Adult</button></div>
     <div class="adultThemePick" id="adultStyleSetBox" hidden><div class="lbl">Adult-tema</div><div class="seg" id="adultStyleSet"><button data-a="neon">Neon</button><button data-a="ibiza">Ibiza</button><button data-a="metal">Metal</button></div></div>
     <div id="envBox"><div class="lbl" style="margin-top:14px">Miljö runt notbanan</div>
@@ -609,38 +618,42 @@ input[type=range]{width:100%;height:32px;accent-color:var(--yel)}
       <div class="seg" id="mirSeg"><button data-v="0">Vanlig ordning</button><button data-v="1">Spegla (vänsterhänt)</button></div>
       <div class="seg" id="unlSeg"><button data-v="0">Banor låses upp</button><button data-v="1">Alla banor öppna</button></div>
     </div>
-    <div id="midiFeedback"><div class="lbl" style="margin-top:14px">Feedback till padsen</div>
-    <div class="seg" id="fbSeg" style="margin-top:6px"><button data-v="off">Av</button><button data-v="quiet">Tyst (bara lampor)</button><button data-v="loud">Med ljud</button></div>
-    <p class="small" style="margin:6px 0 0">Appen skickar noterna som ska spelas till dina pads, så att lamporna blinkar i takt. Tyst skickar med lägsta styrka (1), som kan höras svagt. Velocity 0 går inte, det betyder "släpp tangent" i MIDI. Prova vyn Drum Pads på Circuit Rhythm (Shift + Sample Rec).</p></div>
-    <div class="lbl" style="margin-top:14px">Trummotor för egna låtar</div>
-    <div class="seg" id="engSeg" style="margin-top:6px"><button data-v="ai">AI (noggrann)</button><button data-v="classic">Snabb (enkel)</button></div>
-    <label class="f">Nothastighet: <span id="spdV"></span><input type="range" id="spd" min="6" max="22" step="1"></label>
-    <div style="margin-top:12px"><div class="lbl">Timing:</div><div class="seg" id="setTimingSeg" role="group" aria-label="Timing"><button type="button" data-hit="line">På linjen</button><button type="button" data-hit="pads">På padsen</button></div></div>
-    <div class="f">Timing-justering<span id="offV" hidden></span><input type="range" id="off" hidden>
-    <div class="tAdj"><div class="tVal">Nu: <b class="offNow">0 ms</b></div>
-      <div class="row tBtns"><button class="alt" data-d="-10">−10</button><button class="alt" data-d="-1">−1</button><button class="alt" data-d="1">+1</button><button class="alt" data-d="10">+10</button><button class="alt tZero">Nollställ</button></div>
-      <input type="range" class="offR" min="-250" max="250" step="1">
-      <div class="small">Plus om dina slag räknas som för sena, minus om de räknas som för tidiga.</div></div></div>
-    <div class="f">Mixer
-      <div id="mixer"></div>
-      <div class="row"><button class="alt" id="mixReset">Återställ mixer</button></div></div>
-    <label class="f">Ljud på menyknappar
-      <select id="uiSel"><option value="1">På</option><option value="0">Av</option></select></label>
-    <label class="f">Vibration vid streaks (Virtuellt)
+    </div><div class="optionGroup"><label class="f">Vibration vid streaks (Virtuellt)
       <select id="hapticSel"><option value="1">På</option><option value="0">Av</option></select></label>
     <label class="f">Blixtar vid streaks
       <select id="streakFxSel"><option value="1">På</option><option value="0">Av</option></select></label>
     <label class="f">Visa prestanda (bilder/s och längsta ryck)
       <select id="perfSel"><option value="0">Av</option><option value="1">På</option></select></label>
+    </div></div><div class="tabPage" data-menu-page="audio" id="set-page-audio" role="tabpanel" aria-labelledby="set-tab-audio" hidden=""><div class="optionGroup"><div class="lbl" style="margin-top:14px">Trumläge</div>
+    <div class="seg" id="setDrumSeg"><button data-v="song">Låtens trummor</button><button data-v="samples">Samples</button><button data-v="custom">Egna samples</button></div>
+    <button class="alt" id="bSampleSet" style="width:100%;margin-top:6px">Redigera egna samples</button>
+    <div class="lbl" style="margin-top:14px">Trummotor för egna låtar</div>
+    <div class="seg" id="engSeg" style="margin-top:6px"><button data-v="ai">AI (noggrann)</button><button data-v="classic">Snabb (enkel)</button></div>
     <label class="f">Rätta noter i egna låtar med låtens upprepningar
       <select id="fixSel"><option value="1">På – fyll i missade slag, ta bort felaktiga</option><option value="0">Av – bara det AI:n hör</option></select></label>
-    <label class="f">Bildjustering (om noterna ser sena ut på skärmen): <span id="vidV"></span><input type="range" id="vid" min="-150" max="150" step="5"></label>
+    </div><div class="optionGroup"><div id="midiFeedback"><div class="lbl" style="margin-top:14px">Feedback till padsen</div>
+    <div class="seg" id="fbSeg" style="margin-top:6px"><button data-v="off">Av</button><button data-v="quiet">Tyst (bara lampor)</button><button data-v="loud">Med ljud</button></div>
+    <p class="small" style="margin:6px 0 0">Appen skickar noterna som ska spelas till dina pads, så att lamporna blinkar i takt. Tyst skickar med lägsta styrka (1), som kan höras svagt. Velocity 0 går inte, det betyder "släpp tangent" i MIDI. Prova vyn Drum Pads på Circuit Rhythm (Shift + Sample Rec).</p></div>
+    <label class="f">Ljud på menyknappar
+      <select id="uiSel"><option value="1">På</option><option value="0">Av</option></select></label>
     <label class="f">Träffljud från appen
       <select id="snd"><option value="auto">Auto – touch, tangentbord och egna samples</option><option value="always">Alltid (även MIDI)</option><option value="never">Aldrig</option></select>
     </label>
+    </div></div><div class="tabPage" data-menu-page="timing" id="set-page-timing" role="tabpanel" aria-labelledby="set-tab-timing" hidden=""><div class="optionGroup"><label class="f">Nothastighet: <span id="spdV"></span><input type="range" id="spd" min="6" max="22" step="1"></label>
+    <div style="margin-top:12px"><div class="lbl">Timing:</div><div class="seg" id="setTimingSeg" role="group" aria-label="Timing"><button type="button" data-hit="line">På linjen</button><button type="button" data-hit="pads">På padsen</button></div></div>
+    <label class="f">Bildjustering (om noterna ser sena ut på skärmen): <span id="vidV"></span><input type="range" id="vid" min="-150" max="150" step="5"></label>
+    </div><div class="optionGroup"><div class="f">Timing-justering<span id="offV" hidden></span><input type="range" id="off" hidden>
+    <div class="tAdj"><div class="tVal">Nu: <b class="offNow">0 ms</b></div>
+      <div class="row tBtns"><button class="alt" data-d="-10">−10</button><button class="alt" data-d="-1">−1</button><button class="alt" data-d="1">+1</button><button class="alt" data-d="10">+10</button><button class="alt tZero">Nollställ</button></div>
+      <input type="range" class="offR" min="-250" max="250" step="1">
+      <div class="small">Plus om dina slag räknas som för sena, minus om de räknas som för tidiga.</div></div></div>
+    </div></div><div class="tabPage" data-menu-page="mixer" id="set-page-mixer" role="tabpanel" aria-labelledby="set-tab-mixer" hidden=""><div class="optionGroup wide"><div class="f">Mixer
+      <div id="mixer"></div>
+      <div class="row"><button class="alt" id="mixReset">Återställ mixer</button></div></div>
+    </div></div><div class="tabPage" data-menu-page="info" id="set-page-info" role="tabpanel" aria-labelledby="set-tab-info" hidden=""><div class="optionGroup wide"><div class="small" id="buildInfo" style="opacity:.6"></div>
     <p class="small" style="margin:14px 0">AI-motorn ADTOF av M. Zehren, M. Alunno och P. Bientinesi (CC BY-NC-SA 4.0), med vikter via ADTOF-pytorch (X. Riley), är en separat icke-kommersiell komponent. Spelets övriga egenutvecklade kod har MIT-licens.</p>
     <p class="small" style="margin:0 0 14px">Riktiga grooves och mönsterbiblioteket kommer från Groove MIDI Dataset av Google LLC (CC BY 4.0, Gillick m.fl. 2019).</p>
-    <button id="bSetBack" style="width:100%">Klar</button>
+    </div></div><button id="bSetBack" style="width:100%">Klar</button>
   </div>
 </div>
 
@@ -711,27 +724,248 @@ input[type=range]{width:100%;height:32px;accent-color:var(--yel)}
 <div id="cal" class="scr" style="justify-content:flex-end">
   <div class="panel" style="width:min(440px,100%);text-align:center">
     <h2>Kalibrera timing</h2>
-    <p class="small" id="calTxt">Slå på valfri pad (eller tangent) i takt med klicket. 12 slag räcker.</p>
+    <div class="calGrid"><div class="calMeasure"><p class="small" id="calTxt">Slå på valfri pad (eller tangent) i takt med klicket. 12 slag räcker.</p>
     <div class="seg" id="calSrcSeg" style="margin:6px 0"><button data-k="midi">MIDI</button><button data-k="key">Tangentbord</button><button data-k="touch">Touch (skärm)</button></div>
     <div id="calPad" hidden style="height:84px;margin:6px 0;border:2px dashed rgba(255,255,255,.5);border-radius:16px;display:grid;place-items:center;font-weight:700;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer">Tryck här i takt med klicket</div>
     <button class="pk" id="bCalDemo" style="width:100%;margin:2px 0 6px">Demobana: se noterna och tryck</button>
     <div style="font-size:40px;font-weight:700" id="calN">0 / 12</div>
     <div class="row"><button id="bCalSave" disabled>Spara mätningen</button><button class="alt" id="bCalBack">Klar</button></div>
-    <h3 style="margin:14px 0 4px">Justera själv</h3>
+    </div><div class="calAdjust"><h3 style="margin:14px 0 4px">Justera själv</h3>
     <div class="tAdj"><div class="tVal">Nuvarande timing: <b class="offNow">0 ms</b></div>
       <div class="row tBtns"><button class="alt" data-d="-10">−10</button><button class="alt" data-d="-1">−1</button><button class="alt" data-d="1">+1</button><button class="alt" data-d="10">+10</button><button class="alt tZero">Nollställ</button></div>
       <input type="range" class="offR" min="-250" max="250" step="1">
       <div class="small">Plus om dina slag räknas som för sena, minus om de räknas som för tidiga. Touch har egen timing, skild från pads och tangenter.</div></div>
-  </div>
+  </div></div></div>
 </div>
 
+<style id="responsive-menu-layout">
+#introCount{position:absolute;z-index:5;left:50%;top:27%;transform:translateX(-50%);display:grid;place-items:center;gap:3px;min-width:132px;padding:10px 24px;color:#fff;background:rgba(20,15,51,.88);border:1px solid rgba(138,241,255,.7);border-radius:16px;box-shadow:0 6px 24px #14162e70;text-align:center;pointer-events:none}
+#introCount[hidden]{display:none!important}
+#introCountTitle{font-size:clamp(12px,2.1vw,17px);font-weight:700;letter-spacing:.04em}
+#introCountN{font-size:clamp(30px,7vw,54px);line-height:1.04;font-weight:900;color:#b9f5ff;font-variant-numeric:tabular-nums;text-shadow:0 0 14px #51cfea90}
+@media (orientation:landscape) and (max-height:520px){#introCount{top:23%;padding:5px 16px}#introCountN{font-size:clamp(26px,8vh,40px)}}
+
+#menu .menuActions #bAchievements{grid-column:1/-1}
+#demo .panel{width:min(660px,100%);display:grid;gap:var(--menu-gap);text-align:center}
+#demoList{display:grid;grid-template-columns:1fr;gap:var(--menu-gap)}
+#demoList button{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;text-align:left;padding:10px 12px}
+#demoList button b{font-size:clamp(14px,2.4vw,17px)}
+#demoList button span{font-size:12px;opacity:.8;white-space:nowrap;font-variant-numeric:tabular-nums}
+#demoList .demoShort{justify-content:center}
+#demoMsg:empty,#resAuthor[hidden]{display:none!important}
+#resAuthor{color:var(--ink);font-weight:600;line-height:1.2}
+@media (orientation:landscape){#demo .panel{width:min(780px,100%)}#demoList{grid-template-columns:repeat(2,minmax(0,1fr))}#demoList .demoShort{grid-column:1/-1}}
+@media(max-height:540px){#demoList button{min-height:35px;padding:7px 9px}}
+
+/* Screen-based menus: never make the entire menu an overflow scroller. Only
+   genuinely unbounded collections (songs, scores, lessons) have a list viewport. */
+.scr:not(#hud)>.panel,.scr:not(#hud)>.mbox{flex:none;min-height:0;max-height:none!important;overflow:hidden!important;zoom:1;touch-action:manipulation}
+.scr:not(#hud){--menu-gap:clamp(7px,1.3dvh,12px);--menu-pad:clamp(10px,2.1dvh,18px)}
+.scr:not(#hud)>.panel{padding:var(--menu-pad)}
+.scr:not(#hud) button{line-height:1.16;white-space:normal;overflow-wrap:normal}
+.scr:not(#hud) .seg{min-width:0}
+.scr:not(#hud) .seg button{min-width:0;white-space:normal;padding-inline:5px}
+.scr:not(#hud) .row{gap:var(--menu-gap)}
+.scr:not(#hud) h2{overflow-wrap:anywhere}
+#start.scr{padding:max(48px,calc(env(safe-area-inset-top) + 43px)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+#startP{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--menu-gap);width:min(480px,100%);align-items:center;text-align:center}
+.startSetup,.startPlay,.startModes{display:grid;gap:var(--menu-gap);min-width:0}
+#startLogo{font-size:clamp(28px,7vw,53px);line-height:1.04;white-space:nowrap;margin:4px 0}
+#adultStyleStartBox{margin:0}
+#startQ{font-size:clamp(15px,2.8dvh,21px);line-height:1.15;margin:0}
+.stBig{min-height:62px;padding:9px 10px;justify-content:center;gap:4px}
+.stBig b{font-size:clamp(17px,3.8dvh,24px)}
+.stBig span{font-size:clamp(11px,1.8dvh,14px);line-height:1.25}
+#stMsg{min-height:0;overflow-wrap:anywhere}
+#stMsg:empty{display:none}
+#stContinue{margin:0}
+#menu .mbox{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--menu-gap);width:min(560px,100%);max-height:none!important}
+#menu{justify-content:center;padding-top:130px}
+.menuHead,.menuActions,.menuOptions{display:grid;gap:var(--menu-gap);min-width:0}
+.menuHead{grid-column:1/-1}
+.menuActions .row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--menu-gap)}
+.menuActions #bFile{grid-column:1/-1}
+#menu .menuOptions .lbl{display:block;margin:0 0 -3px 2px}
+#dailyStatus:empty,#songname:empty,#best:empty,#diffHint:empty{display:none}
+#dailyStatus,#diffHint,#songname,#best{line-height:1.22}
+#menu #diffHint{font-size:12px}
+#logo h1{font-size:clamp(30px,8vw,60px);line-height:1.05}
+#logo p{font-size:14px}
+#menu .menuOptions .row>*{flex:1 1 90px}
+#menu .menuOptions .seg button{font-size:14px}
+#menu .menuHead .chip{max-width:100%;margin:0}
+#menu .menuHead .chip span{overflow-wrap:anywhere}
+#menu .menuActions button{font-size:15px}
+#menu #bInstall{grid-column:1/-1}
+/* Tabs replace long, scrollable settings and song pages. Primary actions stay
+   visible on all song tabs. */
+#song .panel,#set .panel{display:grid;gap:var(--menu-gap);width:min(780px,100%)}
+.menuTabs{display:grid;grid-template-columns:repeat(var(--tabs,3),minmax(0,1fr));gap:5px;border-radius:12px;background:rgba(0,0,0,.28);padding:4px}
+.menuTabs button{background:transparent!important;color:var(--ink)!important;border:0!important;box-shadow:none!important;min-height:36px;font-size:clamp(10px,2.4vw,14px);padding:5px 3px!important;letter-spacing:0!important}
+.menuTabs button.sel{background:rgba(255,255,255,.15)!important;box-shadow:inset 0 0 0 1.5px currentColor!important}
+body.adult .menuTabs button.sel{background:rgba(62,240,255,.13)!important;color:#c8f9ff!important}
+.tabPage{display:grid;gap:var(--menu-gap);min-width:0;align-items:start}
+.tabPage[hidden]{display:none!important}
+.tabPage .optionGroup{display:grid;gap:5px;min-width:0}
+.tabPage .lbl{margin:0!important}
+.tabPage p.small{margin:0!important}
+.tabPage label.f,.tabPage .f{margin:0!important;gap:4px;line-height:1.25}
+.tabPage .row{margin-top:0!important}
+.tabPage .small:empty{display:none}
+#song .tabPage .row>div{flex:1 1 130px}
+#song .songFooter{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--menu-gap)}
+#song #songT{margin-bottom:0}
+#song #songT,#song #songInfo{overflow-wrap:anywhere}
+#song .songDetails{display:grid;gap:4px}
+#song #segCv{height:clamp(42px,8dvh,65px)}
+#set .panel{width:min(800px,100%)}
+#set .panel h2,#song .panel h2{margin-bottom:0}
+#set .tabPage label.f select{width:100%;font-size:14px;min-height:38px;padding:5px 9px}
+#set .tabPage #mixer{gap:2px 8px;margin:0}
+#set .tabPage #mixer input{height:26px}
+#set .tabPage #midiSettings{display:grid;gap:5px}
+#set .tabPage #midiSettings .lanes{margin:4px 0;gap:5px}
+#set .tabPage #midiSettings .lane{padding:4px 3px}
+#set .tabPage #midiSettings .lane .m{min-height:18px;margin:2px 0}
+#set .tabPage #midiSettings .lane b{font-size:13px}
+#set .tabPage #midiSettings .lane button{min-height:32px}
+#set .tabPage #midiSettings #lastMidi{margin:0;padding:5px}
+#set .tabPage #midiSettings button{margin-top:0!important}
+#set .tabPage #bKeyWiz{margin-top:0!important}
+#set .tabPage #bSampleSet{margin-top:0!important}
+#set .tabPage #themeSeg2,#set .tabPage #envSeg,#set .tabPage #fbSeg,#set .tabPage #engSeg{margin-top:0!important}
+#les .panel{display:grid;gap:var(--menu-gap);width:min(960px,100%);max-height:none}
+#lesList,#libList,#achList,#sampleRows,.statsViewport,.resultsDetails{max-height:clamp(70px,37dvh,420px);min-height:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;padding-right:3px;align-content:start}
+#lesList{max-height:clamp(90px,31dvh,350px)}
+#libList{min-height:60px}
+#stats .panel{width:min(900px,100%);gap:var(--menu-gap)}
+#stats .statsViewport{display:grid;gap:8px;max-height:clamp(100px,49dvh,510px)}
+#achList{max-height:clamp(95px,42dvh,440px)}
+#samples #sampleRows{max-height:clamp(100px,48dvh,480px)}
+#res .panel{display:grid;gap:var(--menu-gap)}
+#res .resultsDetails{display:grid;gap:6px;max-height:clamp(80px,33dvh,370px)}
+#res .row{margin-top:0}
+#backup .panel{display:grid;gap:var(--menu-gap)}
+#backup #backupStatus{max-height:min(20dvh,145px);overflow:auto;touch-action:pan-y}
+#pause .panel{display:grid;gap:var(--menu-gap)!important}
+#extra .panel{gap:var(--menu-gap);width:min(940px,100%)}
+.extraChoices{gap:7px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.extraChoices button{min-height:65px;padding:7px 9px;gap:3px}
+.extraChoices button b{font-size:14px}
+.extraChoices button span{font-size:11.5px;line-height:1.24}
+#cal .panel .calGrid{display:grid;gap:var(--menu-gap);text-align:left}
+#cal .calMeasure,#cal .calAdjust{display:grid;gap:5px;align-items:start;text-align:center}
+#cal .calMeasure p,#cal .calAdjust h3{margin:0!important}
+#cal .calMeasure #calN{font-size:clamp(24px,6dvh,40px)!important;line-height:1.1}
+#cal .calMeasure #calPad{height:clamp(46px,12dvh,84px)!important}
+#cal .calMeasure #calSrcSeg,#cal .calMeasure #bCalDemo{margin:0!important}
+#cal .calMeasure .row>*{flex:1 1 90px}
+/* Wide view: actual horizontal information architecture rather than a tall
+   phone menu that happens to be positioned in a landscape viewport. */
+@media (orientation:landscape){
+ #startP{width:min(1010px,100%);grid-template-columns:minmax(0,1fr) minmax(0,1.34fr);gap:clamp(12px,2.5vw,36px);align-items:center}
+ #startLogo{font-size:clamp(24px,4.0vw,54px);margin-bottom:7px}
+ #start .startSetup .seg button{min-height:34px}
+ #startP .startPlay{align-content:center}
+ #menu{padding-top:88px;align-items:flex-end;justify-content:center}
+ #menu .mbox{width:min(790px,66%);grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);column-gap:clamp(9px,1.4vw,18px)}
+ #logo{right:max(18px,env(safe-area-inset-right));left:auto;text-align:right;top:max(10px,env(safe-area-inset-top))}
+ #logo h1{font-size:clamp(32px,5.25vw,68px)}
+ #logo p{margin-top:2px}
+ #song .panel,#set .panel{width:min(1040px,100%)}
+ #song .tabPage,#set .tabPage{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(12px,2.1vw,25px)}
+ #song .tabPage .wide,#set .tabPage .wide{grid-column:1/-1}
+ #song .songFooter{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #song .songDetails{grid-column:1/-1}
+ #set .tabPage #midiSettings .lanes{grid-template-columns:repeat(8,minmax(0,1fr))}
+ #set .tabPage #midiSettings .lane button{font-size:11px;padding:2px}
+ #set .tabPage #midiSettings .lane b{font-size:12px}
+ #set .tabPage #mixer{grid-template-columns:auto minmax(0,1fr) 3.2em}
+ #les .panel{width:min(1020px,100%);grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);align-items:start}
+ #les .panel>.lessonTitle,#les .panel>.lessonActions{grid-column:1/-1}
+ #lesList{max-height:clamp(110px,48dvh,370px)}
+ #les .lessonOptions .row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ #les .lessonOptions .row>div{min-width:0}
+ #les .lessonOptions .row>div:last-child{grid-column:1/-1}
+ #les .lessonOptions .row .seg button{font-size:12px}
+ #les .lessonActions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ #les .lessonActions #patInfo{grid-column:1/-1}
+ #lib .panel{width:min(900px,100%);gap:7px}
+ #libList{max-height:clamp(75px,32dvh,340px)}
+ #stats .statsFilters{grid-template-columns:repeat(5,minmax(0,1fr))}
+ #pause .panel{width:min(620px,100%)!important;grid-template-columns:repeat(2,minmax(0,1fr))}
+ #pause .panel h2,#pauseInfo,#pauseDiffW{grid-column:1/-1}
+ #extra .extraChoices{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #achList{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #samples .panel{width:min(1040px,100%)}
+ #sampleRows{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #cal .panel{width:min(860px,100%)!important}
+ #cal .calGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,2vw,24px)}
+ #cal .calAdjust{border-left:1px solid rgba(255,255,255,.15);padding-left:12px}
+ #wizCells,#keyWizCells{grid-template-columns:repeat(8,minmax(0,1fr))}
+}
+@media (orientation:landscape) and (min-width:1050px){
+ .startModes{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #start .stBig{min-height:105px;justify-content:center}
+}
+@media (orientation:landscape) and (max-width:1000px){
+ #menu .mbox{width:min(840px,100%)}
+ #menu{align-items:center}
+ #menu #logo p{display:none}
+}
+@media (max-height:540px){
+ .scr:not(#hud){--menu-gap:6px;--menu-pad:10px;padding-top:max(8px,env(safe-area-inset-top));padding-bottom:max(8px,env(safe-area-inset-bottom))}
+ .scr:not(#hud) h2{font-size:21px;margin:0;line-height:1.1}
+ .scr:not(#hud) button,.scr:not(#hud) select{min-height:34px;padding:6px 8px;font-size:13px}
+ .scr:not(#hud) .seg{padding:3px;gap:3px}
+ .scr:not(#hud) .seg button{min-height:30px;font-size:12px;padding:5px 3px}
+ .scr:not(#hud) .small{font-size:12px;line-height:1.3}
+ #start.scr{padding-top:max(42px,calc(env(safe-area-inset-top) + 37px))}
+ #startLogo{font-size:clamp(23px,6.1vw,38px)}
+ #startQ{font-size:16px}
+ #start .stBig{min-height:47px;padding:6px;gap:2px}
+ #start .stBig b{font-size:17px}
+ #start .stBig span{font-size:11px}
+ #menu{padding-top:max(52px,calc(env(safe-area-inset-top) + 46px))}
+ #menu #logo h1{font-size:32px}
+ #menu #logo p{display:none}
+ #menu .menuActions button,#menu .menuOptions .seg button{font-size:12px}
+ #menu .menuHead .chip{min-height:28px!important;padding:4px 7px;font-size:12px}
+ #menu #diffHint{font-size:11px}
+ #menu #dailyStatus,#menu #songname,#menu #best{font-size:11px}
+ #song .panel,#set .panel{gap:6px}
+ .menuTabs button{min-height:29px;font-size:11px}
+ .tabPage .lbl{font-size:12px}
+ .tabPage .small{font-size:11px}
+ .tabPage .tAdj{gap:3px}
+ .tabPage input[type=range]{height:24px}
+ #song #segCv{height:38px}
+ #extra .extraChoices button{min-height:54px;padding:5px;gap:2px}
+ #extra .extraChoices button b{font-size:12px}
+ #extra .extraChoices button span{font-size:10px}
+ #lesList{max-height:clamp(80px,39dvh,225px)}
+ #stats .statsViewport{max-height:clamp(80px,43dvh,270px)}
+ #libList{max-height:clamp(70px,29dvh,180px)}
+}
+@media (orientation:portrait) and (max-width:420px){
+ #set .menuTabs{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #menu{padding-top:max(87px,calc(env(safe-area-inset-top) + 80px))}
+ #menu #logo{top:calc(max(10px,env(safe-area-inset-top)) + 36px)}
+ #menu #logo h1{font-size:30px}
+ #menu #logo p{display:none}
+ #menu .menuActions button{font-size:13px}
+ #menu .menuOptions .seg button{font-size:12px}
+ #extra .extraChoices{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+</style>
 <script src="three.min.js"></script>
 <script src="adtof/engine.js"></script>
 <script>
 {
 /* ================= Data ================= */
 const $=id=>document.getElementById(id);
-const BUILD='v1.1.29-public';
+const BUILD='v1.1.34-public';
 // 8 instrument, var och ett med sin blob
 const INS=[
  {k:'K',name:'Kick',blob:'Bumm',col:0xff5b5b,css:'#ff5b5b'},
@@ -822,6 +1056,14 @@ function normalizeKeyMap(map,n){const seen=new Set(),defs=defaultKeyMap(n);if(!A
   return out.every(Boolean)?out:defs;
 }
 S.keyMaps={4:normalizeKeyMap(S.keyMaps?.[4],4),8:normalizeKeyMap(S.keyMaps?.[8],8)};
+function hasCustomKeys(map,n){return map.some((k,i)=>k.code!==KEY_DEFAULT[n][i])}
+// Migrate older saves: an unchanged 4-pad default can inherit a learned 8-pad layout.
+if(typeof S.keyMap4Independent!=='boolean')S.keyMap4Independent=hasCustomKeys(S.keyMaps[4],4);
+if(typeof S.keyMap8Configured!=='boolean')S.keyMap8Configured=hasCustomKeys(S.keyMaps[8],8);
+function syncInheritedKeys(maps,independent4,configured8){
+  if(!independent4&&configured8)maps[4]=maps[8].slice(0,4).map(k=>({...k}));
+}
+syncInheritedKeys(S.keyMaps,S.keyMap4Independent,S.keyMap8Configured);
 if(!['virtual','keyboard','midi'].includes(S.input))S.input='virtual';
 if(!window.BBAdtof)S.engine='classic';
 // Nya installationer använder låtens egna trummor. Äldre sparade trumval respekteras.
@@ -830,7 +1072,7 @@ S.drumMode=S.drumSound==='song';
 if(!['full','click'].includes(S.lsnd))S.lsnd='click';
 if(!['line','pads'].includes(S.timingTarget))S.timingTarget='pads';
 function selectedDrumSound(){return S.drumSound||'song'}
-function keyLane(code,n){return S.keyMaps[n].findIndex(x=>x.code===code)}
+function keyLane(code,n){return S.keyMaps[n]?.findIndex(x=>x.code===code)??-1}
 const MIXDEF={d:[1.5,1,1,1,1,1,1,1],hits:1,music:1,back:.8};
 S.mix=Object.assign({},MIXDEF,S.mix||{});S.mix.d=MIXDEF.d.map((v,i)=>S.mix.d&&S.mix.d[i]!=null?S.mix.d[i]:v);
 const saveS=()=>store.set('settings',S);
@@ -958,6 +1200,8 @@ Object.assign(EN,{'Ogiltigt sample – byt ljud':'Invalid sample – replace sou
 Object.assign(EN,{'Byt svårighetsgrad':'Change difficulty','Välj en ny nivå för att starta om låten.':'Choose a new difficulty to restart the song.','Mina noter behålls exakt; svårigheten ändrar noternas hastighet.':'Your own notes stay unchanged; difficulty changes note speed.','Inga noter på denna nivå i den valda delen. Välj en annan svårighetsgrad.':'No notes at this difficulty in the selected part. Choose another difficulty.','Spelet kunde inte starta eller fortsätta. Försök igen.':'The game could not start or continue. Please try again.'});
 Object.assign(EN,{'Fortsätt med nuvarande styrning':'Continue with current controls'});
 Object.assign(EN,{'Adult-tema':'Adult theme'});
+Object.assign(EN,{'Fyra pads använder de första fyra av dina åtta tangenter tills du skapar en egen fyrpadsbindning.':'Four pads use the first four of your eight keys until you create a separate four-pad mapping.','Styrning':'Controls','Utseende':'Appearance','Ljud & AI':'Audio & AI','Avsnitt':'Section','Info':'Info','Menyflikar':'Menu tabs'});
+Object.assign(EN,{'Inräkning:':'Count in:'});
 const REV={};for(const [k,v] of Object.entries(EN))if(!k.includes('{'))REV[v]=k;
 const originalText=new WeakMap(),originalAttrs=new WeakMap();
 function T(sv,...a){if(sv==='Demolåt')sv='Short Demo';let s=S.lang==='en'&&EN[sv]!=null?EN[sv]:sv;a.forEach((v,i)=>s=s.split('{'+i+'}').join(v));return s}
@@ -990,16 +1234,22 @@ const lib={db:null,
   del(id){return this.tx('readwrite',st=>st.delete(id))},
   // Läs och uppdatera i SAMMA transaktion. En äldre analys får inte skriva över nya noter.
   patch(id,values){return this.tx('readwrite',st=>{const r=st.get(id);r.onsuccess=()=>{if(!r.result){st.transaction.abort();return}st.put(Object.assign(r.result,values))};return r})}};
-// Behåll kortdemons tidigare nyckel så gamla inspelningar och rekord finns kvar.
+// Keep legacy identifiers for previously recorded scores and custom notes.
+// The former Long Demo remains recognizable in archived statistics only.
 const DEMO_NOTES_ID='demo-own-notes',LONG_DEMO_NOTES_ID='demo-long-own-notes';
 const DEMOS={
   short:{id:DEMO_NOTES_ID,name:'Demolåt'},
-  long:{id:LONG_DEMO_NOTES_ID,name:'Beat my guitar',audio:'demos/beat-my-guitar.mp3',analysis:'demos/long-demo-analysis.json'}
+  long:{id:LONG_DEMO_NOTES_ID,name:'Beat my guitar',legacy:true},
+  'glory-days':{id:'demo-glory-days-own-notes',name:'Glory Days',author:'Tricknstraps',audio:'demos/glory-days.mp3',analysis:'demos/glory-days-analysis.json'},
+  'flying-temple':{id:'demo-flying-temple-own-notes',name:'Flying Temple',author:'Tricknstraps',audio:'demos/flying-temple.mp3',analysis:'demos/flying-temple-analysis.json'},
+  'vessels-of-eternity':{id:'demo-vessels-of-eternity-own-notes',name:'Vessels of Eternity',author:'Tricknstraps',audio:'demos/vessels-of-eternity.mp3',analysis:'demos/vessels-of-eternity-analysis.json'},
+  'starting-over':{id:'demo-starting-over-own-notes',name:'Starting Over',author:'Tricknstraps',audio:'demos/starting-over.mp3',analysis:'demos/starting-over-analysis.json'}
 };
-function demoNotesId(key){return key==='long'?LONG_DEMO_NOTES_ID:DEMO_NOTES_ID}
+let demoLoadToken=0;
+function demoNotesId(key){return DEMOS[key||'short']?.id||null}
 async function saveCustomNotes(notes,rec=game.songRec){
   if(rec?.id)await lib.patch(rec.id,{custom:notes});
-  else if(rec?.demo)await lib.put({id:demoNotesId(rec.demoKey),chartOnly:true,name:rec.name||DEMOS[rec.demoKey==='long'?'long':'short'].name,custom:notes});
+  else if(rec?.demo){const id=demoNotesId(rec.demoKey);if(!id)throw new Error('Unknown demo');await lib.put({id,chartOnly:true,name:rec.name||DEMOS[rec.demoKey||'short'].name,custom:notes})}
   else throw new Error('Song not in library');
   if(rec)rec.custom=notes;
 }
@@ -1064,7 +1314,7 @@ const scoreMs=(v,signed=false)=>Number.isFinite(v)?(signed&&Math.round(v)>0?'+':
 const scorePct=n=>Number.isFinite(n)?scoreNum(n,1)+' %':'–';
 const scoreDiff=d=>T(({easy:'Lätt',medium:'Mellan',adv:'Svår',hard:'Expert'})[d]||'Alla');
 function scoreIdentity(rec,name,dur){
-  if(rec?.demo)return {id:'demo:'+String(rec.demoKey||'short'),name:rec.demoKey==='long'?'Beat my guitar':'Demolåt',demo:true};
+  if(rec?.demo){const key=String(rec.demoKey||'short');return {id:'demo:'+key,name:DEMOS[key]?.name||rec.name||name||'Demolåt',demo:true}}
   if(rec?.id)return {id:'song:'+String(rec.id),name:String(name||rec.name||''),demo:false};
   return {id:'temp:'+String(name||'')+':'+Math.round(Number(dur)||0),name:String(name||''),demo:false}
 }
@@ -1203,9 +1453,9 @@ $('bLibStats').onclick=()=>openStats('lib');
 $('bSongStats').onclick=()=>openStats('song',currentScoreIdentity());
 $('bResStats').onclick=()=>openStats('res',currentScoreIdentity());
 $('bStatsBack').onclick=closeStats;
-$('bStatsAll').onclick=()=>{statsSubject=null;renderStats();$('stats').querySelector('.panel').scrollTop=0};
+$('bStatsAll').onclick=()=>{statsSubject=null;renderStats();$('stats').querySelector('.statsViewport').scrollTop=0};
 for(const id of ['statsDiff','statsPads','statsMode','statsChart','statsExtra'])$(id).onchange=renderStats;
-$('statsList').onclick=e=>{const i=e.target.dataset.scoreIndex;if(i==null||!statsVisible[+i])return;statsSubject=statsVisible[+i].song;renderStats();$('stats').querySelector('.panel').scrollTop=0};
+$('statsList').onclick=e=>{const i=e.target.dataset.scoreIndex;if(i==null||!statsVisible[+i])return;statsSubject=statsVisible[+i].song;renderStats();$('stats').querySelector('.statsViewport').scrollTop=0};
 
 
 // ---- User-owned offline backup: BB 1, framed JSON + original binary audio ----
@@ -1723,29 +1973,57 @@ function drum(c,dest,ins,t,vol=1,nb=noiseBuf){
     case 7:noise(c,nb,env(c,dest,t,vol*.42,1.6),t,1.62,'highpass',3200);noise(c,nb,env(c,dest,t,vol*.2,.9),t,.92,'bandpass',5200,.7);break;
   }
 }
-// ---- Menymusik: ett enkelt, lågt lo-fi-beat (90 BPM) som bara spelar på startsidan ----
-const MB={on:false,bus:null,next:0,step:0,t0:0,P:60/90,timer:0};
-const MB_KICK=[1,0,0,0,0,0,0,0,1,0,1,0,0,0,0,0],MB_SN=[0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,1],MB_HAT=[0,0,1,0,0,0,1,0,0,0,1,0,0,1,1,0];
-const MB_CH=[[57,60,64,67],[53,57,60,64],[48,52,55,59],[55,59,62,65]]; // Am7 Fmaj7 Cmaj7 G7
-const mtof=n=>440*Math.pow(2,(n-69)/12);
-function mbWanted(){return !game.on&&!game.src&&!game.srcs?.length&&S.menuMusic!==false&&['menu','les','lib','set','wiz','keywiz','samples','song','res','load'].includes(game.mode)&&!document.hidden}
-function mbTick(){if(!ctx||ctx.state!=='running')return;
-  if(!MB.bus){MB.bus=ctx.createGain();MB.bus.gain.value=0;const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2200;lp.Q.value=.4;MB.bus.connect(lp);lp.connect(ctx.destination)}
-  const want=mbWanted();MB.bus.gain.setTargetAtTime(want?.22:0,ctx.currentTime,want?.6:.15);
-  if(!want){MB.on=false;return}
-  const st=MB.P/4;if(!MB.on||MB.next<ctx.currentTime){MB.on=true;MB.next=ctx.currentTime+.08;MB.step=0;MB.t0=MB.next}
-  while(MB.next<ctx.currentTime+.25){const t=MB.next,i=MB.step%16,bar=Math.floor(MB.step/16)%4,sw=i%2?st*.12:0,ch=MB_CH[bar],tt=t+sw;
-    if(MB_KICK[i])drum(ctx,MB.bus,0,tt,.9);
-    if(MB_SN[i])drum(ctx,MB.bus,i===15?3:2,tt,i===15?.25:.45);
-    if(MB_HAT[i])drum(ctx,MB.bus,3,tt,i%4===2?.5:.3);
-    if(i===0||i===10){const o=ctx.createOscillator(),g=ctx.createGain();o.type='triangle';o.frequency.value=mtof(ch[0]-24+(i===10?7:0));
-      g.gain.setValueAtTime(0,tt);g.gain.linearRampToValueAtTime(.32,tt+.02);g.gain.exponentialRampToValueAtTime(.001,tt+st*(i?5:9));o.connect(g);g.connect(MB.bus);o.start(tt);o.stop(tt+st*10)}
-    if(i===0)for(const n of ch){for(const dt of [-4,4]){const o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.value=mtof(n);o.detune.value=dt;
-      g.gain.setValueAtTime(0,tt);g.gain.linearRampToValueAtTime(.025,tt+.35);g.gain.setTargetAtTime(0,tt+st*13,.25);o.connect(g);g.connect(MB.bus);o.start(tt);o.stop(tt+st*16+1)}}
-    if(i===6||(i===14&&bar%2)){const o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.value=mtof(ch[(i+bar)%4]+12);
-      g.gain.setValueAtTime(.06,tt);g.gain.exponentialRampToValueAtTime(.001,tt+.5);o.connect(g);g.connect(MB.bus);o.start(tt);o.stop(tt+.55)}
-    MB.next+=st;MB.step++}}
-function mbPhase(t){return ctx&&MB.on?(ctx.currentTime-MB.t0)/MB.P:t/(60/90)}
+// Menu soundtrack: bundled MP3, decoded once into the existing AudioContext.
+const MB={on:false,bus:null,src:null,buf:null,loading:null,retryAt:0,fadeUntil:0,retiring:null,ctx:null,nativePaused:false,t0:0,P:60/100,timer:0};
+const MB_MENUS=new Set(['start','menu','demo','les','lib','set','wiz','keywiz','samples','song','res','load','extra','stats','achievements','backup']);
+function mbWanted(){return !game.on&&!game.src&&!game.srcs?.length&&S.menuMusic!==false&&MB_MENUS.has(game.mode)&&!document.hidden&&!MB.nativePaused}
+function mbSoftenLoop(buf){
+  // Suppress a possible MP3 splice click without changing the loop length or file.
+  const n=Math.min(Math.round(buf.sampleRate*.004),Math.floor(buf.length/2));
+  if(!n||typeof buf.getChannelData!=='function')return buf;
+  for(let c=0;c<buf.numberOfChannels;c++){const d=buf.getChannelData(c);for(let i=0;i<n;i++){const f=i/n;d[i]*=f;d[d.length-1-i]*=f}}
+  return buf;
+}
+function mbLoad(){
+  if(MB.buf||MB.loading||performance.now()<MB.retryAt)return;
+  const audio=ctx;MB.ctx=audio;
+  MB.loading=fetch('music/FutureAmbient_3.mp3')
+    .then(r=>{if(!r.ok)throw Error('Menu soundtrack '+r.status);return r.arrayBuffer()})
+    .then(bytes=>audio.decodeAudioData(bytes))
+    .then(buf=>{if(MB.ctx===audio&&ctx===audio&&buf.duration>0)MB.buf=mbSoftenLoop(buf)})
+    .catch(e=>{if(MB.ctx===audio){MB.retryAt=performance.now()+10000;console.warn('Menu soundtrack unavailable',e)}})
+    .finally(()=>{if(MB.ctx===audio){MB.loading=null;mbTick()}});
+}
+function mbStop(immediate=false){
+  const source=MB.src,bus=MB.bus;MB.on=false;MB.src=null;MB.bus=null;
+  if(immediate&&MB.retiring){const old=MB.retiring;MB.retiring=null;try{old.source.stop()}catch(e){}try{old.source.disconnect();old.bus.disconnect()}catch(e){}MB.fadeUntil=0}
+  if(!source)return;
+  const now=MB.ctx?.currentTime||0;
+  if(immediate){try{source.stop()}catch(e){}try{source.disconnect();bus?.disconnect()}catch(e){}MB.fadeUntil=0;return}
+  // One short fade on the old voice. A subsequent start waits for this voice to end.
+  try{
+    bus.gain.cancelScheduledValues(now);bus.gain.setTargetAtTime(0,now,.035);
+    MB.retiring={source,bus};MB.fadeUntil=now+.16;source.stop(MB.fadeUntil);
+  }catch(e){try{source.disconnect();bus?.disconnect()}catch(e){}MB.fadeUntil=0;MB.retiring=null}
+}
+function mbTick(){
+  if(!ctx)return;
+  if(!mbWanted()){mbStop(document.hidden||MB.nativePaused);return}
+  if(ctx.state!=='running')return;
+  if(MB.ctx&&MB.ctx!==ctx){mbStop(true);MB.buf=null;MB.loading=null;MB.retryAt=0;MB.fadeUntil=0;MB.ctx=ctx}
+  if(!MB.buf){mbLoad();return}
+  if(MB.src||ctx.currentTime<MB.fadeUntil||performance.now()<MB.retryAt)return;
+  let source,bus;
+  try{source=ctx.createBufferSource();bus=ctx.createGain()}catch(e){MB.retryAt=performance.now()+10000;console.warn('Menu soundtrack voice unavailable',e);return}
+  const now=ctx.currentTime;
+  source.buffer=MB.buf;source.loop=true;source.loopStart=0;source.loopEnd=MB.buf.duration;
+  bus.gain.value=0;source.connect(bus);bus.connect(ctx.destination);
+  source.onended=()=>{try{source.disconnect();bus.disconnect()}catch(e){}if(MB.retiring?.source===source)MB.retiring=null;if(MB.src===source){MB.src=null;MB.bus=null;MB.on=false}};
+  MB.src=source;MB.bus=bus;MB.ctx=ctx;MB.t0=now;MB.on=true;
+  try{source.start(now);bus.gain.setTargetAtTime(.22,now,.18)}
+  catch(e){mbStop(true);MB.retryAt=performance.now()+10000;console.warn('Menu soundtrack start failed',e)}
+}
+function mbPhase(t){return ctx&&MB.on?(ctx.currentTime-MB.t0)/MB.P:t/MB.P}
 function click(c,dest,t,acc){const o=c.createOscillator();o.frequency.value=acc?1600:1000;o.connect(env(c,dest,t,.45,.05));o.start(t);o.stop(t+.06)}
 const PRE=[];let preBusy=false;
 function preRender(){if(preBusy||!ctx)return;preBusy=true;const sr=ctx.sampleRate;
@@ -3078,7 +3356,7 @@ function drawAudiencePose(ctx,style,variant,phase,energy){
 }
 function adultAudienceTarget(meter,index,count){
   const v=Math.max(0,Math.min(1,Number(meter)||0));
-  return Math.max(0,Math.min(1,(v*count-index)));
+  return Math.max(0,Math.min(1,((.25+.75*v)*count-index)));
 }
 // Bake poses before music starts. During play only texture coordinates change;
 // no Canvas draws, uploads or mipmap regeneration compete with note rendering.
@@ -3154,7 +3432,8 @@ function buildAdultAudience(style,g,tick,groundAt){
     for(let i=0;i<count;i++){
       const b=bands[i],target=adultAudienceTarget(meter,i,count);
       if(target>0)activeCount+=b.people.length*target;
-      b.energy+= (target-b.energy)*Math.min(1,d*6);
+      const energy=target*(.46+.54*Math.max(0,Math.min(1,Number(meter)||0)));
+      b.energy+=(energy-b.energy)*Math.min(1,d*6);
       if(target===0&&b.energy<.005)b.energy=0;
       if(reduced){const pose=target>.5?.50:0;if(b.drawn!==pose)draw(b,i,0,pose)}
       else if(b.energy>.001||b.drawn!==0)draw(b,i,ph+i*.141,b.energy);
@@ -3889,9 +4168,9 @@ function uiSfx(kind){if(S.uiSfx===false||!ctx||ctx.state!=='running')return;cons
   else tone(700,1050,0,.07,.08)}
 addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('button');if(!b||b.disabled||game.mode==='game'||game.mode==='cal')return;ensureCtx();
   const id=b.id||'',txt=(b.textContent||'').trim();
-  const kind=/Back|Tillbaka|Avbryt|Klar$/.test(id+' '+txt)||/^(Back|Tillbaka|Avbryt)$/.test(txt)?'back':b.closest('.seg')?'toggle':/^(bLesGo|bSongGo|bRec|bAgain|stVirt|stKey|stMidi|bDemo|bLongDemo|bFree)$/.test(id)?'go':'tap';uiSfx(kind)},true);
+  const kind=/Back|Tillbaka|Avbryt|Klar$/.test(id+' '+txt)||/^(Back|Tillbaka|Avbryt)$/.test(txt)?'back':b.closest('.seg')?'toggle':/^(bLesGo|bSongGo|bRec|bAgain|stVirt|stKey|stMidi|bDemo|bFree)$/.test(id)?'go':'tap';uiSfx(kind)},true);
 const mbBtn=()=>{$('musB').classList.toggle('off',S.menuMusic===false)};
-$('musB').onclick=()=>{S.menuMusic=S.menuMusic===false;saveS();mbBtn();if(S.menuMusic)ensureCtx()};mbBtn();
+$('musB').onclick=()=>{S.menuMusic=S.menuMusic===false;saveS();mbBtn();if(S.menuMusic)ensureCtx();mbTick()};mbBtn();
 addEventListener('pointerdown',()=>{if(S.menuMusic!==false&&!ctx)ensureCtx()},{once:true});
 addEventListener('keydown',()=>{if(S.menuMusic!==false&&!ctx)ensureCtx()},{once:true});
 function heardCtxTime(perf){
@@ -3930,7 +4209,7 @@ function playFromElapsed(elapsed){
 
 // Touch har egen fördröjning (skärm + beröring) och egen kalibrering; utan egen mätning följer touch grundtimingen
 const touchOff=()=>S.touchMs==null?(S.offsetMs||0):S.touchMs;
-const keyOff=()=>S.keyMs==null?(S.offsetMs||0)+(S.padMs||0):S.keyMs;
+const keyOff=()=>S.keyMs==null?(S.offsetMs||0):S.keyMs; // Keyboard has its own calibration, never inherit MIDI pad latency.
 const inputTimeOffset=src=>src==='touch'?((S.offsetMs||0)-touchOff())/1000:src==='key'?((S.offsetMs||0)-keyOff())/1000:-(S.padMs||0)/1000;
 const inTime=(perf,src)=>songTime(perf)+inputTimeOffset(src);
 const missAfter=st=>st+Math.min(0,inputTimeOffset('touch'),inputTimeOffset('midi'),inputTimeOffset('key'))-WIN.ok;
@@ -3940,7 +4219,63 @@ function fitPortrait(){const hw=(NL*LW)/2+.35,zf=2.75+.75,v=new THREE.Vector3();
   let lo=.4,hi=4;for(let i=0;i<22;i++){const m=(lo+hi)/2;if(put(m)>.94)lo=m;else hi=m}put(hi);
   const ny=v.set(0,0,zf+.9).project(cam).y,H=innerHeight,W=innerWidth,p=(1-ny)/2*H,q=H*.93;
   cam.setViewOffset(W,H,0,p-q,W,H);cam.updateProjectionMatrix()}
-function show(id){if(id!=='hud'&&id!=='pause'&&(game.on||game.src||game.srcs?.length))stopRun();for(const s of document.querySelectorAll('.scr'))s.classList.toggle('on',s.id===id);if(id==='menu')refreshDaily()}
+// Fixed screen layouts: only actual content collections can scroll. A measured
+// visual fit is the last fallback for a tiny window, long translated text, or
+// unusually large system fonts. No polling or layout measurement in gameplay.
+let menuFitPending=false;
+function fitMenuScale(width,height,availableWidth,availableHeight){
+  if(!(width>0&&height>0&&availableWidth>0&&availableHeight>0))return 1;
+  return Math.min(1,availableWidth/width,availableHeight/height);
+}
+function fitActiveMenu(){
+  const screen=document.querySelector('.scr.on');
+  if(!screen||screen.id==='hud')return;
+  const panel=screen.querySelector('.panel');if(!panel||typeof getComputedStyle!=='function'||typeof panel.getBoundingClientRect!=='function')return;
+  const css=getComputedStyle(screen),num=k=>parseFloat(css[k])||0;
+  const availW=Math.max(1,screen.clientWidth-num('paddingLeft')-num('paddingRight')-2);
+  const availH=Math.max(1,screen.clientHeight-num('paddingTop')-num('paddingBottom')-2);
+  panel.style.zoom='1';panel.style.transform='';panel.style.transformOrigin='';
+  const nativeZoom=typeof CSS==='undefined'||CSS.supports('zoom','1');
+  let scale=1;
+  for(let i=0;i<4;i++){
+    const r=panel.getBoundingClientRect();
+    const w=Math.max(r.width,(panel.scrollWidth||0)*scale),h=Math.max(r.height,(panel.scrollHeight||0)*scale);
+    const ratio=fitMenuScale(w,h,availW,availH);
+    if(ratio>=.998)break;
+    scale*=ratio*.985;
+    if(nativeZoom)panel.style.zoom=String(scale);
+    else{panel.style.transform='scale('+scale+')';panel.style.transformOrigin='center center';break;}
+  }
+  // Labels and cards stay in DOM: no controls are removed or clipped.
+}
+function scheduleMenuFit(){
+  if(menuFitPending)return;menuFitPending=true;
+  requestAnimationFrame(()=>{menuFitPending=false;fitActiveMenu()});
+}
+function selectMenuTab(owner,key){
+  const screen=$(owner);if(!screen)return;
+  for(const p of screen.querySelectorAll('[data-menu-page]'))p.hidden=p.dataset.menuPage!==key;
+  for(const b of screen.querySelectorAll('[data-menu-tab]')){
+    const yes=b.dataset.menuTab===key;b.classList.toggle('sel',yes);b.setAttribute('aria-selected',String(yes));
+  }
+  if(owner==='song'&&key==='section'&&game.mode==='song')requestAnimationFrame(()=>{if(game.mode==='song')renderSong()});
+  scheduleMenuFit();
+}
+function initMenuViewport(){
+  for(const owner of ['song','set']){
+    const screen=$(owner);for(const b of screen.querySelectorAll('[data-menu-tab]'))b.onclick=()=>selectMenuTab(owner,b.dataset.menuTab);
+  }
+  addEventListener('resize',scheduleMenuFit);
+  window.visualViewport?.addEventListener('resize',scheduleMenuFit);
+  // Watch only menu panels, not the HUD (whose text updates each frame).
+  if(typeof MutationObserver==='function'){
+    const observer=new MutationObserver(records=>{if(records.some(r=>r.target?.closest?.('.scr.on')))scheduleMenuFit()});
+    for(const screen of document.querySelectorAll('.scr'))if(screen.id!=='hud')observer.observe(screen,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['hidden','class']});
+  }
+  document.fonts?.ready?.then(scheduleMenuFit);scheduleMenuFit();
+}
+
+function show(id){if(id!=='hud'&&id!=='pause'&&(game.on||game.src||game.srcs?.length))stopRun();for(const s of document.querySelectorAll('.scr'))s.classList.toggle('on',s.id===id);if(id==='menu')refreshDaily();if(id!=='hud')scheduleMenuFit();else{document.activeElement?.blur();if(sourceAllowed('key'))canvas.focus?.({preventScroll:true})}mbTick()}
 
 // chart = [{t,ins}] ; startar uppspelning
 // Övningsbanor följer också svårighetsgraden: Lätt = kick + hi-hat på åttondelar, Mellan = utan clap/crash som egna ljud, Svår = allt
@@ -3993,7 +4328,7 @@ function startGameRun(){
   game.graceT=(L||plain)?0:(((game.beat0R%game.beatR)+game.beatR)%game.beatR)+game.beatR*4;
   djFx.up=djFx.sad=0;Object.assign(game,{vClk:null,vNow:0,lastSt:0,pauseSt:null,pauseElapsed:null,counting:false,party:0,on:true,paused:false,next:0,nearI:0,ev:0,score:0,rawScore:0,combo:0,maxCombo:0,cnt:[0,0,0,0],hype:0,meter:0,groove:false,grooveN:0,mode:'game',
     hits:[],dynOk:0,dynTot:0,life:.75,danger:false,failed:false,firstFrame:true,missRow:0,phr:{},recNotes:[],challenge:!!S.challenge&&!plain&&!game.calRun&&!['auto','nofail'].includes(game.extraRun)});
-  markPhrases();
+  markPhrases();initIntroCount();
   stopSong();releaseStemGains();musicGain.gain.cancelScheduledValues(0);musicGain.gain.value=1;
   game.playback=seg;game.sampleMode=!game.calRun&&selectedDrumSound()==='custom'?'custom':'samples';game.drumOn=!!(game.drumMode&&game.stems&&!L&&!plain);
   if(game.drumOn){
@@ -4004,7 +4339,7 @@ function startGameRun(){
     (part||seg.rate<1?T(game.song)+' · '+(part?mmss(seg.a)+'–'+mmss(seg.b):'')+(seg.rate<1?' · '+Math.round(seg.rate*100)+' %':'')+(seg.loops>1?' · loop':''):'');
   if(game.extraRun!=='normal')$('stepLbl').textContent=extraModeName(game.extraRun)+($('stepLbl').textContent?' · '+$('stepLbl').textContent:'');
   document.body.classList.add('bb-gameplay');updateChallengeDanger();$('lifeW').hidden=!game.challenge;$('meterW').hidden=plain;$('prog').hidden=game.free;
-  updHud();document.body.classList.toggle('keyboard-input',game.calRun?cal.src==='key':S.input==='keyboard');show('hud');document.activeElement?.blur();placeGameCam();
+  updHud();document.body.classList.toggle('keyboard-input',game.calRun?cal.src==='key':S.input==='keyboard');show('hud');placeGameCam();
   // Första riktiga renderingen och all UI-initiering måste lyckas innan ljudet startas.
   R.render(gameScene,cam);
   playFromElapsed(-(game.free?.3:game.lead));game.lastSt=songTime();readyMessage();
@@ -4012,17 +4347,41 @@ function startGameRun(){
   try{if(!document.fullscreenElement&&matchMedia('(pointer:coarse)').matches)document.documentElement.requestFullscreen?.().catch(()=>{})}catch(e){}
   return true;
 }
-function readyMessage(){if(game.lesson||game.free)return;const run=game.runId;const seq=game.readySeq=(game.readySeq||0)+1;bigText(T('Redo?'),'',1);setTimeout(()=>game.on&&!game.paused&&!game.failed&&game.runId===run&&game.readySeq===seq&&game.mode==='game'&&bigText(T(game.rec?'Spela in!':'Kör!'),'',1),Math.max(0,game.lead*1000-700))}
+// Intro countdown follows exactly the same lookahead and visual clock as note rendering.
+function introFirstAppearance(g,speed,targetZ,videoMs=0){
+  if(g.lesson||g.free||g.rec||g.calRun||!(speed>0))return null;
+  const first=g.notes.find(n=>!n.demo&&Number.isFinite(n.t));
+  return first?first.t-(HLEN-4+targetZ)/speed-videoMs/1000:null;
+}
+function initIntroCount(){
+  const speed=S.speed*(game.lesson?1:DIFF[S.diff].spd)*extraScrollFactor(game.extraRun);
+  const at=introFirstAppearance(game,speed,hitZ(),S.videoMs||0);
+  game.introFirst=at!==null?game.notes.find(n=>!n.demo&&Number.isFinite(n.t)).t:null;
+  game.introPending=at!==null&&at>.25;game.introLast=null;
+  $('introCount').hidden=true;
+}
+function tickIntroCount(visualTime,ahead){
+  if(!game.introPending)return;
+  const remaining=game.introFirst-visualTime-ahead;
+  if(remaining<=0){game.introPending=false;$('introCount').hidden=true;return}
+  const seconds=Math.ceil(remaining);
+  if(seconds!==game.introLast){game.introLast=seconds;$('introCountN').textContent=seconds>=60?mmss(seconds):String(seconds);$('introCount').hidden=false}
+}
+function readyMessage(){if(game.lesson||game.free||game.introPending)return;const run=game.runId;const seq=game.readySeq=(game.readySeq||0)+1;bigText(T('Redo?'),'',1);setTimeout(()=>game.on&&!game.paused&&!game.failed&&game.runId===run&&game.readySeq===seq&&game.mode==='game'&&bigText(T(game.rec?'Spela in!':'Kör!'),'',1),Math.max(0,game.lead*1000-700))}
 // glödande fraser: träffa alla för en stor laddning av groove-mätaren
 function markPhrases(){
   if(game.free||game.rec)return;let next=8,pid=0;const ns=game.notes.filter(n=>!n.demo);
   for(let i=0;i<ns.length;i++){if(ns[i].t<next)continue;pid++;const grp=ns.slice(i,i+8);grp.forEach(n=>n.star=pid);
     game.phr[pid]={left:grp.length,broken:false};i+=7;next=(grp[grp.length-1]||ns[i]).t+20}
 }
+function renderDemoCredit(g=game){
+  const author=!g.lesson&&!g.free&&!g.calRun&&g.songRec?.demo?DEMOS[g.songRec.demoKey||'short']?.author:'';
+  const credit=$('resAuthor');credit.textContent=author?'Author: '+author:'';credit.hidden=!author;
+}
 function endGame(){try{return finishGame()}catch(e){abortGame(e)}}
 function finishGame(){
   if(!game.on||game.mode!=='game')return;
-  stopRun();game.mode='res';safeClearRunFx();$('lifeW').hidden=true;
+  stopRun();game.mode='res';safeClearRunFx();$('lifeW').hidden=true;renderDemoCredit(game);
   $('resAchievements').textContent='';$('bAutoPractice').hidden=true;$('autoPracticeInfo').textContent='';
   if(game.calRun)return calDemoFinish();
   if(game.rec){return endRecording()}
@@ -4163,6 +4522,7 @@ function safeClearRunFx(){try{clearFx()}catch(e){console.warn('Clear effects',e)
 function abortGame(err){console.error('Game playback',err);stopRun();safeClearRunFx();if(game.calRun){const keep=cal.keep;game.calRun=false;if(keep)Object.assign(game,keep);cal.keep=null;game.on=false;game.paused=false}game.mode='menu';show('menu');$('songname').textContent=T('Spelet kunde inte starta eller fortsätta. Försök igen.')}
 function toMenu(){stopRun();safeClearRunFx();if(game.calRun){const keep=cal.keep;game.calRun=false;if(keep)Object.assign(game,keep);cal.keep=null;updateInputUI()}game.mode='menu';show('menu');refreshBest();if(ctx&&ctx.state==='suspended')ctx.resume().catch(()=>{})}
 function clearFx(){
+  $('introCount').hidden=true;game.introLast=null;
   for(const id of ['big','shout','judge']){const el=$(id);el.getAnimations?.({subtree:true}).forEach(a=>a.cancel());el.classList.remove('go');
     if(id==='judge'){el.className='side';el.querySelector('.w').textContent='';el.querySelector('.s').textContent=''}else el.textContent=''}
   for(const el of popPool){clearTimeout(el._t);el.getAnimations?.({subtree:true}).forEach(a=>a.cancel());el.style.display='none';el.textContent='';el._used=0}
@@ -4249,9 +4609,10 @@ function leavePaused(toResults){
   cancelPauseTransition();game.paused=false;
   if(toResults||game.rec){if(game.free)toMenu();else{game.statsEndedEarly=true;endGame()}}else toMenu();
 }
-window.__bbPause=()=>pauseGame();
+window.__bbPause=()=>{MB.nativePaused=true;mbStop(true);pauseGame()};
+window.__bbResume=()=>{MB.nativePaused=false;mbTick()};
 addEventListener('blur',()=>{if(game.on&&holdActive.size&&!game.paused)pauseGame()});
-document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseGame();else refreshDaily()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){mbStop(true);pauseGame()}else{refreshDaily();mbTick()}});
 
 function startParty(){djCheer(2,4.5);game.party=performance.now()/1000+4.5;crowd.forEach((c,i)=>runLater(()=>{jump(c,7);c.userData.spin=1},i*40));
   for(let k=0;k<60;k++)runLater(()=>{const c=crowd[Math.floor(Math.random()*crowd.length)];if(c&&c.visible)confetti(c.position.x,c.position.y+1.5,c.position.z,10)},k*60);
@@ -4283,11 +4644,11 @@ function addMeter(v){
 function startGroove(){game.groove=true;game.grooveN++;hostReact('happy');bigText(T('GROOVE-LÄGE!'),T('dubbla poäng'));sfx(7);
   for(let l=0;l<NL;l++)burst(l,laneCol(l),14);crowd.forEach((c,i)=>runLater(()=>{jump(c,6);c.userData.spin=1},i*25));updHud()}
 const MILE={10:'På gång!',50:'Blobtastiskt!',100:'Legendariskt!'};
-function judge(ins,t,vel,inputId=null,src=null){
+function judge(ins,t,vel,inputId=null,src=null,laneOverride=null){
   if(game.mode==='cal'){if(cal.src!=='touch')calTap(t);return}
   if(game.mode!=='game'){bonk(menuBlobs[ins],.8);return}
   if(!game.on||game.paused||game.failed)return;
-  const f=game.fold[ins],lane=laneOf(f==null?ins:f),b=laneBlob(lane);padHit(b,vel!=null?.3+vel/127:.7);
+  const f=game.fold[ins],lane=laneOverride==null?laneOf(f==null?ins:f):laneOverride,b=laneBlob(lane);padHit(b,vel!=null?.3+vel/127:.7);
   laneFlash[lane]=1;
   if(game.extraRun==='hold'&&(holdInputs.has(inputId)||regrabHold(lane,inputId,src)))return;
   if(game.rec){if(t>=0&&t<game.durReal){
@@ -4365,7 +4726,7 @@ function instrumentForLane(lane,t){
 }
 function activeInputSource(){return game.mode==='cal'||game.calRun&&game.mode==='game'?cal.src:S.input==='keyboard'?'key':S.input==='midi'?'midi':'touch'}
 function sourceAllowed(src){return src===activeInputSource()}
-function hit(ins,perf,src,vel,id=null){
+function hit(ins,perf,src,vel,id=null,laneOverride=null){
   if(!ctx||(game.on&&(game.paused||game.failed))||!sourceAllowed(src))return;
   if(game.extraRun==='hold'&&holdInputs.has(holdInputId(src,id)))return;
   if(!game.drumOn){
@@ -4373,21 +4734,41 @@ function hit(ins,perf,src,vel,id=null){
     else if(S.snd==='always'||(S.snd==='auto'&&src!=='midi'))sfx(ins,perf)
   }
   if(game.calRun&&game.on)game.srcN[src]=(game.srcN[src]||0)+1;
-  judge(ins,inTime(perf,src),src==='midi'?vel:null,holdInputId(src,id),src);
+  judge(ins,inTime(perf,src),src==='midi'?vel:null,holdInputId(src,id),src,laneOverride);
+}
+// A key's physical code identifies its pad in BOTH learning and play. On older
+// WebViews a key event may have no code; recover common keys without changing
+// reliable physical codes in browsers with international keyboard layouts.
+function keyboardEventCode(e){
+  if(validKeyCode(e.code))return e.code;
+  const k=String(e.key||'');if(/^[a-z]$/i.test(k))return 'Key'+k.toUpperCase();
+  if(/^[0-9]$/.test(k))return (e.location===3?'Numpad':'Digit')+k;
+  if(/^Arrow(Left|Right|Up|Down)$/.test(k))return k;
+  if(k===' '||k==='Spacebar')return 'Space';
+  if(k==='Escape'||e.code==='Escape')return 'Escape';
+  return ({';':'Semicolon','ö':'Semicolon','ä':'Quote','å':'BracketLeft',',':'Comma','.':'Period','-':'Minus','/':'Slash','=':'Equal','+':'Equal','[':'BracketLeft',']':'BracketRight',"'":'Quote'})[k.toLowerCase()]||'';
+}
+function keyboardPerf(e){
+  const now=performance.now();let t=Number(e.timeStamp);
+  // DOM timestamps normally use the performance clock. Some WebViews use epoch ms.
+  if(t>1e12)t-=Number(performance.timeOrigin)||Date.now()-now;
+  return Number.isFinite(t)&&t>0&&t<=now+1?t:now;
 }
 function handleKeyboard(e){
   if(e.repeat||e.isComposing||e.ctrlKey||e.altKey||e.metaKey)return;
-  if(game.mode==='keywiz'){if(e.code==='Escape'){e.preventDefault();keyWizCancel();return}if(validKeyCode(e.code)){e.preventDefault();keyWizHit(e)}return}
+  const code=keyboardEventCode(e);
+  if(game.mode==='keywiz'){if(code==='Escape'){e.preventDefault();keyWizCancel();return}if(validKeyCode(code)){e.preventDefault();keyWizHit(e,code)}return}
   if(game.mode!=='game'&&game.mode!=='cal')return;
-  if(e.code==='Escape'&&game.mode==='game'){e.preventDefault();game.paused&&!game.counting?resumeGame():pauseGame();return}
-  if(!sourceAllowed('key')||learning!=null)return;
-  const n=game.mode==='game'?NL:S.lanes,lane=keyLane(e.code,n);if(lane<0)return;
-  e.preventDefault();ensureCtx();const perf=e.timeStamp||performance.now();
+  if(code==='Escape'&&game.mode==='game'){e.preventDefault();game.paused&&!game.counting?resumeGame():pauseGame();return}
+  if(!sourceAllowed('key'))return;
+  const n=game.mode==='game'?NL:S.lanes,lane=keyLane(code,n);if(lane<0)return;
+  e.preventDefault();const perf=keyboardPerf(e);ensureCtx();
   const ins=n===8?lane:game.mode==='game'?instrumentForLane(lane,inTime(perf,'key')):COL4[lane];
-  hit(ins,perf,'key',null,e.code);
+  // The key controls the physical lane, not a difficulty-folded instrument.
+  hit(ins,perf,'key',null,code,lane);
 }
-addEventListener('keydown',handleKeyboard);
-addEventListener('keyup',e=>{releaseHoldInput(holdInputId('key',e.code),e.timeStamp||performance.now(),'key');if((game.mode==='keywiz'||game.mode==='game'&&sourceAllowed('key'))&&e.code==='Space')e.preventDefault()});
+addEventListener('keydown',handleKeyboard,true);
+addEventListener('keyup',e=>{releaseHoldInput(holdInputId('key',keyboardEventCode(e)),keyboardPerf(e),'key');if((game.mode==='keywiz'||game.mode==='game'&&sourceAllowed('key'))&&keyboardEventCode(e)==='Space')e.preventDefault()},true);
 // Träffbedömningen görs alltid med samma kalibrerade tid. Raycast avgör bara VILKEN
 // bana som trycks, och fungerar även i speglat läge och med perspektiv på surfplatta.
 const touchRay=new THREE.Raycaster();
@@ -4541,7 +4922,7 @@ async function loadSong(getBuf,name,opts={}){
   ensureCtx();clearFx();show('load');game.mode='load';game.lesson=null;game.free=false;game.rec=false;game.extraChoice='normal';game.lead=2.5;$('loadT').textContent=T(ADULT()?'Analyserar låten…':'Blobbarna lyssnar…');
   try{
     $('loadS').textContent=T('Avkodar ljudet…');P(.03);
-    const buf=await getBuf();P(.1);
+    const buf=await getBuf();if(opts.demoToken!=null&&(opts.demoToken!==demoLoadToken||game.mode!=='load'))return;P(.1);
     // Re-importing archived songs preserves their ID, charts and score identity.
     let reused=null;if(opts.save&&!opts.id){reused=await findArchivedSong(name,buf.duration);
       if(reused){opts.id=reused.id;opts.custom=reused.custom;opts.raw=reused.ana===ANA_VER&&reused.eng===(S.engine==='classic'?'cl':'ai')?reused.onsets:null;opts.weak=reused.weak}}
@@ -4555,6 +4936,7 @@ async function loadSong(getBuf,name,opts={}){
       raw=await analyze(buf,ai?(p=>P(.85+.1*p)):P,ai);raw.weak=ai&&ai.weak||null;
       if(opts.id)await lib.patch(opts.id,{onsets:raw,weak:raw.weak,ana:ANA_VER,eng}).catch(e=>console.warn('kunde inte spara analys',e))}
     else if(opts.weak)raw.weak=opts.weak;
+    if(opts.demoToken!=null&&(opts.demoToken!==demoLoadToken||game.mode!=='load'))return;
     const bt=estimateBeat(raw);
     let custom=opts.custom||null,useC=!!custom?.length;game.chartNote='';
     if(opts.chart&&opts.chart.notes&&opts.chart.notes.length>=16){custom=prepChart(opts.chart,{},buf.duration);useC=true;game.chartNote=T('Notarket från paketet används ({0} noter).',custom.length)}
@@ -4564,7 +4946,7 @@ async function loadSong(getBuf,name,opts={}){
     if(opts.save){$('loadS').textContent=T('Sparar i Mina låtar…');
       const id=reused?.id||'s'+Date.now();try{await lib.put({id,name,added:Date.now(),dur:buf.duration,data:opts.save,parts:opts.parts||null,onsets:raw,weak:raw.weak||null,ana:ANA_VER,eng:opts.raw&&reused?reused.eng:eng,custom:opts.chart?custom:(useC?custom:null),chart:!!opts.chart||!!reused?.chart,chartMeta:opts.chartMeta||reused?.chartMeta||null,archived:false,missingAudio:false});game.songRec.id=id;game.songRec.custom=custom}catch(e){console.warn('kunde inte spara',e)}}
     P(1);$('impInfo').textContent='';openSong();if(game.chartNote){$('impInfo').textContent=game.chartNote;segSel('chartSeg','c','mine');$('chartSeg').children[1].disabled=false;renderSong()}
-  }catch(err){console.error(err);alertBox(T('Kunde inte läsa filen: {0}',err.message||err))}
+  }catch(err){console.error(err);const msg=T('Kunde inte läsa filen: {0}',err.message||err);if(opts.demoToken!=null){if(opts.demoToken===demoLoadToken&&game.mode==='load'){openDemoMenu();$('demoMsg').textContent=msg}}else alertBox(msg)}
 }
 // Uppskatta låtens takt från kickarna (för taktstreck och dansande publik)
 // finjustera ett tempo nära P0 (±4 %) och hitta slagens fas: där kick och virvel ligger mest samlat
@@ -4597,7 +4979,7 @@ function openSong(){clearFx();game.mode='song';game.rec=false;const g=game.seg;g
   ['segA','segB'].forEach(id=>{const e=$(id);e.max=Math.ceil(game.dur*2)/2});$('segA').value=g.a;$('segB').value=g.b>=game.dur-.00001?$('segB').max:g.b;
   updTimingChoice();updCmode();segSel('rateSeg','r',g.rate);segSel('loopSeg','l',g.loops>1?1:0);segSel('chartSeg','c',game.useCustom?'mine':'auto');
   $('chartSeg').children[1].disabled=!(game.custom&&game.custom.length);
-  show('song');renderSong();
+  show('song');selectMenuTab('song','play');renderSong();
 }
 function renderSong(){
   syncDifficultyUI();renderExtraChoice();
@@ -4606,7 +4988,7 @@ function renderSong(){
   const n=(game.useCustom&&game.custom?game.custom:buildChart(game.raw,S.diff)).filter(x=>x.t>=g.a&&x.t<g.b).length;
   $('songInfo').textContent=mmss(game.dur)+' · '+T('{0} noter i den valda delen',n)+(game.useCustom?' ('+T('egna noter')+')':' ('+T({easy:'Lätt',medium:'Mellan',adv:'Svår',hard:'Expert'}[S.diff])+')');
   updateSongStatsSummary();$('bSongGo').disabled=!n||songStarting;
-  const cv=$('segCv'),W=cv.width=cv.clientWidth*devicePixelRatio,H=cv.height=cv.clientHeight*devicePixelRatio,x=cv.getContext('2d');
+  const cv=$('segCv');if(cv.clientWidth<1||cv.clientHeight<1)return;const W=cv.width=cv.clientWidth*devicePixelRatio,H=cv.height=cv.clientHeight*devicePixelRatio,x=cv.getContext('2d');
   const bins=new Float32Array(Math.max(1,Math.floor(W/(3*devicePixelRatio))));for(const o of game.raw)bins[Math.min(bins.length-1,Math.floor(o.t/game.dur*bins.length))]++;
   const mx=Math.max(1,...bins);x.clearRect(0,0,W,H);
   x.fillStyle='rgba(255,210,63,.18)';x.fillRect(g.a/game.dur*W,0,(g.b-g.a)/game.dur*W,H);
@@ -4715,7 +5097,7 @@ async function beginSong(record=false){if(songStarting)return;songStarting=true;
 }
 $('bSongGo').onclick=()=>beginSong(false);
 $('bRec').onclick=()=>beginSong(true);
-$('bSongBack').onclick=()=>{game.mode=game.songRec&&game.songRec.id?'lib':'menu';show(game.mode);if(game.mode==='lib')renderLib()};
+$('bSongBack').onclick=()=>{if(game.songRec?.demo){openDemoMenu();return}game.mode=game.songRec&&game.songRec.id?'lib':'menu';show(game.mode);if(game.mode==='lib')renderLib()};
 // Mina låtar
 $('bFile').onclick=()=>{ensureCtx();game.mode='lib';show('lib');renderLib()};
 $('bAdd').onclick=()=>{ensureCtx();$('file').click()};
@@ -4817,23 +5199,28 @@ $('file').onchange=async e=>{const fl=[...e.target.files];e.target.value='';if(!
     const name=meta.name?(meta.artist?meta.artist+' – ':'')+meta.name:fl[0].name.replace(/\.[^.]+$/,'');
     loadSong(()=>mixParts(parts),name,{parts,chart:ch,chartMeta:{name:meta.name||name,artist:meta.artist||'',charter:meta.charter||meta.frets||''},save:parts[0].bytes.buffer})}
   catch(err){console.error(err);alertBox(T('Kunde inte läsa filen: {0}',err.message||err))}};
-// Long Demo innehåller original-MP3 och förberedd analys för båda trummotorerna.
+// Demo recordings have precomputed AI and classic drum analysis for fast loading.
+function openDemoMenu(){demoLoadToken++;game.mode='demo';$('demoMsg').textContent='';show('demo')}
 async function demoAnalysis(d){
   if(!d.analysis)return null;
   try{const r=await fetch(d.analysis);if(!r.ok)return null;const data=await r.json();if(data.ana!==ANA_VER)return null;
     const preset=data[S.engine==='classic'?'classic':'ai'];return Array.isArray(preset?.raw)&&preset.raw.length?preset:null
-  }catch(e){return null} // Om analysfilen saknas, analysera som en vanlig låt i loadSong.
+  }catch(e){return null}
 }
 async function loadDemo(key){
-  const d=DEMOS[key];if(!d||game.mode!=='menu')return;
+  const d=DEMOS[key];if(!d||d.legacy||game.mode!=='demo')return;
+  const token=++demoLoadToken;
   ensureCtx();clearFx();game.mode='load';show('load');$('loadT').textContent=T(d.name);$('loadS').textContent=T('Avkodar ljudet…');P(0);
   const [rec,prepared]=await Promise.all([lib.get(d.id).catch(()=>null),demoAnalysis(d)]);
+  if(token!==demoLoadToken||game.mode!=='load')return;
   const getBuf=key==='short'?async()=>(await renderSeq(demoSpec())).buf:async()=>{
     const r=await fetch(d.audio);if(!r.ok)throw new Error(T('Kunde inte läsa filen: {0}',d.audio));return ctx.decodeAudioData(await r.arrayBuffer())
   };
-  return loadSong(getBuf,d.name,{demo:true,demoKey:key,custom:rec?.custom,raw:prepared?.raw,weak:prepared?.weak})
+  return loadSong(getBuf,d.name,{demo:true,demoKey:key,demoToken:token,custom:rec?.custom,raw:prepared?.raw,weak:prepared?.weak})
 }
-$('bDemo').onclick=()=>loadDemo('short');$('bLongDemo').onclick=()=>loadDemo('long');
+$('bDemo').onclick=()=>{ensureCtx();openDemoMenu()};
+$('demoList').onclick=e=>{const b=e.target.closest('[data-demo]');if(b)return loadDemo(b.dataset.demo)};
+$('bDemoBack').onclick=()=>{demoLoadToken++;game.mode='menu';show('menu')};
 // Fritt spel
 $('bFree').onclick=async()=>{ensureCtx();if(!await prepareSelectedSamples()||game.mode!=='menu')return;Object.assign(game,{free:true,rec:false,lesson:null,events:[],beat0:0,beatDur:.5,song:'Fritt spel',lead:.3});startGame()};
 // Öva / Utmaning
@@ -4992,32 +5379,38 @@ $('wizDone').onclick=()=>{if(!wiz.keys.some(Boolean)){S.map8=wiz.backup;S.padOrd
   $('songname').textContent=wiz.keys.filter(Boolean).length?T('{0} pads kopplade.',wiz.keys.filter(Boolean).length):''};
 
 // Tangentbordsguide: båda layouterna sparas atomärt när användaren trycker Spara.
-const keyWiz={n:4,step:0,drafts:null,from:'start'};
+const keyWiz={n:4,step:0,drafts:null,from:'start',independent4:false,configured8:false};
 function keyWizNames(n,i){return T(n===8?INS[i].name:COL4NAME[i]).replace(/\n/g,' ')}
 function keyWizRender(){const {n,step,drafts}=keyWiz,done=step>=n;segSel('keyWizCount','n',n);
   $('keyWizBig').textContent=done?T('Klart!'):T('Tryck en tangent för pad {0}',step+1)+' · '+keyWizNames(n,step);
-  $('keyWizSub').textContent=T(done?'Välj en pad för att ändra dess tangent, eller tryck en bunden tangent för att testa.':'Tryck tangenten du vill använda. Esc går tillbaka eller pausar spelet.');
+  $('keyWizSub').textContent=T(done?'Välj en pad för att ändra dess tangent, eller tryck en bunden tangent för att testa.':'Tryck tangenten du vill använda. Esc går tillbaka eller pausar spelet.')+(n===8&&!keyWiz.independent4?' '+T('Fyra pads använder de första fyra av dina åtta tangenter tills du skapar en egen fyrpadsbindning.'):'');
   $('keyWizCells').innerHTML=drafts[n].map((k,i)=>`<button class="wc ${i===step?'cur':''} done" data-slot="${i}" style="color:${INS[n===8?i:COL4[i]].css}"><span class="n" style="background:${INS[n===8?i:COL4[i]].css}">${i+1}</span><b>${esc(keyWizNames(n,i))}</b><div class="m">${esc(k.label)}</div></button>`).join('');
 }
 function keyWizStart(from='start'){ensureCtx();stopMidiWait();learning=null;keyWiz.from=from;keyWiz.n=S.lanes===8?8:4;keyWiz.step=0;
-  keyWiz.drafts={4:S.keyMaps[4].map(x=>({...x})),8:S.keyMaps[8].map(x=>({...x}))};$('keyWizMsg').textContent='';game.mode='keywiz';show('keywiz');document.activeElement?.blur();keyWizRender()}
+  keyWiz.independent4=S.keyMap4Independent;keyWiz.configured8=S.keyMap8Configured;keyWiz.drafts={4:S.keyMaps[4].map(x=>({...x})),8:S.keyMaps[8].map(x=>({...x}))};$('keyWizMsg').textContent='';game.mode='keywiz';show('keywiz');document.activeElement?.blur();keyWizRender()}
 function keyWizCancel(){keyWiz.drafts=null;document.activeElement?.blur();game.mode=keyWiz.from;show(keyWiz.from)}
 function assignKeyboardKey(map,slot,code,label){const other=map.findIndex(k=>k.code===code),old=map[slot];
   if(other>=0&&other!==slot)map[other]=old;map[slot]={code,label};return map}
-function keyWizHit(e){const {n,step,drafts}=keyWiz;if(!drafts)return;
-  if(!validKeyCode(e.code)){$('keyWizMsg').textContent=T('Välj en bokstav, siffra, piltangent eller annan speltangent.');return}
-  const map=drafts[n];if(step>=n){const i=map.findIndex(k=>k.code===e.code);if(i<0){$('keyWizMsg').textContent=T('Tangenten är inte kopplad. Välj en pad för att ändra den.');return}
+function keyWizChanged(n){if(n===4)keyWiz.independent4=true;else keyWiz.configured8=true;syncInheritedKeys(keyWiz.drafts,keyWiz.independent4,keyWiz.configured8)}
+function keyWizHit(e,code=keyboardEventCode(e)){const {n,step,drafts}=keyWiz;if(!drafts)return;
+  if(!validKeyCode(code)){$('keyWizMsg').textContent=T('Välj en bokstav, siffra, piltangent eller annan speltangent.');return}
+  const map=drafts[n];if(step>=n){const i=map.findIndex(k=>k.code===code);if(i<0){$('keyWizMsg').textContent=T('Tangenten är inte kopplad. Välj en pad för att ändra den.');return}
     const ins=n===8?i:COL4[i];sfx(ins);jump(menuBlobs[ins],4);bonk(menuBlobs[ins]);const b=$('keyWizCells').children[i];b.classList.add('flash');setTimeout(()=>b.classList.remove('flash'),150);$('keyWizMsg').textContent='';return}
-  const label=e.key===' '?'Space':e.key?.length===1?e.key.toUpperCase():defaultKeyLabel(e.code);
-  assignKeyboardKey(map,step,e.code,String(label).slice(0,24));const ins=n===8?step:COL4[step];sfx(ins);jump(menuBlobs[ins],4);bonk(menuBlobs[ins]);keyWiz.step++;
+  const label=e.key===' '?'Space':e.key?.length===1?e.key.toUpperCase():defaultKeyLabel(code);
+  assignKeyboardKey(map,step,code,String(label).slice(0,24));keyWizChanged(n);const ins=n===8?step:COL4[step];sfx(ins);jump(menuBlobs[ins],4);bonk(menuBlobs[ins]);keyWiz.step++;
   $('keyWizMsg').textContent='';keyWizRender()
 }
 $('stKey').onclick=()=>keyWizStart('start');$('bKeyWiz').onclick=()=>keyWizStart('set');
 $('keyWizCount').onclick=e=>{const n=+e.target.dataset.n;if(n!==4&&n!==8)return;keyWiz.n=n;keyWiz.step=0;$('keyWizMsg').textContent='';document.activeElement?.blur();keyWizRender()};
 $('keyWizCells').onclick=e=>{const b=e.target.closest('[data-slot]');if(!b)return;keyWiz.step=+b.dataset.slot;document.activeElement?.blur();keyWizRender()};
-$('keyWizDefault').onclick=()=>{keyWiz.drafts[keyWiz.n]=defaultKeyMap(keyWiz.n);keyWiz.step=0;document.activeElement?.blur();keyWizRender()};
+$('keyWizDefault').onclick=()=>{keyWiz.drafts[keyWiz.n]=defaultKeyMap(keyWiz.n);keyWizChanged(keyWiz.n);keyWiz.step=0;document.activeElement?.blur();keyWizRender()};
 $('keyWizBack').onclick=keyWizCancel;
-$('keyWizDone').onclick=()=>{S.keyMaps={4:normalizeKeyMap(keyWiz.drafts[4],4),8:normalizeKeyMap(keyWiz.drafts[8],8)};S.input='keyboard';saveS();updateInputUI();keyWiz.drafts=null;
+$('keyWizDone').onclick=()=>{if(!keyWiz.drafts)return;
+  keyWizChanged(keyWiz.n);
+  S.keyMaps={4:normalizeKeyMap(keyWiz.drafts[4],4),8:normalizeKeyMap(keyWiz.drafts[8],8)};
+  S.keyMap4Independent=keyWiz.independent4;S.keyMap8Configured=keyWiz.configured8;
+  S.input='keyboard';S.lanes=keyWiz.n;saveS();updateInputUI();
+  segSel('laneSeg','n',S.lanes);buildHighway(S.lanes);refreshBest();keyWiz.drafts=null;
   if(keyWiz.from==='set'){game.mode='set';show('set')}else{stDone();$('songname').textContent=T('Tangentbord kopplat ({0} pads).',S.lanes)}};
 // Sample-editor: val, provlyssning, byte och radering med bekräftad lagring.
 let sampleFrom='song',sampleSlot=-1,sampleBusy=false;
@@ -5100,7 +5493,7 @@ function toggleLanguage(){S.lang=S.lang==='en'?'sv':'en';saveS();applyLang();ref
   $('songname').textContent='';setDiff(S.diff);if(midiAcc)refreshMidi();else if(midiErr)$('midiTxt').textContent=T(midiErr);else $('midiTxt').textContent=T(midiPending?'Ansluter MIDI…':'MIDI: tryck för att ansluta');
   renderLanes();renderLessons();renderMixer();updTimingChoice();updCmode();updateInputUI();syncDrumUI();if(game.mode==='keywiz')keyWizRender();if(game.mode==='samples')renderSampleEditor();if(wiz.on)wizRender();if(game.mode==='game'){placeLaneLabels();updHud()}else{const E=ENVS[envNow]?.built;if(E?.setScore)E.setScore(game.score,'x'+Math.round(mult()*extraScoreFactor(game.extraRun)*100)/100)}}
 $('langB').onclick=$('startLangB').onclick=toggleLanguage;
-applyLang();refreshDaily();
+applyLang();refreshDaily();initMenuViewport();
 
 /* ================= Loop ================= */
 let lastT=performance.now();
@@ -5130,6 +5523,7 @@ function renderFrame(now){
     // Bedömningen av träffar använder fortfarande den exakta ljudklockan.
     {const e=st-game.vClk;if(!Number.isFinite(game.vClk)||Math.abs(e)>.1)game.vClk=st;else game.vClk+=(now-(game.vNow||now))/1000+e*.1}game.vNow=now;
     const sv=game.vClk+(S.videoMs||0)/1000; // bildjustering
+    tickIntroCount(sv,ahead);
     const uv=trackUV(sv,game.beat0R,game.beatR,spdU,hwGroup.userData);hwTex.repeat.set(1,uv.repeat);hwTex.offset.y=uv.offset;hwTexN.repeat.copy(hwTex.repeat);hwTexN.offset.copy(hwTex.offset);dashTex.repeat.copy(hwTex.repeat);dashTex.offset.copy(hwTex.offset);
     while(game.ev<game.events.length&&game.events[game.ev].t<=st+.02){const ev=game.events[game.ev++];bigText(ev.txt,'',/^\d$/.test(ev.txt));if(ev.lbl)$('stepLbl').textContent=ev.lbl}
     if(game.extraRun==='hold'){advanceHolds(st);if(game.failed)return;for(const n of holdActive)drawHold(n,sv,spdU,targetZ,pads,true)}

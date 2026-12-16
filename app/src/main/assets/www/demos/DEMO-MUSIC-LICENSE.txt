@@ -1,17 +1,16 @@
-Beat my guitar – original demo recording
+Beat Blobs - bundled demo recordings
 
-Copyright (c) 2026 the creator of Beat my guitar (Beat Blobs project owner).
-All rights reserved except for the limited permission below.
+Author: Tricknstraps
 
-The original recording (beat-my-guitar.mp3) and its companion demo analysis
-(long-demo-analysis.json) may be copied, redistributed, and played as the
-bundled, unmodified Long Demo within the Beat Blobs game and its
-redistributed versions, with this notice retained.
+Glory Days
+Flying Temple
+Vessels of Eternity
+Starting Over
 
-No general license to use, modify, remix, sell, sublicense or redistribute
-the recording separately from the game is granted. All other rights
-remain with the creator. This demo recording and its companion analysis
-are not covered by the MIT license for the game code.
-
-For additional permission, contact the project owner through the project's
-GitHub repository.
+The four supplied recordings and their companion drum analyses are included
+for use as the bundled demo songs in Beat Blobs. The recordings are not
+covered by the MIT license for the game code. No separate permission for
+standalone redistribution, modification, remixing or any other use of the
+recordings is granted. Other rights remain with their respective rights
+holder(s). The generated Short Demo is part of the original game code.
+Contact the project owner for additional permissions.

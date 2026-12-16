@@ -25,7 +25,7 @@ m = re.search(r"const FILES=(\[.*?\]);", sw)
 for name in json.loads(m.group(1)):
     if name != "./" and not (web / name).is_file():
         problems.append("Missing offline asset: " + name)
-for path in ("LICENSE-BEATBLOBS.txt", "LICENSE-THREE.txt", "fonts/OFL.txt", "LICENSE-GMD.txt", "LICENSE-CC-BY-4.0.txt", "THIRD_PARTY_LICENSES.md", "demos/DEMO-MUSIC-LICENSE.txt"):
+for path in ("LICENSE-BEATBLOBS.txt", "LICENSE-THREE.txt", "fonts/OFL.txt", "LICENSE-GMD.txt", "LICENSE-CC-BY-4.0.txt", "THIRD_PARTY_LICENSES.md", "demos/DEMO-MUSIC-LICENSE.txt", "music/MENU-MUSIC-LICENSE.txt"):
     if not (web / path).is_file():
         problems.append("Missing license/notice: " + path)
 if (web / "adtof").exists():

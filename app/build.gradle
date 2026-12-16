@@ -10,8 +10,8 @@ android {
         applicationId 'se.beatblobs.app.community'
         minSdk 26
         targetSdk 34
-        versionCode 31
-        versionName '1.1.29-public'
+        versionCode 36
+        versionName '1.1.34-public'
     }
 
     buildTypes {

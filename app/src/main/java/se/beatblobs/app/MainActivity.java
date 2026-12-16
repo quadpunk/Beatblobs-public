@@ -180,6 +180,7 @@ public class MainActivity extends Activity {
         super.onResume();
         if (haptics != null) haptics.setForeground(true);
         web.onResume();
+        web.evaluateJavascript("try{window.__bbResume&&window.__bbResume()}catch(e){}", null);
         hideSystemUi();
     }
 

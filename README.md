@@ -7,7 +7,7 @@ songs, build streaks and chase a high score with a touchscreen, computer
 keyboard or connected MIDI controller.
 
 Beat Blobs is available as an Android app and a browser/PWA game. This public
-source edition is based on version **1.1.29** and contains no third-party
+source edition is based on version **1.1.34** and contains no third-party
 commercial song chart collections.
 
 ## [▶ Play Beat Blobs online](https://quadpunk.github.io/Beatblobs-public/)
@@ -48,7 +48,7 @@ for these stills.*
 - **Rhythm and feedback:** scores, multipliers, streak effects and haptics
   on supported platforms. The Groove boost countdown pauses through gaps
   without playable notes.
-- **Ready to play:** Short Demo, Long Demo (the original song *Beat my guitar*)
+- **Ready to play:** Demo menu: Short Demo and four tracks by Tricknstraps (Glory Days, Flying Temple, Vessels of Eternity and Starting Over)
   and practice tracks. New installations default to the song's drums, On Pads
   timing and a metronome for practice tracks; saved selections are respected.
 - **Local high scores & timing analytics:** personal records for full songs,
@@ -85,6 +85,11 @@ for these stills.*
 - **Adult scenery:** Metal features guitar mounts, pentagram medallions and flickering wall torches; Ibiza has distant islands and boats silhouetted against the sunset horizon.
 - **Performance:** Adult audience animations use prewarmed sprite atlases (no per-frame texture uploads), batched wall ornaments, and a graphics-only adaptive render scale after sustained slow frames. Input judgment and song time are unchanged.
 - **Adult notes:** low-profile colored tokens with a small gray cap, matching open-ring pads, subtle beat lines, and consistent four/eight-lane colors. Chest-height Adult catwalk with full-body spectator clearance; Ibiza has a denser audience with forward/backward caps in its prewarmed crowd atlases.
+- **Menu soundtrack:** the supplied FutureAmbient_3 MP3 plays in a continuous loop across the menus and fades out for gameplay or calibration.
+- **Fretboard icon:** four color-coded notes and pads on the game highway, shared by browser tabs, installed web apps and Android launchers.
+- **Keyboard mappings:** saving the wizard activates its selected pad count. Unless configured independently, four-pad play uses the first four learned eight-pad keys. Physical keys always control their displayed lane.
+- **Adult crowd:** about 25% dance gently from the start, with more people joining as the groove meter rises.
+- **Responsive menus:** landscape start and main menus use columns, song and settings use tabs, and primary controls fit without scrolling the whole panel. Only item collections such as song lists and statistics have their own bounded scroll area.
 - **Adult themes:** Neon (default), Ibiza (sunset beach party and palms), and Metal (industrial rock stage with guitars and road cases). Select on the first screen or in Settings. Adult is preselected for new installs; existing style choices are preserved. Themes only change the visual environment.
 - **Languages:** English and Swedish, with a language switch on both the first screen and main menu. Use Back from the main menu to return to the Kids/Adult selector without remapping your controls.
 
@@ -198,17 +203,17 @@ unrestricted MIT license for the entire game and all media**:
 | --- | --- |
 | Original game code | [MIT](LICENSE) |
 | ADTOF model and separate adapter | [CC BY-NC-SA 4.0](app/src/main/assets/www/adtof/LICENSE-ADTOF.txt), noncommercial |
-| Original *Beat my guitar* recording | [Bundled demo only; other rights reserved](app/src/main/assets/www/demos/DEMO-MUSIC-LICENSE.txt) |
+| Four Tricknstraps demo recordings | [Bundled demo only; other rights reserved](app/src/main/assets/www/demos/DEMO-MUSIC-LICENSE.txt) |
+| FutureAmbient_3 menu soundtrack | [Bundled soundtrack; other rights reserved](app/src/main/assets/www/music/MENU-MUSIC-LICENSE.txt) |
 | Third-party graphics library, font and groove patterns | [Individual licenses and attribution](THIRD_PARTY_LICENSES.md) |
 
 For a commercial or entirely unrestricted distribution, remove or replace
-the separately licensed ADTOF component and restricted demo, and obtain
+the separately licensed ADTOF component and restricted music, and obtain
 any necessary permissions. The ADTOF component lives in
 `app/src/main/assets/www/adtof/`. To build without it, remove that
 directory and its script tag from `index.html`. The classic engine will
 be selected automatically, and the offline cache treats ADTOF as optional.
-The Long Demo requires separate permission for uses beyond the bundled-demo
-terms; no permission to reuse it as a standalone song is granted.
+The four recorded demos are supplied for use in Beat Blobs; no separate permission for standalone reuse is granted.
 
 ## Maintaining the public edition
 
@@ -220,3 +225,5 @@ The public project is hosted at
 [github.com/quadpunk/Beatblobs-public](https://github.com/quadpunk/Beatblobs-public).
 Do not copy the private repository's Git history or release artifacts into
 the public repository.
+
+- Automatic Count in for long intros: countdown ends when the first note enters the highway.
