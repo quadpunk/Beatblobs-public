@@ -6,7 +6,7 @@ a blanket license for every file in the distribution.
 The separately licensed web assets are listed in
 [app/src/main/assets/www/THIRD_PARTY_LICENSES.md](app/src/main/assets/www/THIRD_PARTY_LICENSES.md),
 with their license texts alongside the material. In particular, ADTOF is
-CC BY-NC-SA 4.0, and the recorded demos and menu soundtrack are not MIT-licensed.
+CC BY-NC-SA 4.0, the four demo recordings use CC0 1.0, and the menu soundtrack has its own notice.
 
 The included Gradle Wrapper scripts and JAR belong to the Gradle project
 and use Apache License 2.0. See [licenses/Apache-2.0.txt](licenses/Apache-2.0.txt)

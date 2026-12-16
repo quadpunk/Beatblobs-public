@@ -7,7 +7,7 @@ songs, build streaks and chase a high score with a touchscreen, computer
 keyboard or connected MIDI controller.
 
 Beat Blobs is available as an Android app and a browser/PWA game. This public
-source edition is based on version **1.1.34** and contains no third-party
+source edition is based on version **1.1.36** and contains no third-party
 commercial song chart collections.
 
 ## [▶ Play Beat Blobs online](https://quadpunk.github.io/Beatblobs-public/)
@@ -48,7 +48,7 @@ for these stills.*
 - **Rhythm and feedback:** scores, multipliers, streak effects and haptics
   on supported platforms. The Groove boost countdown pauses through gaps
   without playable notes.
-- **Ready to play:** Demo menu: Short Demo and four tracks by Tricknstraps (Glory Days, Flying Temple, Vessels of Eternity and Starting Over)
+- **Ready to play:** Demo menu: Short Demo and four tracks by Tricks & Traps (Glory Days, Flying Temple, Vessel of Eternity and Starting Over)
   and practice tracks. New installations default to the song's drums, On Pads
   timing and a metronome for practice tracks; saved selections are respected.
 - **Local high scores & timing analytics:** personal records for full songs,
@@ -203,7 +203,7 @@ unrestricted MIT license for the entire game and all media**:
 | --- | --- |
 | Original game code | [MIT](LICENSE) |
 | ADTOF model and separate adapter | [CC BY-NC-SA 4.0](app/src/main/assets/www/adtof/LICENSE-ADTOF.txt), noncommercial |
-| Four Tricknstraps demo recordings | [Bundled demo only; other rights reserved](app/src/main/assets/www/demos/DEMO-MUSIC-LICENSE.txt) |
+| Four Tricks & Traps demo recordings | [CC0 1.0 (Public Domain)](app/src/main/assets/www/demos/DEMO-MUSIC-LICENSE.txt) |
 | FutureAmbient_3 menu soundtrack | [Bundled soundtrack; other rights reserved](app/src/main/assets/www/music/MENU-MUSIC-LICENSE.txt) |
 | Third-party graphics library, font and groove patterns | [Individual licenses and attribution](THIRD_PARTY_LICENSES.md) |
 
@@ -213,7 +213,7 @@ any necessary permissions. The ADTOF component lives in
 `app/src/main/assets/www/adtof/`. To build without it, remove that
 directory and its script tag from `index.html`. The classic engine will
 be selected automatically, and the offline cache treats ADTOF as optional.
-The four recorded demos are supplied for use in Beat Blobs; no separate permission for standalone reuse is granted.
+The four recorded demos are from [Free Rhythm Game Music Pack 1](https://opengameart.org/content/free-rhythm-game-music-pack-1), released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
 
 ## Maintaining the public edition
 
@@ -226,4 +226,6 @@ The public project is hosted at
 Do not copy the private repository's Git history or release artifacts into
 the public repository.
 
+- Neon stage: four subtle wall-mounted moving beams sweep across the ceiling.
+- Hit and streak feedback uses perspective-safe side areas instead of covering notes.
 - Automatic Count in for long intros: countdown ends when the first note enters the highway.

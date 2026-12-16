@@ -8,12 +8,12 @@
 <meta name="claude:search" content="Beat Blobs is a rhythm game in the style of Guitar Hero for finger drumming. You load your own songs, which an AI drum model turns into notes for kick, snare, clap, hi-hats, toms and crash, or pick practice tracks that teach basic beats step by step. Notes roll down a 3D highway with 4 or 8 lanes and you hit them on USB MIDI drum pads, keys or touch, while cute blob characters play along in a club, studio, beach or space scene.">
 <meta name="theme-color" content="#1b1140">
 <link rel="stylesheet" href="fonts/fonts.css">
-<link rel="manifest" href="manifest.webmanifest?v=1.1.34">
-<link rel="icon" href="icons/favicon.ico?v=1.1.34" sizes="16x16 32x32 48x48">
-<link rel="icon" type="image/png" sizes="16x16" href="icons/icon-16.png?v=1.1.34">
-<link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png?v=1.1.34">
-<link rel="icon" type="image/png" sizes="48x48" href="icons/icon-48.png?v=1.1.34">
-<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=1.1.34">
+<link rel="manifest" href="manifest.webmanifest?v=1.1.36">
+<link rel="icon" href="icons/favicon.ico?v=1.1.36" sizes="16x16 32x32 48x48">
+<link rel="icon" type="image/png" sizes="16x16" href="icons/icon-16.png?v=1.1.36">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png?v=1.1.36">
+<link rel="icon" type="image/png" sizes="48x48" href="icons/icon-48.png?v=1.1.36">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=1.1.36">
 <meta name="mobile-web-app-capable" content="yes">
 <style>
 :root{--bg:#1b1140;--ink:#fff8ec;--pink:#ff5fa2;--yel:#ffd23f;--cy:#3ee0d0;--pur:#a77bff;--panel:rgba(30,18,70,.86)}
@@ -185,7 +185,7 @@ body.adult[data-adult-style="metal"] #logo p{color:#d7d9da}
 <div id="demo" class="scr">
   <div class="panel">
     <h2>Demo</h2>
-    <div id="demoList"><button class="cy demoShort" data-demo="short"><b>Short Demo</b></button><button class="alt" data-demo="glory-days"><b>Glory Days</b><span>3:38</span></button><button class="alt" data-demo="flying-temple"><b>Flying Temple</b><span>2:17</span></button><button class="alt" data-demo="vessels-of-eternity"><b>Vessels of Eternity</b><span>5:41</span></button><button class="alt" data-demo="starting-over"><b>Starting Over</b><span>4:49</span></button></div>
+    <div id="demoList"><button class="cy demoShort" data-demo="short"><b>Short Demo</b></button><button class="alt" data-demo="glory-days"><b>Glory Days</b><span>3:38</span></button><button class="alt" data-demo="flying-temple"><b>Flying Temple</b><span>2:17</span></button><button class="alt" data-demo="vessels-of-eternity"><b>Vessel of Eternity</b><span>5:41</span></button><button class="alt" data-demo="starting-over"><b>Starting Over</b><span>4:49</span></button></div>
     <div id="demoMsg" class="small" role="status"></div>
     <button class="alt" id="bDemoBack">Tillbaka</button>
   </div>
@@ -491,11 +491,8 @@ body.adult #meterW,body.adult #lifeW{left:14px;transform:none;top:calc(max(10px,
 body.adult #stepLbl{top:auto;bottom:max(6px,env(safe-area-inset-bottom));left:12px;transform:none}
 /* Adult-feedback is centered: do not inherit the narrow inline side-column width.
    Leave room for italic glyph overhang, accents and the brief hit animation. */
-body.adult #judge,body.adult #shout{left:50%!important;width:min(86vw,840px)!important;max-width:calc(100vw - 28px);overflow:visible}
-body.adult #judge{top:45%!important;font-size:clamp(28px,8vw,62px)!important}
 body.adult #judge .w{padding:.06em .16em;line-height:1.16;white-space:normal;overflow-wrap:normal}
 body.adult #judge .s{margin-top:.1em;line-height:1.2}
-body.adult #shout{top:56%!important;font-size:clamp(19px,5vw,40px)!important;white-space:normal;line-height:1.16;padding:0 .2em}
 body.adult #judge.go,body.adult #judge.go.pp{animation:adultSlam .75s ease-out forwards}
 @keyframes adultSlam{0%{opacity:0;transform:translate(-50%,-50%) scale(1.12) rotate(-2deg)}14%{opacity:1;transform:translate(-50%,-50%) scale(.94)}25%{transform:translate(-50%,-50%) scale(1.035)}35%,80%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-70%) scale(.94)}}
 body.adult #shout.go{animation:adultSwoosh 1.5s ease-out forwards}
@@ -531,8 +528,8 @@ body.adult #failNotice{font-family:"Segoe UI",Roboto,system-ui,sans-serif;font-s
   <div id="meterW"><div id="meterL">GROOVE</div><div id="meter"><i id="meterI"></i></div></div>
   <div id="introCount" hidden role="timer"><span id="introCountTitle">Inräkning:</span><b id="introCountN"></b></div>
   <div id="big"></div>
-  <div id="judge" class="side"><span class="rays"></span><span class="w"></span><span class="s"></span></div>
-  <div id="shout" class="side"></div>
+  <div id="judgeZone" class="fx-zone"><div id="judge" class="side"><span class="rays"></span><span class="w"></span><span class="s"></span></div></div>
+  <div id="shoutZone" class="fx-zone"><div id="shout" class="side"></div></div>
   <div id="failNotice" hidden role="status" aria-live="assertive"></div>
   <div id="laneLbls"></div>
   <div id="keys"></div>
@@ -739,6 +736,22 @@ input[type=range]{width:100%;height:32px;accent-color:var(--yel)}
 </div>
 
 <style id="responsive-menu-layout">
+/* Keep hit and combo feedback in perspective-safe side regions, never on the highway. */
+#hud>.fx-zone{position:fixed;z-index:3;overflow:hidden;pointer-events:none;contain:layout paint}
+#judgeZone>.side,#shoutZone>.side{position:absolute;left:50%;top:50%;width:86%;max-width:none;line-height:1.10;text-align:center;pointer-events:none;white-space:normal;overflow-wrap:anywhere;transform:translate(-50%,-50%);padding:0;box-sizing:border-box}
+#judgeZone #judge .w{padding:.02em .08em;line-height:1.10;overflow-wrap:anywhere}
+#judgeZone #judge .s{font-size:.46em;line-height:1.15;margin-top:.18em;overflow-wrap:anywhere}
+#judgeZone #judge .s:empty{display:none}
+#judgeZone .rays{display:none}
+#shoutZone #shout small{font-size:.49em;line-height:1.13}
+body.adult #judgeZone #judge,body.adult #shoutZone #shout{font-style:normal;letter-spacing:.025em}
+#judgeZone #judge.go,#judgeZone #judge.go.pp{animation:sideJudgePop .68s ease-out forwards}
+#shoutZone #shout.go{animation:sideStreakPop 1.25s ease-out forwards}
+@keyframes sideJudgePop{0%{opacity:0;transform:translate(-50%,-43%) scale(.91) rotate(var(--fx-angle,0deg))}18%,72%{opacity:.92;transform:translate(-50%,-50%) scale(1) rotate(var(--fx-angle,0deg))}100%{opacity:0;transform:translate(-50%,-58%) scale(.96) rotate(var(--fx-angle,0deg))}}
+@keyframes sideStreakPop{0%{opacity:0;transform:translate(-50%,-43%) scale(.88) rotate(var(--fx-angle,0deg))}20%,76%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(var(--fx-angle,0deg))}100%{opacity:0;transform:translate(-50%,-57%) scale(.97) rotate(var(--fx-angle,0deg))}}
+@keyframes sideQuiet{0%,75%{opacity:.92;transform:translate(-50%,-50%)}100%{opacity:0;transform:translate(-50%,-50%)}}
+@media(prefers-reduced-motion:reduce){#judgeZone #judge.go,#judgeZone #judge.go.pp{animation:sideQuiet .68s linear forwards!important}#shoutZone #shout.go{animation:sideQuiet 1.25s linear forwards!important}}
+
 #introCount{position:absolute;z-index:5;left:50%;top:27%;transform:translateX(-50%);display:grid;place-items:center;gap:3px;min-width:132px;padding:10px 24px;color:#fff;background:rgba(20,15,51,.88);border:1px solid rgba(138,241,255,.7);border-radius:16px;box-shadow:0 6px 24px #14162e70;text-align:center;pointer-events:none}
 #introCount[hidden]{display:none!important}
 #introCountTitle{font-size:clamp(12px,2.1vw,17px);font-weight:700;letter-spacing:.04em}
@@ -965,7 +978,7 @@ body.adult .menuTabs button.sel{background:rgba(62,240,255,.13)!important;color:
 {
 /* ================= Data ================= */
 const $=id=>document.getElementById(id);
-const BUILD='v1.1.34-public';
+const BUILD='v1.1.36-public';
 // 8 instrument, var och ett med sin blob
 const INS=[
  {k:'K',name:'Kick',blob:'Bumm',col:0xff5b5b,css:'#ff5b5b'},
@@ -1240,10 +1253,10 @@ const DEMO_NOTES_ID='demo-own-notes',LONG_DEMO_NOTES_ID='demo-long-own-notes';
 const DEMOS={
   short:{id:DEMO_NOTES_ID,name:'Demolåt'},
   long:{id:LONG_DEMO_NOTES_ID,name:'Beat my guitar',legacy:true},
-  'glory-days':{id:'demo-glory-days-own-notes',name:'Glory Days',author:'Tricknstraps',audio:'demos/glory-days.mp3',analysis:'demos/glory-days-analysis.json'},
-  'flying-temple':{id:'demo-flying-temple-own-notes',name:'Flying Temple',author:'Tricknstraps',audio:'demos/flying-temple.mp3',analysis:'demos/flying-temple-analysis.json'},
-  'vessels-of-eternity':{id:'demo-vessels-of-eternity-own-notes',name:'Vessels of Eternity',author:'Tricknstraps',audio:'demos/vessels-of-eternity.mp3',analysis:'demos/vessels-of-eternity-analysis.json'},
-  'starting-over':{id:'demo-starting-over-own-notes',name:'Starting Over',author:'Tricknstraps',audio:'demos/starting-over.mp3',analysis:'demos/starting-over-analysis.json'}
+  'glory-days':{id:'demo-glory-days-own-notes',name:'Glory Days',author:'Tricks & Traps',audio:'demos/glory-days.mp3',analysis:'demos/glory-days-analysis.json'},
+  'flying-temple':{id:'demo-flying-temple-own-notes',name:'Flying Temple',author:'Tricks & Traps',audio:'demos/flying-temple.mp3',analysis:'demos/flying-temple-analysis.json'},
+  'vessels-of-eternity':{id:'demo-vessels-of-eternity-own-notes',name:'Vessel of Eternity',author:'Tricks & Traps',audio:'demos/vessels-of-eternity.mp3',analysis:'demos/vessels-of-eternity-analysis.json'},
+  'starting-over':{id:'demo-starting-over-own-notes',name:'Starting Over',author:'Tricks & Traps',audio:'demos/starting-over.mp3',analysis:'demos/starting-over-analysis.json'}
 };
 let demoLoadToken=0;
 function demoNotesId(key){return DEMOS[key||'short']?.id||null}
@@ -3518,6 +3531,73 @@ function decorateMetalWall(wall,side,dz,menu,tick){
   }});
 }
 
+// Four lightweight moving-head fixtures. The beam is a mesh with an alpha
+// falloff texture, not a SpotLight: no shadow maps, lighting passes or flicker.
+function buildNeonWallSpots(roomSides,dz,root,clockCamera){
+  const reduced=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const beamTex=ctex(64,128,(x,W,H)=>{
+    const im=x.createImageData(W,H),a=im.data;
+    for(let y=0;y<H;y++){
+      const v=1-y/(H-1),fall=(1-v*.38)*Math.min(1,(1-v)*5.5);
+      for(let u=0;u<W;u++){
+        const d=Math.abs(2*u/(W-1)-1),alpha=Math.pow(Math.max(0,1-d*d),2.6)*fall,k=(y*W+u)*4;
+        a[k]=a[k+1]=a[k+2]=255;a[k+3]=Math.round(255*alpha)
+      }
+    }
+    x.putImageData(im,0,0)
+  });
+  const beamGeo=new THREE.BufferGeometry();
+  beamGeo.setAttribute('position',new THREE.Float32BufferAttribute([-.17,0,0,.17,0,0,-1.85,1,0,1.85,1,0],3));
+  beamGeo.setAttribute('uv',new THREE.Float32BufferAttribute([0,0,1,0,0,1,1,1],2));
+  beamGeo.setIndex([0,1,2,2,1,3]);beamGeo.computeVertexNormals();beamGeo.computeBoundingSphere();
+  const baseGeo=box(.34,.72,.72),headGeo=new THREE.CylinderGeometry(.30,.37,.70,12,1),lensGeo=new THREE.CircleGeometry(.255,16);
+  const dark=basic(0x161522),trim=basic(0x353048);
+  const colors=[0x71d6ff,0xb182fa];
+  const lenses=colors.map(c=>basic(c,{fog:false}));
+  const beams=colors.map(c=>basic(c,{map:beamTex,transparent:true,opacity:.17,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,fog:false}));
+  const units=[];
+  for(const wall of roomSides){
+    const side=Math.sign(wall.position.x);
+    for(let i=0;i<2;i++){
+      const mount=new THREE.Group();mount.name='neon-wall-spotlight';mount.position.set(-side*.72,3.3,dz+(i===0?13:27));wall.add(mount);
+      mount.add(M(baseGeo,trim,[side*.50,-.08,0]));
+      const head=new THREE.Group();head.name='neon-wall-spot-head';mount.add(head);
+      head.add(M(headGeo,dark,[0,.02,0]));
+      head.add(M(lensGeo,lenses[i],[0,.377,0],[-Math.PI/2,0,0]));
+      const beam=M(beamGeo,beams[i]);beam.name='neon-wall-spot-beam';mount.add(beam);
+      units.push({wall,side,i,mount,head,beam})
+    }
+  }
+  // Opposite pairs use the same sweep phase, with the second pair offset by pi.
+  // When one pair crosses high in the room, the other is already sweeping back.
+  // Reuse vectors and matrices: no per-frame mesh/material/texture allocations.
+  const dir=new THREE.Vector3(),toCam=new THREE.Vector3(),right=new THREE.Vector3(),normal=new THREE.Vector3(),basis=new THREE.Matrix4();
+  let elapsed=2.6;
+  function layout(){
+    for(const u of units){
+      const half=Math.abs(u.wall.position.x),phase=elapsed*.33+u.i*Math.PI+.72,swing=Math.sin(phase);
+      const targetX=u.side*half*(.02-.94*swing),targetY=18.8+1.0*Math.cos(phase),targetZ=u.mount.position.z-4+3.1*Math.cos(phase+.3);
+      // Coordinates are relative to the fixture and its wall, so a widened
+      // room keeps every mounting plate attached and the beams inside the hall.
+      dir.set(targetX-u.wall.position.x-u.mount.position.x,targetY-u.mount.position.y,targetZ-u.mount.position.z);
+      const length=dir.length();dir.multiplyScalar(1/length);
+      toCam.set(clockCamera.position.x-root.position.x-u.wall.position.x-u.mount.position.x,
+        clockCamera.position.y-root.position.y-u.mount.position.y,
+        clockCamera.position.z-root.position.z-u.mount.position.z);
+      right.crossVectors(dir,toCam).normalize();if(right.lengthSq()<.001)right.set(1,0,0);
+      normal.crossVectors(right,dir).normalize();basis.makeBasis(right,dir,normal);
+      u.head.quaternion.setFromRotationMatrix(basis);u.beam.quaternion.copy(u.head.quaternion);
+      u.beam.position.copy(dir).multiplyScalar(.382);u.beam.scale.set(1,length-.382,1);
+    }
+  }
+  function animate(t,bass,dt){
+    if(game.paused||game.failed)return;
+    if(!reduced)elapsed+=Math.max(0,Math.min(.05,Number.isFinite(dt)?dt:.016));
+    layout();
+  }
+  layout();return {units,layout,animate};
+}
+
 function buildNeon(opt={}){const g=new THREE.Group(),tick=[],menu=!!opt.menu,dz=opt.djZ??-49,dy=opt.djY??3.2;
   const style=Object.hasOwn(ADULT_STYLES,opt.style)?opt.style:"neon",P=ADULT_STYLES[style],NEON=P.pal;
   // Golvet får en mjuk nivåskillnad bakom notbanan. Annars skär den
@@ -3552,8 +3632,10 @@ function buildNeon(opt={}){const g=new THREE.Group(),tick=[],menu=!!opt.menu,dz=
     if(style==='metal')decorateMetalWall(wall,s,dz,menu,tick);
     groundPlane(.5,16,addv(NEON.cy,.22),[s*4.2*sc,.03,dz+9]);
     groundPlane(2.6,11,addv(NEON.mg,.09),[s*2.6*sc,.025,dz+7])}
+  const wallSpots=style==='neon'&&!menu?buildNeonWallSpots(roomSides,dz,g,cam):null;
+  if(wallSpots)tick.push(wallSpots.animate);
   // Väggen ska inte korsa kabinettens baksida eller deras små ljudvågor.
-  function setRoomWidth(halfWidth){if(menu)return;for(const wall of roomSides)wall.position.x=Math.sign(wall.position.x)*Math.max(19,halfWidth);}
+  function setRoomWidth(halfWidth){if(menu)return;for(const wall of roomSides)wall.position.x=Math.sign(wall.position.x)*Math.max(19,halfWidth);wallSpots?.layout();}
 
   if(style==='neon'){const ty=dy+9*sc,tz=dz-3,tm=new THREE.MeshBasicMaterial({color:P.truss});
     for(const y of [0,.8])g.add(M(box(30,.12,.12),tm,[0,ty+y,tz]));
@@ -3783,7 +3865,7 @@ function buildNeon(opt={}){const g=new THREE.Group(),tick=[],menu=!!opt.menu,dz=
       eq.instanceMatrix.needsUpdate=true;if(eq.instanceColor)eq.instanceColor.needsUpdate=true}});
   const scenery=addAdultScenery(style,g,st,dy,menu,tick,P.pal);
   const audience=menu?null:buildAdultAudience(style,g,tick,z=>{const u=Math.max(0,Math.min(1,(dz+35-z)/30));return groundLevel*u*u*(3-2*u)});
-  return {g,tick,dj,style,scenery,audience,stage:st,stageDeckY:deskY,stageHeadY:dy+3.43,stageFloorY:dy,bench,rig,setScore,setGroundLevel,setRoomWidth,resetSpeakerPulse:()=>setSpeakerPulse(0)}}
+  return {g,tick,dj,style,scenery,audience,wallSpots,stage:st,stageDeckY:deskY,stageHeadY:dy+3.43,stageFloorY:dy,bench,rig,setScore,setGroundLevel,setRoomWidth,resetSpeakerPulse:()=>setSpeakerPulse(0)}}
 // Skala scenens bredd/höjd efter den AKTUELLA spelkameran, inte tvärtom.
 // Scenen är hela tiden bakom notbanans bortre kant (-44). Z-djupet hålls
 // konstant: inga objekt kan blockera noter eller ändra kameran/träffpunkten.
@@ -4039,25 +4121,58 @@ function streakFeedback(combo){
 }
 function resize(){R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();if(game&&game.mode==='game')placeGameCam()}
 const keyCaption=l=>(game.calRun?cal.src==='key':S.input==='keyboard')?esc(S.keyMaps[NL]?.[l]?.label||''):'';
+// Compute the safe side regions from the projected outer edge of the road.
+// This runs only when the camera / layout changes, not for individual notes.
+const sideFx={regions:null,judge:{side:null,until:0,chosen:0,angle:0},shout:{side:null,until:0,chosen:0,angle:0}};
+function sideFxRegions(width,height,edgeL,edgeR,top,bottom){
+  const inset=Math.max(6,Math.min(14,width*.015)),gap=Math.max(5,Math.min(12,width*.009));
+  const l=Math.max(0,Math.min(width,edgeL-gap)),r=Math.max(0,Math.min(width,edgeR+gap)),h=Math.max(0,bottom-top);
+  const region=(a,b)=>{const available=Math.max(0,b-a),w=Math.min(available,Math.max(108,Math.min(350,width*.30)));return {x:a+(available-w)/2,y:top,w,h}};
+  return [region(inset,Math.max(inset,l)),region(Math.min(width-inset,r),width-inset)];
+}
 function placeSide(){
-  const W=NL*LW/2+.25,por=cam.aspect<1,z=por?-8:-1.2;
-  tmpV.set(W,0,z).project(cam);const xr=(tmpV.x+1)/2*innerWidth,y=(1-tmpV.y)/2*innerHeight;
-  tmpV.set(-W,0,z).project(cam);const xl=(tmpV.x+1)/2*innerWidth;
-  const wr=Math.max(70,innerWidth-xr-10),lm=48,wl=Math.max(70,xl-lm-6);
-  const j=$('judge'),sh=$('shout');
-  if(por){ // stående: använd den tomma ytan under figurerna
-    tmpV.set(0,0,3.8).project(cam);const y0=(1-tmpV.y)/2*innerHeight+36,av=innerHeight-y0;
-    if(av>80){const fw=innerWidth*.92;
-      j.style.left=sh.style.left=innerWidth/2+'px';j.style.width=sh.style.width=fw+'px';
-      j.style.top=(y0+Math.min(46,av*.32))+"px";sh.style.top=(y0+Math.min(110,av*.75))+"px";j.style.fontSize=Math.min(46,fw/8)+'px';sh.style.fontSize=Math.min(30,fw/11)+'px';return}
-  }
-  if(!ADULT()&&(wr<190||wl<190)){
-    const fw=Math.min(innerWidth*.86,840);
-    j.style.left=sh.style.left=innerWidth/2+'px';j.style.width=sh.style.width=fw+'px';
-    j.style.top='45%';sh.style.top='56%';j.style.fontSize=Math.min(46,Math.max(22,fw/8.5))+'px';sh.style.fontSize=Math.min(34,Math.max(16,fw/11))+'px';return;
-  }
-  j.style.left=(xr+wr/2)+'px';j.style.top=(por?y:y-20)+'px';j.style.width=wr+'px';j.style.fontSize=Math.max(15,Math.min(44,wr/7.8))+'px';
-  sh.style.left=(lm+wl/2)+'px';sh.style.top=(por?y+60:y-40)+'px';sh.style.width=wl+'px';sh.style.fontSize=Math.max(15,Math.min(40,wl/8))+'px';
+  const W=NL*LW/2+.42,h=innerHeight,w=innerWidth,top=h*.29,bottom=h*(w<h?.475:.505);
+  const edge=(sign)=>{
+    tmpV.set(sign*W,0,-HLEN+2).project(cam);const x0=(tmpV.x+1)*w/2,y0=(1-tmpV.y)*h/2;
+    tmpV.set(sign*W,0,Math.min(2.6,hwGroup.userData.end||2.6)).project(cam);const x1=(tmpV.x+1)*w/2,y1=(1-tmpV.y)*h/2;
+    const t=Math.max(0,Math.min(1,(bottom-y0)/Math.max(.001,y1-y0)));return x0+(x1-x0)*t
+  };
+  sideFx.regions=sideFxRegions(w,h,edge(-1),edge(1),top,bottom);
+  for(const id of ['judge','shout'])applySideFx(id,sideFx[id].side??(id==='judge'?0:1));
+}
+function chooseSideFx(id,now,random=Math.random){
+  const state=sideFx[id],other=sideFx[id==='judge'?'shout':'judge'];
+  // Give a simultaneous streak and judgement opposite sides; keep rapid hits
+  // together briefly so the eye is not dragged left and right on every note.
+  const reuse=state.side!==null&&now-state.chosen<420;
+  const side=other.until>now?1-other.side:reuse?state.side:random()<.5?0:1;
+  if(!reuse||side!==state.side){state.chosen=now;state.angle=random()<.34?(random()<.5?-1:1)*(3+random()*3):0}
+  state.side=side;state.until=now+(id==='judge'?680:1250);
+  return state
+}
+function sideFxFont(region,word,sub,id){
+  const main=String(word||''),line=String(sub||''),maxWord=t=>Math.max(1,...t.split(/\s+/).map(v=>Array.from(v).length));
+  const compact=region.w<150,width=region.w*.79,height=region.h*.68;
+  const wordCap=compact?6:14,wordUnits=Math.min(maxWord(main),wordCap)*.70,subUnits=Math.min(maxWord(line),wordCap)*.36;
+  const textUnits=Math.max(wordUnits,subUnits,Math.min(main.length,compact?13:24)*.36,Math.min(line.length,compact?22:38)*.17,1);
+  const heightUnits=compact?(line?3.5:2.7):(line?2.45:1.75);
+  return Math.max(0,Math.floor(Math.min(id==='judge'?37:35,width/textUnits,height/heightUnits)));
+}
+function applySideFx(id,side){
+  if(!sideFx.regions)return;
+  const region=sideFx.regions[side],zone=$(id+'Zone'),e=$(id),state=sideFx[id];
+  zone.style.left=region.x+'px';zone.style.top=region.y+'px';zone.style.width=region.w+'px';zone.style.height=region.h+'px';
+  const main=state.main||'',sub=state.sub||'';
+  e.style.fontSize=sideFxFont(region,main,sub,id)+'px';
+  e.style.setProperty?.('--fx-angle',state.angle.toFixed(1)+'deg');
+}
+function showSideFx(id,main,sub){
+  // The actual clock, score, combo, note positions and pad effects remain unchanged.
+  if(!sideFx.regions)placeSide();
+  const state=chooseSideFx(id,performance.now());state.main=main;state.sub=sub;applySideFx(id,state.side);
+}
+function clearSideFx(){
+  for(const id of ['judge','shout']){const state=sideFx[id];state.side=null;state.until=0;state.chosen=0;state.angle=0;state.main='';state.sub=''}
 }
 function placeLaneLabels(){placeSide();
   const lpx=k=>{const v=new THREE.Vector3(LX(k),0,(cam.aspect<1?PAD_Z+1.2:PAD_Z+.85)).project(cam);return v.x};
@@ -4522,6 +4637,7 @@ function safeClearRunFx(){try{clearFx()}catch(e){console.warn('Clear effects',e)
 function abortGame(err){console.error('Game playback',err);stopRun();safeClearRunFx();if(game.calRun){const keep=cal.keep;game.calRun=false;if(keep)Object.assign(game,keep);cal.keep=null;game.on=false;game.paused=false}game.mode='menu';show('menu');$('songname').textContent=T('Spelet kunde inte starta eller fortsätta. Försök igen.')}
 function toMenu(){stopRun();safeClearRunFx();if(game.calRun){const keep=cal.keep;game.calRun=false;if(keep)Object.assign(game,keep);cal.keep=null;updateInputUI()}game.mode='menu';show('menu');refreshBest();if(ctx&&ctx.state==='suspended')ctx.resume().catch(()=>{})}
 function clearFx(){
+  clearSideFx();
   $('introCount').hidden=true;game.introLast=null;
   for(const id of ['big','shout','judge']){const el=$(id);el.getAnimations?.({subtree:true}).forEach(a=>a.cancel());el.classList.remove('go');
     if(id==='judge'){el.className='side';el.querySelector('.w').textContent='';el.querySelector('.s').textContent=''}else el.textContent=''}
@@ -4702,7 +4818,7 @@ function updHud(){$('score').textContent=game.score.toLocaleString(S.lang==='en'
 const tmpV=new THREE.Vector3();
 // Starta om en CSS-animation utan att tvinga fram en ny layout (void offsetWidth gav små ryck vid varje träff)
 function replay(el){if(el.getAnimations){const a=el.getAnimations({subtree:true});if(a.length){a.forEach(x=>{x.cancel();x.play()});return}}el.classList.remove('go');void el.offsetWidth;el.classList.add('go')}
-function judgeText(w,cls,sub){const j=$('judge');j.querySelector('.w').textContent=w;j.querySelector('.s').textContent=sub;
+function judgeText(w,cls,sub){showSideFx('judge',w,sub);const j=$('judge');j.querySelector('.w').textContent=w;j.querySelector('.s').textContent=sub;
   const was=j.className;j.className='side '+cls+' go';if(was===j.className)replay(j)}
 const popPool=[];let popI=0;
 function popup(lane,txt,col,sub){tmpV.set(LX(lane),.6+(onPads()?padSurfaceY():0),hitZ()).project(cam);
@@ -4711,7 +4827,7 @@ function popup(lane,txt,col,sub){tmpV.set(LX(lane),.6+(onPads()?padSurfaceY():0)
   d.style.left=((tmpV.x+1)/2*innerWidth)+'px';d.style.top=((1-tmpV.y)/2*innerHeight)+'px';d.style.display='';
   if(d._used)replay(d);d._used=1;clearTimeout(d._t);d._t=setTimeout(()=>d.style.display='none',760)}
 function bigText(t,sub,center){
-  if(!center&&game.mode==='game'){const b=$('shout');b.textContent=t;if(sub){const sm=document.createElement('small');sm.textContent=sub;b.appendChild(sm)}if(b.classList.contains('go'))replay(b);else b.classList.add('go');return}
+  if(!center&&game.mode==='game'){showSideFx('shout',t,sub);const b=$('shout');b.textContent=t;if(sub){const sm=document.createElement('small');sm.textContent=sub;b.appendChild(sm)}if(b.classList.contains('go'))replay(b);else b.classList.add('go');return}
 const b=$('big');b.textContent=t;if(sub){const sm=document.createElement('small');sm.textContent=sub;b.appendChild(sm)}b.classList.remove('go');void b.offsetWidth;b.classList.add('go')}
 const laneFlash=new Array(8).fill(0);
 
