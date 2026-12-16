@@ -490,6 +490,18 @@ body.adult #judge.go,body.adult #judge.go.pp{animation:adultSlam .75s ease-out f
 body.adult #shout.go{animation:adultSwoosh 1.5s ease-out forwards}
 @keyframes adultSwoosh{0%{opacity:0;transform:translate(-50%,-35%) scale(.96)}18%{opacity:1;transform:translate(-50%,-50%) scale(1.05)}28%,80%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-65%) scale(1.03)}}
 body.adult #big{top:43%;width:min(86vw,840px);margin-inline:auto;line-height:1.14}
+
+/* Challenge-only near-fail warning. No flashing overlay or input obstruction. */
+body.bb-gameplay #c,body.bb-gameplay #hud,body.bb-gameplay .pop{transition:filter .55s ease}
+body.bb-gameplay.bb-danger #c,body.bb-gameplay.bb-danger #hud,body.bb-gameplay.bb-danger .pop{filter:grayscale(1)}
+body.bb-gameplay.bb-danger #lifeW .b{border-color:#f1f1f1;animation:none;box-shadow:0 0 7px rgba(255,255,255,.55)}
+/* In Adult mode the two meters normally share the same position; when both are
+   visible, stack the groove meter below the crowd meter to keep danger readable. */
+body.adult #lifeW:not([hidden]) + #meterW{top:calc(max(10px,env(safe-area-inset-top)) + 84px)}
+#failNotice{position:fixed;z-index:4;left:50%;top:46%;width:min(88vw,920px);pointer-events:none;text-align:center;padding:.15em .22em;white-space:normal;overflow-wrap:normal;line-height:1.10;font-size:clamp(31px,8vw,72px);font-weight:900;color:#fff;text-shadow:0 3px 0 #343239,0 6px 0 #161518,0 0 20px rgba(255,255,255,.42),0 0 45px rgba(0,0,0,.9);-webkit-text-stroke:1px rgba(0,0,0,.75);transform:translate(-50%,-50%);animation:failPop 1.86s both}
+body.adult #failNotice{font-family:"Segoe UI",Roboto,system-ui,sans-serif;font-style:italic;letter-spacing:.025em;text-transform:uppercase}
+@keyframes failPop{0%{opacity:0;transform:translate(-50%,-31%) scale(.66) rotate(-5deg)}12%{opacity:1;transform:translate(-50%,-50%) scale(1.075) rotate(2deg)}24%{transform:translate(-50%,-50%) scale(.98) rotate(-1deg)}36%,87%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:.07;transform:translate(-50%,-59%) scale(.96)}}
+@media(prefers-reduced-motion:reduce){body.bb-gameplay #c,body.bb-gameplay #hud,body.bb-gameplay .pop{transition:none}#failNotice{animation:none;opacity:1;transform:translate(-50%,-50%)}}
 </style>
 <div id="hud" class="scr">
   <div id="prog"><i id="progI"></i></div>
@@ -509,6 +521,7 @@ body.adult #big{top:43%;width:min(86vw,840px);margin-inline:auto;line-height:1.1
   <div id="big"></div>
   <div id="judge" class="side"><span class="rays"></span><span class="w"></span><span class="s"></span></div>
   <div id="shout" class="side"></div>
+  <div id="failNotice" hidden role="status" aria-live="assertive"></div>
   <div id="laneLbls"></div>
   <div id="keys"></div>
 </div>
@@ -718,7 +731,7 @@ input[type=range]{width:100%;height:32px;accent-color:var(--yel)}
 {
 /* ================= Data ================= */
 const $=id=>document.getElementById(id);
-const BUILD='v1.1.24-public';
+const BUILD='v1.1.29-public';
 // 8 instrument, var och ett med sin blob
 const INS=[
  {k:'K',name:'Kick',blob:'Bumm',col:0xff5b5b,css:'#ff5b5b'},
@@ -1675,7 +1688,7 @@ function getHoldVisual(n){
 function drawHold(n,sv,speed,target,pads,active=false){
   if(!n.holdEnd)return;
   const p=getHoldVisual(n),head=active?target:noteWorldZ(n.t,sv,speed,target,pads),tail=noteWorldZ(n.holdEnd,sv,speed,target,pads);
-  const far=Number(hwGroup.userData.end) || -HLEN+4,clipped=Math.max(far,Math.min(head,tail)),length=Math.max(.045,head-clipped),color=ADULT()?NEON.cy:INS[n.ins].col;
+  const far=Number(hwGroup.userData.end) || -HLEN+4,clipped=Math.max(far,Math.min(head,tail)),length=Math.max(.045,head-clipped),color=ADULT()?adultLaneColor(n.lane):INS[n.ins].col;
   p.bar.material.color.setHex(color);p.tail.material.color.setHex(active?0xffffff:color);
   p.bar.material.opacity=active?.98:.75;p.bar.position.set(LX(n.lane),ADULT()?.065:.10,head-length/2);p.bar.scale.set(LW*(active?.36:.29),.045,length);
   p.tail.position.set(LX(n.lane),ADULT()?.09:.13,Math.min(head,tail));p.tail.scale.setScalar(LW*.78);p.tail.visible=tail>=far&&tail<=target+.04;
@@ -2178,8 +2191,33 @@ function buildChartRaw(onsets,diffKey){
 
 /* ================= 3D ================= */
 const canvas=$('c');
-const R=new THREE.WebGLRenderer({canvas,antialias:true});
-R.setPixelRatio(Math.min(devicePixelRatio,innerWidth*innerHeight>600000?1.25:1.6));
+const R=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:"high-performance"});
+// Graphics-only budget: score, input timestamps and audio never use this state.
+// Lower resolution only between sustained slow periods, never oscillate upward
+// during a song. Remember the working resolution for the rest of the session.
+const defaultRenderPixel=Math.min(devicePixelRatio,innerWidth*innerHeight>600000?1.25:1.6);
+const visualBudget={pixel:defaultRenderPixel,adultPixel:Math.min(defaultRenderPixel,1.25),last:null,n:0,ms:0,slow:0,ema:0};
+R.setPixelRatio(visualBudget.pixel);
+function resetVisualBudgetWindow(){visualBudget.last=null;visualBudget.n=visualBudget.ms=visualBudget.slow=visualBudget.ema=0}
+function setVisualPixel(pixel){
+  if(Math.abs(pixel-visualBudget.pixel)<.001)return;
+  visualBudget.pixel=pixel;R.setPixelRatio(pixel);
+}
+function beginVisualBudget(){resetVisualBudgetWindow();setVisualPixel(ADULT()?visualBudget.adultPixel:defaultRenderPixel)}
+function tickVisualBudget(now){
+  if(!ADULT()||game.paused||game.failed||game.lastSt<0||document.hidden){resetVisualBudgetWindow();return}
+  const b=visualBudget,d=b.last===null?0:now-b.last;b.last=now;
+  // Backgrounding or a single long stall is not a sustained GPU slowdown.
+  if(!(d>0&&d<=180)){if(d>180)resetVisualBudgetWindow();return}
+  b.ema=b.ema ? b.ema*.90+d*.10:d;b.n++;b.ms+=d;if(d>22)b.slow++;
+  if(b.ms<1800)return;
+  if(b.n>=12&&b.ms/b.n>21&&b.slow/b.n>.28&&b.ema>21){
+    const floor=Math.min(defaultRenderPixel,.72),next=Math.max(floor,Math.round(b.pixel*.86*100)/100);
+    if(next<b.pixel-.035){b.adultPixel=next;setVisualPixel(next)}
+  }
+  b.n=b.ms=b.slow=0;
+}
+
 const cam=new THREE.PerspectiveCamera(55,1,.1,200);
 const menuScene=new THREE.Scene(),gameScene=new THREE.Scene();
 for(const sc of [menuScene,gameScene]){
@@ -2328,7 +2366,9 @@ function stripeTex(){const c=document.createElement('canvas');c.width=64;c.heigh
 const hwTex=stripeTex();
 const hwTexN=(()=>{const c=document.createElement('canvas');c.width=64;c.height=512;const x=c.getContext('2d');
   x.fillStyle='#07060f';x.fillRect(0,0,64,512);
-  x.fillStyle='rgba(208,91,255,.08)';for(const y of [128,256,384])x.fillRect(0,y-1,64,2);
+  // A four-beat tile: thin neutral beat lines, a slightly stronger downbeat.
+  x.fillStyle='rgba(190,196,210,.24)';for(const y of [128,256,384])x.fillRect(0,y-1.5,64,3);
+  x.fillStyle='rgba(190,196,210,.32)';x.fillRect(0,0,64,2);x.fillRect(0,510,64,2);
   const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t})();
 let hwGroup=new THREE.Group();gameScene.add(hwGroup);
 let laneMats=[],targets=[];
@@ -2566,6 +2606,7 @@ function buildSpace(){
 }
 /* ================= Adult-läget: öppen neonvärld med lasrar, DJ-silhuett och EQ-staplar ================= */
 const ADULT=()=>S.theme!=='kids';
+const ADULT_STAGE_H=1.27; // spectator floor below the chest-high catwalk
 const NEON={cy:0x3ef0ff,mg:0xd05bff,pk:0xff3fb4,yl:0xffd23f,bl:0x4a6bff};
 // Adult scenery shares the exact DJ, cabinet, score, input and transport geometry.
 // Props are placed behind the stage or outside the active note highway.
@@ -2603,6 +2644,37 @@ function adultBackdrop(style,st,dy){
       x.fillStyle='#ffdc9a';x.beginPath();x.arc(W*.5,H*.59,44,0,Math.PI*2);x.fill();
       x.fillStyle='rgba(60,77,104,.31)';for(let i=0;i<5;i++){x.fillRect(0,H*.37+i*22,W*(.16+(i%3)*.10),2+i%2);x.fillRect(W*.76,H*.34+i*27,W*.25,2)}
       x.strokeStyle='rgba(255,204,160,.21)';for(let i=0;i<15;i++){const yy=H*.71+i*9,len=10+i*3;x.beginPath();x.moveTo(W*.5-len,yy);x.lineTo(W*.5+len,yy);x.stroke()}
+      // Distant island and boats on the horizon, painted in the backdrop's
+      // atmospheric purple-grey palette. No extra objects in the gameplay lane.
+      const seaY=H*.694;
+      const island=(u,w,h)=>{
+        const l=W*(u-w/2),r=W*(u+w/2),d=r-l,b=seaY+.004*H;
+        x.fillStyle='#665467';x.beginPath();x.moveTo(l,b);
+        x.bezierCurveTo(l+d*.10,b-H*h*.24,l+d*.17,b-H*h*.19,l+d*.25,b-H*h*.52);
+        x.bezierCurveTo(l+d*.32,b-H*h*.93,l+d*.40,b-H*h*.94,l+d*.48,b-H*h*.65);
+        x.bezierCurveTo(l+d*.58,b-H*h*.35,l+d*.62,b-H*h*.72,l+d*.73,b-H*h*.50);
+        x.bezierCurveTo(l+d*.84,b-H*h*.24,l+d*.92,b-H*h*.15,r,b);x.closePath();x.fill();
+        x.fillStyle='rgba(47,64,78,.27)';x.fillRect(l,b,d,H*.003);
+      };
+      island(.315,.12,.038);island(.256,.075,.019);
+      const ship=(u,w,dy,sail)=>{
+        const l=W*(u-w/2),d=W*w,y=seaY+H*dy;
+        x.fillStyle='#504b60';x.beginPath();x.moveTo(l,y);x.lineTo(l+d,y);x.lineTo(l+d*.78,y+H*.006);x.lineTo(l+d*.16,y+H*.006);x.closePath();x.fill();
+        if(sail){
+          x.fillRect(l+d*.53,y-H*.035,Math.max(1,W*.0014),H*.035);
+          x.fillStyle='#e7bfa7';x.beginPath();x.moveTo(l+d*.50,y-H*.032);x.lineTo(l+d*.50,y-H*.004);x.lineTo(l+d*.08,y-H*.004);x.closePath();x.fill();
+          x.fillStyle='#c89183';x.beginPath();x.moveTo(l+d*.56,y-H*.026);x.lineTo(l+d*.90,y-H*.004);x.lineTo(l+d*.56,y-H*.004);x.closePath();x.fill();
+        }else{
+          x.fillRect(l+d*.12,y-H*.010,d*.61,H*.010);
+          x.fillStyle='#67556a';x.fillRect(l+d*.21,y-H*.020,d*.32,H*.012);
+          x.fillStyle='#52495c';x.fillRect(l+d*.31,y-H*.026,d*.085,H*.008);
+          x.fillRect(l+d*.35,y-H*.032,Math.max(1,W*.0014),H*.009);
+          x.fillStyle='#efc393';for(let i=0;i<4;i++)x.fillRect(l+d*(.19+i*.12),y-H*.006,Math.max(1,d*.04),H*.0025);
+        }
+        x.fillStyle='rgba(255,206,173,.16)';x.fillRect(l-d*.20,y+H*.009,d*1.42,H*.002);
+      };
+      ship(.375,.032,.009,true);ship(.654,.045,.008,false);ship(.721,.032,.004,false);
+
     }else{
       // Layered haze and subtle weathered concrete panels, not a distracting graphic.
       for(let i=0;i<20;i++){const cx=(i*173)%W,cy=(i*103)%H,r=55+(i%5)*30,a=x.createRadialGradient(cx,cy,0,cx,cy,r);a.addColorStop(0,'rgba(201,205,208,.055)');a.addColorStop(1,'rgba(201,205,208,0)');x.fillStyle=a;x.fillRect(0,0,W,H)}
@@ -2949,6 +3021,224 @@ function tickDJ(d,t,ph,dt){
   // 30 texeluppdateringar/s räcker till mjuk rörelse, med konstant minnesanvändning.
   u.drawWait-=dt;if(u.drawWait<=0){djDrawSilhouette(u.ctx,p);u.tex.needsUpdate=true;u.drawWait+=1/30;if(u.drawWait<0)u.drawWait=0}
 }
+// Adult audience: opaque human silhouettes on depth-tested 3D planes.
+// A small number of instanced batches, no separate object/animation per spectator.
+function drawAudiencePose(ctx,style,variant,phase,energy){
+  const W=128,H=256,colors={neon:['#14111e','#84749f'],ibiza:['#332322','#b18a72'],metal:['#202123','#9a9b9e']};
+  const [ink,edge]=colors[style]||colors.neon,beat=phase*Math.PI*2;
+  const sway=Math.sin(beat*.5+variant*.83)*energy*4.5,bob=(1-Math.cos(beat+variant*.31))*energy*3.1;
+  const slender=variant%3===1,shoulder=slender?22:25,hip=slender?17:20;
+  const shapes=[],limbs=[];
+  const shape=fn=>shapes.push(fn);
+  const limb=(a,b,w)=>limbs.push({a,b,w});
+  ctx.clearRect(0,0,W,H);ctx.save();ctx.translate(sway,-bob);
+  // Facing the stage: no distracting facial details. Different hair and clothes.
+  limb([64-hip*.55,166],[52,207],15);limb([52,207],[48,242],12);
+  limb([64+hip*.55,166],[76,207],15);limb([76,207],[80,242],12);
+  for(const s of [-1,1]){
+    const raised=energy*(variant%4===0?1:variant%4===1?(s===1?1:.22):variant%4===2?(s===-1?1:.4):.8);
+    const q=.5+.5*Math.sin(beat*.5+s*.9+variant*.6);
+    const root=[64+s*(shoulder-3),108];
+    const elbow=[64+s*(shoulder+6+raised*(8+q*7)),139-raised*(47+q*14)];
+    const hand=[64+s*(shoulder+7+raised*(10+q*7)),172-raised*(115+q*12)];
+    limb(root,elbow,11);limb(elbow,hand,8);
+    // Palm and rounded thumb, without tiny distracting finger lines.
+    shape(c=>{c.ellipse(hand[0],hand[1]-raised*3,4.7,6.1,-s*.2,0,Math.PI*2)});
+  }
+  shape(c=>{c.moveTo(64-shoulder,104);c.quadraticCurveTo(49,98,57,94);c.lineTo(57,85);c.lineTo(71,85);c.lineTo(71,94);c.quadraticCurveTo(80,98,64+shoulder,104);c.quadraticCurveTo(64+shoulder+3,119,64+hip-1,139);c.quadraticCurveTo(64+hip-3,159,64+hip,174);c.quadraticCurveTo(64,182,64-hip,174);c.quadraticCurveTo(64-hip+3,155,64-hip+1,139);c.quadraticCurveTo(64-shoulder-3,119,64-shoulder,104);c.closePath()});
+  shape(c=>{c.ellipse(64,76,13.4+(variant%3)*.65,17.4,Math.sin(beat*.5)*energy*.08,0,Math.PI*2)});
+  if(variant%4===1)shape(c=>{c.moveTo(51,66);c.quadraticCurveTo(38,88,48,110);c.quadraticCurveTo(59,117,65,108);c.quadraticCurveTo(74,114,80,103);c.quadraticCurveTo(85,89,77,65);c.quadraticCurveTo(63,49,51,66);c.closePath()});
+  if(variant%4===3)shape(c=>{c.ellipse(71,59,9,8,.35,0,Math.PI*2)});
+  for(const s of [-1,1])shape(c=>{c.ellipse(64+s*16,242,9,5,0,0,Math.PI*2)});
+  ctx.lineCap='round';ctx.lineJoin='round';
+  // Draw all rims first and all solid fills after. Overlapping parts never split at elbows.
+  for(const outline of [true,false]){
+    ctx.strokeStyle=outline?edge:ink;ctx.fillStyle=ink;
+    for(const l of limbs){ctx.lineWidth=l.w+(outline?2.8:0);ctx.beginPath();ctx.moveTo(...l.a);ctx.lineTo(...l.b);ctx.stroke()}
+    for(const path of shapes){ctx.beginPath();path(ctx);if(outline){ctx.lineWidth=2.8;ctx.stroke()}else ctx.fill()}
+  }
+  // Ibiza festival caps, painted into the same opaque sprite atlas. The crowd
+  // faces the DJ: the forward visor is seen only at the sides, with the back
+  // opening/strap visible; the reversed cap has its broad brim facing us.
+  if(style==='ibiza'&&[2,6,10].includes(variant)){
+    const reversed=variant===6,capInk=reversed?'#765243':variant===10?'#4b5964':'#60584a';
+    ctx.save();ctx.lineJoin='round';ctx.lineCap='round';ctx.strokeStyle=edge;ctx.lineWidth=2.1;ctx.fillStyle=capInk;
+    ctx.beginPath();ctx.moveTo(48,69);ctx.quadraticCurveTo(47,54,55,50);ctx.quadraticCurveTo(64,46,74,51);ctx.quadraticCurveTo(82,56,81,69);ctx.quadraticCurveTo(64,74,48,69);ctx.closePath();ctx.fill();ctx.stroke();
+    if(reversed){
+      ctx.beginPath();ctx.moveTo(48,66);ctx.quadraticCurveTo(63,62,81,66);ctx.quadraticCurveTo(95,69,92,76);ctx.quadraticCurveTo(74,82,52,77);ctx.quadraticCurveTo(42,75,45,71);ctx.closePath();ctx.fill();ctx.stroke();
+      ctx.strokeStyle='#ac8064';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(50,74);ctx.quadraticCurveTo(69,78,87,74);ctx.stroke();
+    }else{
+      ctx.beginPath();ctx.moveTo(47,65);ctx.quadraticCurveTo(36,68,42,71);ctx.lineTo(50,70);ctx.moveTo(80,65);ctx.quadraticCurveTo(91,68,85,71);ctx.lineTo(78,70);ctx.stroke();
+      ctx.fillStyle=ink;ctx.beginPath();ctx.ellipse(64,65.5,6.0,4.2,0,Math.PI,2*Math.PI);ctx.lineTo(70,69);ctx.lineTo(58,69);ctx.closePath();ctx.fill();
+      ctx.strokeStyle=edge;ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(56,69);ctx.lineTo(72,69);ctx.stroke();
+    }
+    ctx.restore();
+  }
+  ctx.restore();
+}
+function adultAudienceTarget(meter,index,count){
+  const v=Math.max(0,Math.min(1,Number(meter)||0));
+  return Math.max(0,Math.min(1,(v*count-index)));
+}
+// Bake poses before music starts. During play only texture coordinates change;
+// no Canvas draws, uploads or mipmap regeneration compete with note rendering.
+const AUDIENCE_FRAMES=12,AUDIENCE_CELL_W=64,AUDIENCE_CELL_H=128,AUDIENCE_GUTTER=2;
+function makeAudienceAtlas(style,variant){
+  const C=AUDIENCE_CELL_W,H=AUDIENCE_CELL_H,G=AUDIENCE_GUTTER;
+  const tex=ctex(C*AUDIENCE_FRAMES,H*3,ctx=>{
+    for(let row=0;row<3;row++)for(let frame=0;frame<(row===0?1:AUDIENCE_FRAMES);frame++){
+      ctx.save();ctx.translate(frame*C+G,row*H+G);ctx.scale((C-G*2)/128,(H-G*2)/256);
+      drawAudiencePose(ctx,style,variant,frame*2/AUDIENCE_FRAMES,row===0?0:row===1?.52:1);
+      ctx.restore();
+    }
+  });
+  // NPOT atlas: explicitly use clamp + linear to work on older WebViews too.
+  tex.generateMipmaps=false;tex.minFilter=THREE.LinearFilter;tex.magFilter=THREE.LinearFilter;tex.anisotropy=1;
+  tex.repeat.set((C-G*2)/(C*AUDIENCE_FRAMES),(H-G*2)/(H*3));
+  return tex;
+}
+function setAudienceAtlasPose(b,phase,energy){
+  const row=energy<.025?0:energy<.72?1:2;
+  const frame=row===0?0:Math.floor(((phase%2+2)%2)*AUDIENCE_FRAMES/2);
+  if(b.row!==row||b.frame!==frame){
+    const C=AUDIENCE_CELL_W,H=AUDIENCE_CELL_H,G=AUDIENCE_GUTTER;
+    b.tex.offset.set((frame*C+G)/(C*AUDIENCE_FRAMES),1-(row*H+H-G)/(H*3));
+    b.row=row;b.frame=frame;
+  }
+  b.drawn=energy;
+}
+
+function buildAdultAudience(style,g,tick,groundAt){
+  const group=new THREE.Group();group.name='adult-audience';g.add(group);
+  const count=12,dense=style==='ibiza',rows=dense?38:34,cols=dense?14:13,bands=[],geometry=new THREE.PlaneGeometry(1.44,2.52);
+  let seed=34197,lastWidth=-1,lastGround=NaN,activeCount=0;
+  const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
+  // Deterministic, staggered arrangement. Each activation band is spread over both sides.
+  for(let i=0;i<count;i++){
+    const tex=makeAudienceAtlas(style,i);
+    const mat=new THREE.MeshBasicMaterial({map:tex,color:0xffffff,alphaTest:.45,side:THREE.DoubleSide,transparent:false,depthWrite:true});
+    const b={tex,mat,people:[],energy:0,drawn:0,mesh:null};setAudienceAtlasPose(b,0,0);bands.push(b);
+  }
+  for(const side of [-1,1])for(let row=0;row<rows;row++)for(let col=0;col<cols;col++){
+    const i=Math.floor(rnd()*count),z=5.5-row*(dense?1.24:1.39)+(rnd()-.5)*(dense?.68:.8),k=.84+rnd()*.29;
+    bands[i].people.push({side,z,col:col+(row%2)*.40+(rnd()-.5)*.35,k,w:.83+rnd()*.28,angle:(rnd()-.5)*.28,tint:.78+rnd()*.22});
+  }
+  for(let i=0;i<count;i++){
+    const b=bands[i],m=b.mesh=new THREE.InstancedMesh(geometry,b.mat,b.people.length);
+    m.name='audience-band-'+i;m.instanceMatrix.setUsage(THREE.StaticDrawUsage);m.frustumCulled=false;
+    const c=new THREE.Color();b.people.forEach((p,j)=>m.setColorAt(j,c.setRGB(p.tint,p.tint,p.tint)));
+    group.add(m);
+  }
+  const o=new THREE.Object3D();
+  function layout(){
+    const width=NL*LW/2,ground=groundAt(-44);if(width===lastWidth&&ground===lastGround)return;lastWidth=width;lastGround=ground;
+    for(const b of bands){b.people.forEach((p,j)=>{
+      // Leave the full lane, rim, EQ and arm-span clear. Audience is on hall floor.
+      const clearance=width+.60+.12+.72*p.k*p.w; // whole billboard beyond catwalk and arms
+      const x=p.side*Math.max(clearance,width+1.43+p.col*(dense?.81:.87)),z=p.z;
+      o.position.set(x,groundAt(z)+1.18*p.k,z);o.rotation.set(0,p.angle,0);o.scale.set(p.k*p.w,p.k,1);o.updateMatrix();b.mesh.setMatrixAt(j,o.matrix);
+    });b.mesh.instanceMatrix.needsUpdate=true;b.mesh.computeBoundingSphere?.()}
+  }
+  function draw(b,i,phase,energy){setAudienceAtlasPose(b,phase,energy)}
+  function reset(){
+    activeCount=0;group.visible=true;
+    for(let i=0;i<count;i++){const b=bands[i];b.energy=0;if(b.drawn!==0)draw(b,i,0,0)}
+    layout();
+  }
+  const reduced=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function animate(t,bass,dt){
+    layout();if(!game.on||game.paused||game.failed)return;
+    const playing=game.lastSt>=0&&!game.free&&!game.rec&&!game.calRun;
+    const meter=playing?game.meter:0;
+    const ph=neonPhase(t),d=Math.max(0,Math.min(.1,dt||.016));activeCount=0;
+    for(let i=0;i<count;i++){
+      const b=bands[i],target=adultAudienceTarget(meter,i,count);
+      if(target>0)activeCount+=b.people.length*target;
+      b.energy+= (target-b.energy)*Math.min(1,d*6);
+      if(target===0&&b.energy<.005)b.energy=0;
+      if(reduced){const pose=target>.5?.50:0;if(b.drawn!==pose)draw(b,i,0,pose)}
+      else if(b.energy>.001||b.drawn!==0)draw(b,i,ph+i*.141,b.energy);
+    }
+  }
+  // The fail call freezes the crowd at its quiet starting pose, not at a raised-arm frame.
+  tick.push(animate);reset();
+  return {group,bands,layout,reset,animate,get activeCount(){return activeCount},total:bands.reduce((n,b)=>n+b.people.length,0)};
+}
+
+// Metal-only concert hall decorations. Attached to the inner face of the room
+// wall, so camera fitting and the note highway remain untouched.
+function decorateMetalWall(wall,side,dz,menu,tick){
+  const root=new THREE.Group();root.name='metal-wall-decor';wall.add(root);
+  const metal=basic(0xa6abad,{fog:false}),iron=basic(0x45484b,{fog:false}),mount=basic(0x17181a,{fog:false});
+  const torchGold=basic(0x9b6b37,{fog:false}),ember=basic(0xec853d,{fog:false}),flameMat=basic(0xffbf6a,{fog:false}),coreMat=basic(0xffe6af,{fog:false});
+  const flameGeo=(()=>{const q=new THREE.Shape();q.moveTo(0,0);q.bezierCurveTo(-.34,.10,-.31,.40,-.12,.64);q.bezierCurveTo(-.03,.82,-.15,.88,.05,1.10);q.bezierCurveTo(.04,.76,.35,.47,.29,.26);q.bezierCurveTo(.22,.03,.13,-.04,0,0);return new THREE.ShapeGeometry(q,12)})();
+  const glowTex=ctex(64,64,(c,W,H)=>{const a=c.createRadialGradient(W/2,H/2,1,W/2,H/2,W/2);a.addColorStop(0,'rgba(255,154,65,.32)');a.addColorStop(.4,'rgba(230,107,34,.11)');a.addColorStop(1,'rgba(230,107,34,0)');c.fillStyle=a;c.fillRect(0,0,W,H)});
+  const glowMat=new THREE.MeshBasicMaterial({map:glowTex,transparent:true,opacity:.75,depthWrite:false,blending:THREE.AdditiveBlending,fog:false});
+  const flames=[];
+  function plaque(z,y){
+    const p=new THREE.Group();p.position.set(-side*.48,y,z);p.rotation.y=-side*Math.PI/2;if(menu)p.scale.setScalar(.78);root.add(p);return p;
+  }
+  function star(p){
+    const g=new THREE.Group();g.name='wall-pentagram';p.add(g);
+    g.add(M(new THREE.CircleGeometry(1.45,48),mount,[0,0,0]));
+    g.add(M(new THREE.TorusGeometry(1.43,.045,7,48),metal,[0,0,.045]));
+    const pts=Array.from({length:5},(_,i)=>new THREE.Vector3(Math.sin(i*4*Math.PI/5)*1.17,Math.cos(i*4*Math.PI/5)*1.17,.085));
+    // Five-pointed metal star, in a circular iron medallion.
+    for(let i=0;i<5;i++){const a=pts[i],b=pts[(i+1)%5],v=b.clone().sub(a);g.add(M(box(v.length(),.073,.065),metal,[(a.x+b.x)/2,(a.y+b.y)/2,.085],[0,0,Math.atan2(v.y,v.x)]))}
+    for(let i=0;i<8;i++){const a=i*Math.PI/4;g.add(M(new THREE.CircleGeometry(.039,8),iron,[Math.cos(a)*1.43,Math.sin(a)*1.43,.094]))}
+  }
+  function torch(p){
+    const g=new THREE.Group();g.name='wall-torch';p.add(g);
+    g.add(M(new THREE.CircleGeometry(.30,16),iron,[0,-.52,0]));
+    g.add(M(box(.14,.66,.29),iron,[0,-.50,.19],[.24,0,0]));
+    g.add(M(new THREE.CylinderGeometry(.13,.09,.83,8),torchGold,[0,-.20,.36],[.14,0,0]));
+    g.add(M(new THREE.CylinderGeometry(.29,.13,.20,10),iron,[0,.15,.41]));
+    g.add(M(new THREE.TorusGeometry(.265,.041,6,16),torchGold,[0,.25,.41],[Math.PI/2,0,0]));
+    const light=M(new THREE.PlaneGeometry(3.0,3.0),glowMat,[0,.58,.055]);g.add(light);
+    const fire=new THREE.Group();fire.userData.animatedWallFlame=true;fire.position.set(0,.27,.41);g.add(fire);flames.push(fire);
+    for(const angle of [0,Math.PI/2]){
+      const f=new THREE.Group();f.rotation.y=angle;fire.add(f);
+      for(const [mat,s,y,z] of [[ember,1.0,0,0],[flameMat,.76,.018,.012],[coreMat,.44,.03,.024]]){
+        const m=M(flameGeo,mat,[0,y,z],null,[s,s,1]);m.material.side=THREE.DoubleSide;f.add(m);
+      }
+    }
+  }
+  const y=menu?4.7:6.25;
+  // Alternate larger emblems and mounted guitars with torch sconces in between.
+  for(let i=0;i<6;i++){
+    const z=dz-4+i*9,p=plaque(z,y);
+    if(i%2===0)star(p);
+    else{
+      const a=metalGuitar();a.name='wall-guitar';a.position.set(0,-1.47,.07);a.rotation.z=(i%4===1?.37:-.37);a.scale.setScalar(1.14);p.add(a);
+    }
+    const l=plaque(z+3.15,y-.65);torch(l);
+  }
+  // Bake the solid, untextured wall ornaments by material. This avoids
+  // hundreds of guitar-detail draw calls on tablets; flickering flames stay separate.
+  root.updateMatrixWorld(true);
+  const inverse=new THREE.Matrix4().copy(root.matrixWorld).invert(),batches=new Map(),parts=[],v=new THREE.Vector3();
+  root.traverse(obj=>{
+    if(!obj.isMesh||obj.material.transparent||obj.material.map||!obj.material.isMeshBasicMaterial)return;
+    for(let n=obj;n&&n!==root;n=n.parent)if(n.userData.animatedWallFlame)return;
+    const mat=obj.material,key=mat.color.getHex()+':'+mat.fog+':'+mat.side;
+    if(!batches.has(key))batches.set(key,{mat,xyz:[]});
+    const b=batches.get(key),a=obj.geometry.attributes.position,idx=obj.geometry.index,m=new THREE.Matrix4().multiplyMatrices(inverse,obj.matrixWorld);
+    for(let i=0;i<(idx?idx.count:a.count);i++){v.fromBufferAttribute(a,idx?idx.getX(i):i).applyMatrix4(m);b.xyz.push(v.x,v.y,v.z)}
+    parts.push(obj);
+  });
+  for(const obj of parts)obj.parent.remove(obj);
+  for(const b of batches.values()){
+    const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(b.xyz,3));geo.computeBoundingSphere();
+    const m=new THREE.Mesh(geo,b.mat);m.name='metal-wall-batched';root.add(m);
+  }
+  const reduced=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  tick.push(t=>{if(reduced)return;for(let i=0;i<flames.length;i++){
+    const f=flames[i],p=t*7.4+i*2.7;
+    f.scale.set(1+.045*Math.sin(p*1.7),1+.072*Math.sin(p)+.045*Math.sin(p*2.1),1);
+    f.rotation.z=.065*Math.sin(p*.7);
+  }});
+}
+
 function buildNeon(opt={}){const g=new THREE.Group(),tick=[],menu=!!opt.menu,dz=opt.djZ??-49,dy=opt.djY??3.2;
   const style=Object.hasOwn(ADULT_STYLES,opt.style)?opt.style:"neon",P=ADULT_STYLES[style],NEON=P.pal;
   // Golvet får en mjuk nivåskillnad bakom notbanan. Annars skär den
@@ -2980,6 +3270,7 @@ function buildNeon(opt={}){const g=new THREE.Group(),tick=[],menu=!!opt.menu,dz=
     const wall=new THREE.Group(),under=menu?0:6;wall.name='neon-sidewall';wall.position.x=s*(menu?11.5:19);g.add(wall);roomSides.push(wall);
     wall.add(M(box(.5,16*sc+under,70),wallM,[0,8*sc-under/2,dz+22]));
     for(let k=0;k<6;k++)wall.add(M(box(.6,5*sc,4.5),panM,[-s*.1,4.5*sc,dz-4+k*9]));
+    if(style==='metal')decorateMetalWall(wall,s,dz,menu,tick);
     groundPlane(.5,16,addv(NEON.cy,.22),[s*4.2*sc,.03,dz+9]);
     groundPlane(2.6,11,addv(NEON.mg,.09),[s*2.6*sc,.025,dz+7])}
   // Väggen ska inte korsa kabinettens baksida eller deras små ljudvågor.
@@ -3188,7 +3479,7 @@ function buildNeon(opt={}){const g=new THREE.Group(),tick=[],menu=!!opt.menu,dz=
     f.add(M(new THREE.SphereGeometry(.09,10,8),addv(0xffffff,.9),[0,0,0]));
     const bs=[];for(let k=0;k<7;k++){const b=new THREE.Mesh(beamGeo,addv(k%3===1?NEON.mg:NEON.cy,style==="neon"?.6:.36));f.add(b);bs.push(b)}return {f,bs,s}});
   // EQ-staplar längs banan (bara i spelet)
-  let eq=null;if(!menu){const N=56,geo=box(.17,1,.1);const stripes=ctex(8,128,(x,W,H)=>{x.fillStyle='#000';x.fillRect(0,0,W,H);x.fillStyle='#fff';for(let y=0;y<H;y+=11)x.fillRect(0,y,W,8)});geo.translate(0,.5,0);eq=new THREE.InstancedMesh(geo,new THREE.MeshBasicMaterial({color:0xffffff,map:stripes,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}),N*2);eq.instanceMatrix.setUsage(THREE.DynamicDrawUsage);eq.material.opacity=style==="metal"?.48:style==="ibiza"?.64:1;g.add(eq);
+  let eq=null;if(!menu){const N=58,geo=box(.17,1,.1);const stripes=ctex(8,128,(x,W,H)=>{x.fillStyle='#000';x.fillRect(0,0,W,H);x.fillStyle='#fff';for(let y=0;y<H;y+=11)x.fillRect(0,y,W,8)});geo.translate(0,.5,0);eq=new THREE.InstancedMesh(geo,new THREE.MeshBasicMaterial({color:0xffffff,map:stripes,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}),N*2);eq.instanceMatrix.setUsage(THREE.DynamicDrawUsage);eq.material.opacity=style==="metal"?.48:style==="ibiza"?.64:1;g.add(eq);
     const c0=new THREE.Color();for(let i=0;i<N*2;i++)eq.setColorAt(i,c0.setHex(i%2?NEON.mg:NEON.pk));eq.instanceColor.setUsage(THREE.DynamicDrawUsage);
     eq.userData={N,o:new THREE.Object3D(),c:new THREE.Color()}}
   const lasCol=[new THREE.Color(NEON.cy),new THREE.Color(NEON.mg)],tc=new THREE.Color();
@@ -3206,13 +3497,14 @@ function buildNeon(opt={}){const g=new THREE.Group(),tick=[],menu=!!opt.menu,dz=
     squares.forEach((q,k)=>q.children.forEach(c=>c.material.opacity=.35+(((Math.floor(ph)+k)%3===0)?pulse*.65:.1)));
     decks.forEach((d,k)=>{d.rotation.z=t*(k%2?3:-3);d.material.opacity=.70+pulse*.26});
     mixerLights.forEach((m,k)=>m.material.opacity=.35+(k===Math.floor(ph*2)%mixerLights.length?.62:pulse*.28));
-    if(eq){const u=eq.userData,o=u.o;for(let side=0;side<2;side++)for(let i=0;i<u.N;i++){const x=(side?1:-1)*(NL*LW/2+.95),z=1-i*.75,
+    if(eq){const u=eq.userData,o=u.o;for(let side=0;side<2;side++)for(let i=0;i<u.N;i++){const x=(side?1:-1)*(NL*LW/2+.25),z=2.5-i*.75,
         h=.15+(.25+.75*Math.abs(Math.sin(i*.7+ph*Math.PI*.5+side)))*(.55+bass+pulse*.45+hype*.3);
-        o.position.set(x,STAGE_H-.05,z);o.scale.set(1,h,1);o.updateMatrix();eq.setMatrixAt(side*u.N+i,o.matrix);
+        o.position.set(x,ADULT_STAGE_H+.018,z);o.scale.set(1,h,1);o.updateMatrix();eq.setMatrixAt(side*u.N+i,o.matrix);
         tc.setHex((i+side)%2?NEON.mg:NEON.pk).multiplyScalar(.75+pulse*.25);eq.setColorAt(side*u.N+i,tc)}
       eq.instanceMatrix.needsUpdate=true;if(eq.instanceColor)eq.instanceColor.needsUpdate=true}});
   const scenery=addAdultScenery(style,g,st,dy,menu,tick,P.pal);
-  return {g,tick,dj,style,scenery,stage:st,stageDeckY:deskY,stageHeadY:dy+3.43,stageFloorY:dy,bench,rig,setScore,setGroundLevel,setRoomWidth,resetSpeakerPulse:()=>setSpeakerPulse(0)}}
+  const audience=menu?null:buildAdultAudience(style,g,tick,z=>{const u=Math.max(0,Math.min(1,(dz+35-z)/30));return groundLevel*u*u*(3-2*u)});
+  return {g,tick,dj,style,scenery,audience,stage:st,stageDeckY:deskY,stageHeadY:dy+3.43,stageFloorY:dy,bench,rig,setScore,setGroundLevel,setRoomWidth,resetSpeakerPulse:()=>setSpeakerPulse(0)}}
 // Skala scenens bredd/höjd efter den AKTUELLA spelkameran, inte tvärtom.
 // Scenen är hela tiden bakom notbanans bortre kant (-44). Z-djupet hålls
 // konstant: inga objekt kan blockera noter eller ändra kameran/träffpunkten.
@@ -3270,18 +3562,25 @@ function fitNeonStage(E,camera){
 const neonMenuScene=new THREE.Scene();neonMenuScene.background=new THREE.Color(0x0a0720);neonMenuScene.fog=new THREE.Fog(0x0a0720,18,90);
 neonMenuScene.add(new THREE.HemisphereLight(0x8a7bff,0x0a0720,.7));{const d=new THREE.DirectionalLight(0x9fe8ff,.6);d.position.set(0,8,10);neonMenuScene.add(d)}
 let neonMenu=null;const adultMenus={};function ensureNeonMenu(){const style=adultStyle();if(neonMenu?.style!==style){if(neonMenu)neonMenuScene.remove(neonMenu.g);neonMenu=adultMenus[style]||(adultMenus[style]=buildNeon({menu:true,djZ:-6,djY:1.2,style}));neonMenuScene.add(neonMenu.g);neonMenuScene.background.setHex(ADULT_STYLES[style].bg);neonMenuScene.fog.color.setHex(ADULT_STYLES[style].bg)}return neonMenu}
-// Adult-pads: tunna blå ringar med svart kant och ett helt öppet mittenparti.
+// Adult-pads: banfärgad ring med svart kant och öppet mittenparti.
 const nPadShell=new THREE.RingGeometry(.465,.59,64),nPadRim=new THREE.RingGeometry(.49,.57,64),nPadTop=new THREE.CircleGeometry(.59,64);
-const neonPads=INS.map(()=>{const g=new THREE.Group(),c=new THREE.Color(NEON.cy),flat=[-Math.PI/2,0,0];
+// Low-profile original rhythm tokens, shared meshes/materials. Colors identify
+// the logical lane (not the raw MIDI instrument), including grouped 4-pad mode.
+const ADULT_LANE_COLORS=Object.freeze([0x42df64,0xf34d5a,0xffd947,0x459bff,0xff973d,0xaf82ff,0x3cddd4,0xff75ca]);
+const adultLaneColor=l=>ADULT_LANE_COLORS[l]??ADULT_LANE_COLORS[0];
+function noteProfile(points){return new THREE.LatheGeometry(points.map(([r,y])=>new THREE.Vector2(r,y)),24)}
+const adultNoteBodyGeo=noteProfile([[0,0],[.345,0],[.409,.012],[.438,.035],[.44,.056],[.427,.090],[.388,.122],[.336,.137],[0,.137]]);
+const adultNoteCapGeo=noteProfile([[0,.133],[.126,.133],[.143,.148],[.143,.166],[.126,.184],[.102,.191],[0,.191]]);
+const adultNoteMats=ADULT_LANE_COLORS.map(c=>new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:.31,roughness:.37,metalness:.08}));
+const adultNoteCapMat=new THREE.MeshStandardMaterial({color:0xb8bdc4,emissive:0x545962,emissiveIntensity:.22,roughness:.36,metalness:.24});
+
+const neonPads=INS.map((_,i)=>{const g=new THREE.Group(),c=new THREE.Color(adultLaneColor(i)),flat=[-Math.PI/2,0,0];
   const outline=M(nPadShell,new THREE.MeshBasicMaterial({color:0x050711}),[0,NEON_PAD_Y-.007,0],flat);g.add(outline);
   const rim=M(nPadRim,new THREE.MeshBasicMaterial({color:c.clone()}),[0,NEON_PAD_Y,0],flat);g.add(rim);
   // Separat osynlig träffyta: även ringens tomma centrum går att trycka på.
   const top=M(nPadTop,new THREE.MeshBasicMaterial({side:THREE.DoubleSide,visible:false}),[0,NEON_PAD_Y,0],flat);top.visible=false;g.add(top);
   g.userData={top,rim,col:c,neon:1,press:0,flash:0,miss:0,near:0};g.visible=false;gameScene.add(g);return g});
-// Neon-noter: lysande kupoler
-const domeGeo=new THREE.SphereGeometry(.42,28,12,0,Math.PI*2,0,Math.PI/2),domeBase=new THREE.CircleGeometry(.62,32);
-const domeMats=INS.map(()=>new THREE.MeshStandardMaterial({color:NEON.pk,emissive:NEON.pk,emissiveIntensity:.7,roughness:.25,metalness:.1}));
-const domeGlow=INS.map(()=>addv(NEON.cy,.75));
+
 // vägens gula streckade mittlinjer
 const dashTex=ctex(16,256,(x,W,H)=>{x.clearRect(0,0,W,H);x.fillStyle='#ffd23f';for(let y=0;y<H;y+=64)x.fillRect(0,y,W,34)});dashTex.wrapS=dashTex.wrapT=THREE.RepeatWrapping;
 
@@ -3295,12 +3594,12 @@ function setEnv(k){
   if(k==='random'){const ks=Object.keys(ENVS).filter(x=>x!==envNow&&!ENVS[x].adult);k=ks[Math.floor(Math.random()*ks.length)]}
   const E=ENVS[k]||ENVS[ADULT()?'neon':'club'];k=Object.keys(ENVS).find(n=>ENVS[n]===E);if(!E.built)E.built=E.build();
   for(const e of Object.values(ENVS))if(e.built)gameScene.remove(e.built.g);
-  E.built.g.position.y=-STAGE_H;gameScene.add(E.built.g);envNow=k;envBase.setHex(E.bg);
+  E.built.g.position.y=-(E.adult?ADULT_STAGE_H:STAGE_H);gameScene.add(E.built.g);E.built.audience?.reset();envNow=k;envBase.setHex(E.bg);
   gameScene.background=E.built.bgTex||new THREE.Color(E.bg);gameScene.fog.color.setHex(E.bg);gameScene.fog.near=E.fog[0];gameScene.fog.far=E.fog[1];
   crowd.forEach(c=>c.visible=E.crowd);
 }
 
-const laneCol=l=>INS[NL===8?l:COL4[l]].col;
+const laneCol=l=>ADULT()?adultLaneColor(l):INS[NL===8?l:COL4[l]].col;
 const laneBlob=l=>(ADULT()?neonPads:gamePads)[NL===8?l:COL4[l]];
 const laneOf=ins=>NL===8?ins:GROUP4[ins];
 // Flera instrument kan ligga exakt samtidigt i samma grupp. En fysisk pad kan
@@ -3314,9 +3613,9 @@ function buildHighway(n,mode=selectedTiming()){
   const AD=ADULT(),P=ADULT_STYLES[adultStyle()],NEON=P.pal,pads=mode==='pads',track=timingGeometry(mode),len=track.length,cz=track.center;
   Object.assign(hwGroup.userData,track,{timingTarget:pads?'pads':'line'});
   const hw=new THREE.Mesh(new THREE.PlaneGeometry(W+.3,len),new THREE.MeshBasicMaterial({map:AD?hwTexN:hwTex,color:AD?P.road:0xffffff}));hw.rotation.x=-Math.PI/2;hw.position.set(0,0,cz);hwGroup.add(hw);
-  for(let i=0;i<n;i++){const m=new THREE.MeshBasicMaterial({color:AD?(i%2?NEON.mg:NEON.cy):laneCol(i),transparent:true,opacity:AD?.035:.1});laneMats.push(m);
+  for(let i=0;i<n;i++){const m=new THREE.MeshBasicMaterial({color:laneCol(i),transparent:true,opacity:AD?.05:.1});laneMats.push(m);
     const p=new THREE.Mesh(new THREE.PlaneGeometry(LW*.92,len),m);p.rotation.x=-Math.PI/2;p.position.set(LX(i),.005,cz);hwGroup.add(p);
-    if(!pads){const r=new THREE.Mesh(new THREE.RingGeometry(LW*.27,LW*.38,32),new THREE.MeshBasicMaterial({color:AD?0x3ef0ff:laneCol(i),transparent:true,opacity:AD?.45:.85,side:THREE.DoubleSide}));
+    if(!pads){const r=new THREE.Mesh(new THREE.RingGeometry(LW*.27,LW*.38,32),new THREE.MeshBasicMaterial({color:laneCol(i),transparent:true,opacity:AD?.58:.85,side:THREE.DoubleSide}));
     r.rotation.x=-Math.PI/2;r.position.set(LX(i),.02,track.hitZ);hwGroup.add(r);targets.push(r)}}
   if(AD){for(let i=1;i<n;i++){const d=M(new THREE.PlaneGeometry(.025,len),addv(NEON.pk,.3),[(i-n/2)*LW,.012,cz],[-Math.PI/2,0,0]);hwGroup.add(d)}
     for(const s of [-1,1]){const d=M(new THREE.PlaneGeometry(.13,len),new THREE.MeshBasicMaterial({map:dashTex,transparent:true,color:adultStyle()==='metal'?0xd5d5d5:0xffffff}),[s*(W/2+.03),.02,cz],[-Math.PI/2,0,0]);hwGroup.add(d)}}
@@ -3324,12 +3623,12 @@ function buildHighway(n,mode=selectedTiming()){
   if(!pads){const hl=new THREE.Mesh(new THREE.BoxGeometry(W+.3,.06,.12),new THREE.MeshBasicMaterial({color:AD?0x3ef0ff:0xffffff}));hl.position.set(0,.04,track.hitZ);hl.name="timing-line";hwGroup.add(hl)}
   gamePads.forEach(b=>b.visible=false);neonPads.forEach(b=>b.visible=false);
   // upphöjd catwalk under banan, med scenkant längst fram där trummisarna står
-  const SW=W+1.2,SZ0=3.9,SZ1=-HLEN+2,SL=SZ0-SZ1,stM=new THREE.MeshStandardMaterial({color:AD?P.base:0x1a1030,roughness:.35,metalness:AD?.6:.3});
-  hwGroup.add(M(box(SW,STAGE_H,SL),stM,[0,-STAGE_H/2-.025,(SZ0+SZ1)/2]));
+  const stageH=AD?ADULT_STAGE_H:STAGE_H,SW=W+1.2,SZ0=3.9,SZ1=-HLEN+2,SL=SZ0-SZ1,stM=new THREE.MeshStandardMaterial({color:AD?P.base:0x1a1030,roughness:.35,metalness:AD?.6:.3});
+  hwGroup.add(M(box(SW,stageH,SL),stM,[0,-stageH/2-.025,(SZ0+SZ1)/2]));
   hwGroup.add(M(box(SW,.02,SZ0-2),new THREE.MeshStandardMaterial({color:AD?P.fore:0x241640,roughness:.5}),[0,-.02,(SZ0+2)/2]));
   if(AD){const edge=[];for(const s of [-1,1]){hwGroup.add(M(box(.035,.04,SL),basic(0xe8e4ff),[s*(W/2+.22),.02,(SZ0+SZ1)/2]));
       const gl=M(new THREE.PlaneGeometry(.7,SL),addv(NEON.mg,.22),[s*(W/2+.3),.015,(SZ0+SZ1)/2],[-Math.PI/2,0,0]);hwGroup.add(gl);edge.push(gl);
-      const e2=M(box(.06,.06,SL),basic(NEON.bl),[s*SW/2,-STAGE_H+.08,(SZ0+SZ1)/2]);hwGroup.add(e2);edge.push(e2)}
+      const e2=M(box(.06,.06,SL),basic(NEON.bl),[s*SW/2,-stageH+.08,(SZ0+SZ1)/2]);hwGroup.add(e2);edge.push(e2)}
     const fr=M(box(SW,.06,.06),basic(NEON.cy),[0,-.03,SZ0]);hwGroup.add(fr);edge.push(fr);hwGroup.userData.edge=edge;hwGroup.userData.neon=1}
   else{
   const edge=[];for(const s of [-1,1]){const e=M(box(.08,.08,SL),basic(0xff5fa2),[s*SW/2,-.03,(SZ0+SZ1)/2]);hwGroup.add(e);edge.push(e);
@@ -3337,7 +3636,7 @@ function buildHighway(n,mode=selectedTiming()){
   const fr=M(box(SW,.08,.08),basic(0xffd23f),[0,-.03,SZ0]);hwGroup.add(fr);edge.push(fr);
   for(let i=0;i<10;i++){const p=M(box(SW/10*.8,STAGE_H*.6,.02),basic(PAL[i%8]),[-SW/2+SW/10*(i+.5),-STAGE_H/2,SZ0+.01]);hwGroup.add(p);edge.push(p)}
   hwGroup.userData.edge=edge;}
-  for(let l=0;l<n;l++){const b=laneBlob(l);b.visible=true;b.scale.set(LW*.84,1,LW*.84);b.userData.bs=LW*.84;b.position.set(LX(l),0,PAD_Z);b.userData.lane=l}
+  for(let l=0;l<n;l++){const b=laneBlob(l);b.visible=true;b.scale.set(LW*.84,1,LW*.84);b.userData.bs=LW*.84;b.position.set(LX(l),0,PAD_Z);b.userData.lane=l;if(AD){b.userData.col.setHex(adultLaneColor(l));b.userData.rim.material.color.copy(b.userData.col);b.userData.miss=b.userData.press=b.userData.flash=b.userData.near=0}}
   crowd.forEach((b,i)=>{const side=i%2?1:-1,k=Math.floor(i/2);b.position.set(side*(W/2+1.9+(k%3)*1.4),-STAGE_H,-1-k*2.2);b.rotation.y=-side*.5});
   for(const g of pool)g.visible=false;
   $('keys').textContent=T(S.input==='keyboard'?'Spela med tangentbordet':S.input==='midi'?'Spela med dina MIDI-pads':'Tryck på padsen på skärmen');
@@ -3348,13 +3647,14 @@ const gemMats=INS.map(x=>new THREE.MeshStandardMaterial({color:x.col,emissive:x.
 const capMat=new THREE.MeshStandardMaterial({color:0xffffff,emissive:0xffffff,emissiveIntensity:.3});
 const pool=[];
 function getGem(ins){const th=ADULT()?1:0;let g=pool.find(p=>!p.visible&&p.userData.ins===ins&&p.userData.th===th);
-  if(!g&&th){g=new THREE.Group();g.add(new THREE.Mesh(domeGeo,domeMats[ins]));const b=new THREE.Mesh(domeBase,domeGlow[ins]);b.rotation.x=-Math.PI/2;b.position.y=.01;g.add(b);
+  if(!g&&th){g=new THREE.Group();const body=new THREE.Mesh(adultNoteBodyGeo,adultNoteMats[laneOf(ins)]);body.name="adult-note-body";g.add(body);const cap=new THREE.Mesh(adultNoteCapGeo,adultNoteCapMat);cap.name="adult-note-cap";g.add(cap);
     g.userData.ins=ins;g.userData.th=1;gameScene.add(g);pool.push(g)}
   if(!g){g=new THREE.Group();
     if(ins===4){const r=new THREE.Mesh(gemGeo.ring,gemMats[ins]);r.rotation.x=Math.PI/2;g.add(r)}
     else if(ins===7){const d=new THREE.Mesh(gemGeo.gem,gemMats[ins]);d.scale.set(1,.7,1);d.position.y=.15;g.add(d)}
     else{g.add(new THREE.Mesh(gemGeo.disc,gemMats[ins]));g.add(new THREE.Mesh(gemGeo.cap,capMat))}
     g.userData.ins=ins;g.userData.th=0;gameScene.add(g);pool.push(g)}
+  if(th)g.children[0].material=adultNoteMats[laneOf(ins)]; // pooled notes recolor when pad count changes
   g.visible=true;return g}
 const haloGeo=new THREE.TorusGeometry(.5,.05,8,32),haloMat=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.9,blending:THREE.AdditiveBlending,depthWrite:false});
 const LET={sv:['K','V','C','H','Ö','L','T','X'],en:['K','S','C','H','O','L','T','X']},letTex={};
@@ -3366,7 +3666,7 @@ function gemDeco(m,n,t){const u=m.userData;
     if(u.lch!==ch){u.lbl.material.map=letterTex(ch);u.lbl.material.needsUpdate=true;u.lch=ch}u.lbl.visible=true}else if(u.lbl)u.lbl.visible=false}
 const parts=[],rings=[],pGeo=new THREE.IcosahedronGeometry(.07,0);
 function burst(lane,col,n=16){
-  if(ADULT()){col=NEON.pk;n+=10}
+  if(ADULT()){col=adultLaneColor(lane);n+=10}
   for(let i=0;i<n;i++){let p=parts.find(q=>!q.visible);
     if(!p){p=new THREE.Mesh(pGeo,new THREE.MeshBasicMaterial({transparent:true}));gameScene.add(p);parts.push(p)}
     p.material.color.setHex(Math.random()<.3?0xffffff:col);p.material.opacity=1;p.visible=true;p.position.set(LX(lane),onPads()?padSurfaceY()+.14:.2,hitZ());
@@ -3487,11 +3787,11 @@ function placeLaneLabels(){placeSide();
     const x=(tmpV.x+1)/2*innerWidth,y=Math.min(innerHeight-(fs*2.6),(1-tmpV.y)/2*innerHeight);
     const lp=Math.abs(tmpV.x-lpx(l===0?1:l-1))/2*innerWidth,short=lp<(NL===8?78:70),tiny=lp<44;
     const SH={sv:['Kick','Virvel','Clap','Hat','Öppen','Låg','Hög','Crash'],en:['Kick','Snare','Clap','Hat','Open','Low','High','Crash']}[S.lang==='en'?'en':'sv'];
-    const name=tiny?LET[S.lang==='en'?'en':'sv'][NL===8?l:COL4[l]]:short?(NL===8?SH[l]:[SH[0],SH[1]+'\n+ '+SH[2],SH[3]+'\n+ '+SH[7],'Toms'][l]):T(NL===8?INS[l].name:COL4NAME[l]),col=INS[NL===8?l:COL4[l]].css;
+    const name=tiny?LET[S.lang==='en'?'en':'sv'][NL===8?l:COL4[l]]:short?(NL===8?SH[l]:[SH[0],SH[1]+'\n+ '+SH[2],SH[3]+'\n+ '+SH[7],'Toms'][l]):T(NL===8?INS[l].name:COL4NAME[l]),col=ADULT()?"#"+adultLaneColor(l).toString(16).padStart(6,"0"):INS[NL===8?l:COL4[l]].css;
     return `<div class="ll" style="left:${x}px;top:${y}px;color:${col};font-size:${fs}px">${name.replace('\n','<br>')}<small>${keyCaption(l)}</small></div>`}).join('');
 }
 function placeGameCam(){cam.clearViewOffset();const a=cam.aspect,w=NL===8?1.3:1,k=(a<1?Math.min(2.2,1.05/a):1)*w;cam.fov=a<1?60:52;
-  if(a<1&&!(ADULT()&&a>=(NL===8?.80:.70))){fitPortrait()}else{cam.fov=58;cam.position.set(0,3.5*w,7.4*w);cam.lookAt(0,0,-4.6*w)}cam.updateProjectionMatrix();cam.updateMatrixWorld();if(ADULT()&&ENVS[envNow]?.adult)fitNeonStage(ENVS[envNow].built,cam);placeLaneLabels()}
+  if(a<1&&!(ADULT()&&a>=(NL===8?.80:.70))){fitPortrait()}else{cam.fov=58;cam.position.set(0,3.5*w,7.4*w);cam.lookAt(0,0,-4.6*w)}cam.updateProjectionMatrix();cam.updateMatrixWorld();if(ADULT()&&ENVS[envNow]?.adult){fitNeonStage(ENVS[envNow].built,cam);ENVS[envNow].built?.audience?.layout()}placeLaneLabels()}
 
 /* ---- Startsidans scen: högtalare, ljuskäglor, discokula, LED-ring, publik, svävande noter ---- */
 const menuDeco=(()=>{const g=new THREE.Group();menuScene.add(g);const tick=[];
@@ -3674,7 +3974,7 @@ function startGameRun(){
   game.fold=(plain||game.useCustom)?FOLD.hard:FOLD[S.diff];
   if(!chart.length&&!plain){alertBox(T('Hittade inga trumslag på den här svårighetsgraden. Prova Svår eller en annan låt.'));return}
   game.runId=(game.runId||0)+1;game.statsEndedEarly=false;game.statsLastResult=null;clearFx();
-  resetStreakFeedback();initStreakBolts();game.timingTarget=selectedTiming();buildHighway(S.lanes,game.timingTarget);setEnv(selectedEnvironment());prewarm();
+  resetStreakFeedback();initStreakBolts();game.timingTarget=selectedTiming();buildHighway(S.lanes,game.timingTarget);setEnv(selectedEnvironment());beginVisualBudget();prewarm();
   // del av låten, tempo och loop räknas om till "realtid" sedan start
   const seg=Object.assign({},(!L&&!game.free&&game.seg)||{a:0,b:game.buf?game.buf.duration:0,rate:1,loops:1});
   if(game.rec)seg.loops=1; // även vid Börja om under inspelning, aldrig flera överlagrade loopar
@@ -3692,7 +3992,7 @@ function startGameRun(){
   game.grooveWindows=buildGrooveWindows(game.notes,game.beatR);
   game.graceT=(L||plain)?0:(((game.beat0R%game.beatR)+game.beatR)%game.beatR)+game.beatR*4;
   djFx.up=djFx.sad=0;Object.assign(game,{vClk:null,vNow:0,lastSt:0,pauseSt:null,pauseElapsed:null,counting:false,party:0,on:true,paused:false,next:0,nearI:0,ev:0,score:0,rawScore:0,combo:0,maxCombo:0,cnt:[0,0,0,0],hype:0,meter:0,groove:false,grooveN:0,mode:'game',
-    hits:[],dynOk:0,dynTot:0,life:.75,failed:false,firstFrame:true,missRow:0,phr:{},recNotes:[],challenge:!!S.challenge&&!plain&&!game.calRun&&!['auto','nofail'].includes(game.extraRun)});
+    hits:[],dynOk:0,dynTot:0,life:.75,danger:false,failed:false,firstFrame:true,missRow:0,phr:{},recNotes:[],challenge:!!S.challenge&&!plain&&!game.calRun&&!['auto','nofail'].includes(game.extraRun)});
   markPhrases();
   stopSong();releaseStemGains();musicGain.gain.cancelScheduledValues(0);musicGain.gain.value=1;
   game.playback=seg;game.sampleMode=!game.calRun&&selectedDrumSound()==='custom'?'custom':'samples';game.drumOn=!!(game.drumMode&&game.stems&&!L&&!plain);
@@ -3703,7 +4003,7 @@ function startGameRun(){
   $('stepLbl').textContent=L?T(L.name):game.free?T('Fritt spel – slå på padsen'):game.rec?T('Spelar in: slå med i låten'):
     (part||seg.rate<1?T(game.song)+' · '+(part?mmss(seg.a)+'–'+mmss(seg.b):'')+(seg.rate<1?' · '+Math.round(seg.rate*100)+' %':'')+(seg.loops>1?' · loop':''):'');
   if(game.extraRun!=='normal')$('stepLbl').textContent=extraModeName(game.extraRun)+($('stepLbl').textContent?' · '+$('stepLbl').textContent:'');
-  $('lifeW').hidden=!game.challenge;$('meterW').hidden=plain;$('prog').hidden=game.free;
+  document.body.classList.add('bb-gameplay');updateChallengeDanger();$('lifeW').hidden=!game.challenge;$('meterW').hidden=plain;$('prog').hidden=game.free;
   updHud();document.body.classList.toggle('keyboard-input',game.calRun?cal.src==='key':S.input==='keyboard');show('hud');document.activeElement?.blur();placeGameCam();
   // Första riktiga renderingen och all UI-initiering måste lyckas innan ljudet startas.
   R.render(gameScene,cam);
@@ -3806,10 +4106,59 @@ async function endRecording(){
 }
 function stopSong(){const sources=new Set([...(game.srcs||[]),game.src].filter(Boolean));game.srcs=[];game.src=null;for(const source of sources){try{source.stop()}catch(e){}try{source.disconnect()}catch(e){}}try{stopCustomVoices()}catch(e){console.warn('Stop custom voices',e)}}
 function releaseStemGains(){for(const g of [game.gLow,game.gHigh]){try{g?.disconnect()}catch(e){}}game.gLow=game.gHigh=null}
+// Challenge warnings are presentation-only. Hysteresis prevents flicker
+// when successive hits/misses take the crowd back and forth over the edge.
+const DANGER_ENTER=.25,DANGER_EXIT=.40,VINYL_SECONDS=1.80;
+function updateChallengeDanger(){
+  const active=!!(game.on&&game.mode==='game'&&game.challenge);
+  const was=!!game.danger;
+  const danger=active&&(game.failed||(was?game.life<DANGER_EXIT:game.life<=DANGER_ENTER));
+  if(danger!==was){game.danger=danger;document.body.classList.toggle('bb-danger',danger)}
+}
+function clearChallengeDanger(){
+  game.danger=false;document.body.classList.remove('bb-danger','bb-gameplay');
+}
+function hideFailureNotice(){
+  const el=$('failNotice');el.hidden=true;el.textContent='';
+}
+function showFailureNotice(){
+  const el=$('failNotice');el.textContent=T('Publiken gick hem!');el.hidden=false;
+}
+// All active stems share the exact same speed ramp (including adjusted tempo).
+// The pitch falls naturally as the sample playback rate drops, like a record.
+// Schedule silence and stopping on the audio thread, independently of UI timers.
+function startVinylBrake(){
+  const sources=[...new Set([...(game.srcs||[]),game.src].filter(Boolean))];
+  if(!sources.length||!ctx||ctx.state!=='running')return false;
+  const at=ctx.currentTime,stopAt=at+VINYL_SECONDS;
+  const volume=musicGain.gain,level=Number.isFinite(volume.value)?volume.value:1;
+  game.brakeGain=level;
+  try{
+    for(const source of sources){
+      const p=source.playbackRate,rate=Number.isFinite(p.value)&&p.value>0?p.value:(game.playback?.rate||1);
+      p.cancelScheduledValues(at);p.setValueAtTime(rate,at);
+      // A smooth linear decrease in angular speed, stopping just above zero
+      // before the final fade to silence; Web Audio resampling lowers pitch.
+      p.linearRampToValueAtTime(rate*.018,stopAt-.06);
+      source.stop(stopAt);
+    }
+    volume.cancelScheduledValues(at);volume.setValueAtTime(level,at);
+    volume.setValueAtTime(level,at+VINYL_SECONDS*.67);
+    volume.linearRampToValueAtTime(0,stopAt-.025);
+    stopCustomVoices();
+    return true;
+  }catch(e){console.warn('Vinyl stop fallback',e);return false}
+}
+function restoreBrakeGain(){
+  if(game.brakeGain===undefined)return;
+  const level=game.brakeGain;delete game.brakeGain;
+  try{const p=musicGain?.gain;if(p){p.cancelScheduledValues(ctx?.currentTime||0);p.value=level}}catch(e){console.warn('Vinyl gain reset',e)}
+}
+
 let pauseToken=0;
 function cancelPauseTransition(){pauseToken++;game.counting=false}
-function cancelFailureTransition(){if(game.failTimer!=null){clearTimeout(game.failTimer);game.failTimer=null}}
-function stopRun(){cancelPauseTransition();cancelFailureTransition();resetHolds();game.on=false;game.paused=false;stopSong();releaseStemGains()}
+function cancelFailureTransition(){if(game.failTimer!=null){clearTimeout(game.failTimer);game.failTimer=null}hideFailureNotice()}
+function stopRun(){cancelPauseTransition();cancelFailureTransition();resetHolds();game.on=false;game.paused=false;stopSong();releaseStemGains();restoreBrakeGain();clearChallengeDanger()}
 function safeClearRunFx(){try{clearFx()}catch(e){console.warn('Clear effects',e)}try{resetStreakFeedback()}catch(e){console.warn('Clear streak',e)}}
 function abortGame(err){console.error('Game playback',err);stopRun();safeClearRunFx();if(game.calRun){const keep=cal.keep;game.calRun=false;if(keep)Object.assign(game,keep);cal.keep=null;game.on=false;game.paused=false}game.mode='menu';show('menu');$('songname').textContent=T('Spelet kunde inte starta eller fortsätta. Försök igen.')}
 function toMenu(){stopRun();safeClearRunFx();if(game.calRun){const keep=cal.keep;game.calRun=false;if(keep)Object.assign(game,keep);cal.keep=null;updateInputUI()}game.mode='menu';show('menu');refreshBest();if(ctx&&ctx.state==='suspended')ctx.resume().catch(()=>{})}
@@ -3912,12 +4261,16 @@ function confetti(x,y,z,n){for(let i=0;i<n;i++){let p=parts.find(q=>!q.visible);
   p.material.color.setHex(PAL[Math.floor(Math.random()*8)]);p.material.opacity=1;p.visible=true;p.position.set(x,y,z);
   const a=Math.random()*Math.PI*2,sp=1.5+Math.random()*3;p.userData={vx:Math.cos(a)*sp,vy:5+Math.random()*5,vz:Math.sin(a)*sp,life:1+Math.random()*.6}}}
 function failGame(){
-  if(game.failed||!game.on||game.mode!=='game')return;
+  if(game.failed||!game.on||game.mode!=='game'||!game.challenge)return;
   game.failed=true;game.life=0;game.combo=0;cancelPauseTransition();cancelFailureTransition();
-  // Stäng alla ljudkällor innan grafik eller resultatövergång; ingen musik får leva kvar.
-  stopSong();releaseStemGains();
-  const run=game.runId;game.failTimer=setTimeout(()=>{game.failTimer=null;if(game.on&&game.failed&&game.mode==='game'&&game.runId===run)try{endGame()}catch(e){abortGame(e)}},1200);
-  $('lifeI').style.width='0%';$('lifeW').className='low';updHud();hostReact('sad');crowd.forEach(c=>sad(c));bigText(T('Publiken gick hem!'),'',1)
+  // Judgment stops immediately, but the audio gets a short turntable-stop effect.
+  // Navigation, backgrounding and restarts still use stopRun for hard cleanup.
+  if(!startVinylBrake()){stopSong();releaseStemGains();restoreBrakeGain()}
+  const run=game.runId;game.failTimer=setTimeout(()=>{game.failTimer=null;if(game.on&&game.failed&&game.mode==='game'&&game.runId===run)try{endGame()}catch(e){abortGame(e)}},Math.round((VINYL_SECONDS+.06)*1000));
+  safeClearRunFx();updateChallengeDanger();
+  $('lifeI').style.width='0%';$('lifeW').className='low';updHud();
+  if(ADULT()){ENVS[envNow]?.built?.resetSpeakerPulse?.();ENVS[envNow]?.built?.audience?.reset()}
+  hostReact('sad');crowd.forEach(c=>sad(c));showFailureNotice()
 }
 const mult=()=>Math.min(4,1+Math.floor(game.combo/10))*(game.groove?2:1);
 const pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -3962,7 +4315,7 @@ function awardNote(best,t,vel,bd,lane,b){
   if(best.acc&&vel!=null){game.dynTot++;const ok=best.acc>0?vel>=92:vel<=68;
     if(ok){game.dynOk++;pts+=40;sub=T(best.acc>0?'betonat!':'fint spökslag!')}else sub=T(best.acc>0?'slå hårdare':'slå mjukare')}
   best.errorMs=(t-best.t)*1000;game.hits.push({ins:best.ins,d:best.errorMs});if(game.drumOn)drumGroupGain(best.ins,true);
-  if(game.challenge)game.life=Math.min(1,game.life+(ci===0?.03:ci===1?.02:.01));
+  if(game.challenge){game.life=Math.min(1,game.life+(ci===0?.03:ci===1?.02:.01));updateChallengeDanger()}
   if(best.star){const ph=game.phr[best.star];if(ph&&!ph.broken&&--ph.left===0){bigText(T('FRAS KLAR!'),T('+ groove'));addMeter(.3);sfx(7)}}
   game.cnt[ci]++;game.combo++;game.maxCombo=Math.max(game.maxCombo,game.combo);
   game.rawScore=(game.rawScore||0)+pts*mult();game.score=Math.round(game.rawScore*extraScoreFactor(game.extraRun));addMeter(gain);
@@ -3978,7 +4331,7 @@ function awardNote(best,t,vel,bd,lane,b){
 function miss(n){if(game.failed)return;hideHoldVisual(n);n.st=2;game.cnt[3]++;if(game.drumOn)drumGroupGain(n.ins,false);
   if(n.t<(game.graceT||0)){game.combo=0;updHud();return} // första takten: inget MISS, inget avdrag (intro, brus och falska slag före första takten)
   if(n.star&&game.phr[n.star])game.phr[n.star].broken=true;
-  if(game.challenge){game.life-=.06;if(game.life<=0){failGame();return}}
+  if(game.challenge){game.life-=.06;if(game.life<=0){failGame();return}updateChallengeDanger()}
   game.missRow=(game.missRow||0)+1;hostReact(game.combo>=10||game.missRow>=3?'sad':'oops');if(game.combo>=10)djSad();if(game.combo>=10)bigText(T('Oj!'));game.combo=0;addMeter(-.08);padMiss(laneBlob(n.lane));judgeText('MISS','m','');updHud()}
 function updHud(){$('score').textContent=game.score.toLocaleString(S.lang==='en'?'en-US':'sv-SE');const cn=$('comboN'),mu=$('mult'),mt='x'+Math.round(mult()*extraScoreFactor(game.extraRun)*100)/100;
   if(cn.textContent!=String(game.combo)){cn.textContent=game.combo;if(game.combo){cn.classList.remove('bump');void cn.offsetWidth;cn.classList.add('bump')}}
@@ -4763,6 +5116,7 @@ function renderFrame(now){
   const dt=Math.min(.05,(now-lastT)/1000);lastT=now;const t=now/1000;
   let bass=0;if(analyser&&game.on){analyser.getByteFrequencyData(anaData);bass=(anaData[1]+anaData[2]+anaData[3])/765}
   if(game.mode==='game'&&game.on){
+    updateChallengeDanger();tickVisualBudget(now);
     if(game.paused||game.failed){R.render(gameScene,cam);return}
     const audioSt=songTime(now),st=Number.isFinite(audioSt)?audioSt:game.lastSt;
     if(!Number.isFinite(st)){game.vClk=null;R.render(gameScene,cam);return}
@@ -4788,14 +5142,14 @@ function renderFrame(now){
       if(blindHidesNote(game.extraRun,n,sv)){if(n.mesh){n.mesh.visible=false;n.mesh=null}continue}
       if(!n.mesh)n.mesh=getGem(n.ins);
       const z=noteWorldZ(n.t,sv,spdU,targetZ,pads),rel=z-targetZ,sc=(NL===8?.75:1)*(n.acc>0?1.3:n.acc<0?.62:1)*(n.demo?.8:1)*((pads&&ADULT())?1:rel>-1.5?1+Math.max(0,(1.5+rel)*.12):1);
-      n.mesh.position.set(LX(n.lane),noteWorldY(z,sc,pads,ADULT()),z);n.mesh.scale.setScalar(sc);if(n.ins===7)n.mesh.rotation.y=t*3;
+      n.mesh.position.set(LX(n.lane),noteWorldY(z,sc,pads,ADULT()),z);n.mesh.scale.setScalar(sc);if(n.ins===7&&!ADULT())n.mesh.rotation.y=t*3;
       gemDeco(n.mesh,n,t);if(n.holdEnd)drawHold(n,sv,spdU,targetZ,pads);
     }
     {const l=Math.max(0,Math.ceil(game.durReal-Math.max(0,st))),tx=game.free?'':String(l/60|0).padStart(2,'0')+':'+String(l%60).padStart(2,'0');if($('timeL').textContent!==tx)$('timeL').textContent=tx}
     $('progI').style.width=Math.min(100,Math.max(0,st/game.durReal*100))+'%';
     if(!game.free&&!game.paused){const lastN=Math.max(game.lastHoldEnd||0,game.notes.length?game.notes[game.notes.length-1].t:0),endT=game.rec?game.durReal+.3:Math.max(lastN+1.5,Math.min(game.durReal,lastN+4));if(st>endT){endGame();return}}
-    if(game.challenge){$('lifeI').style.width=(game.life*100).toFixed(1)+'%';$('lifeW').className=game.life<.25?'low':''}
-    laneMats.forEach((m,i)=>{laneFlash[i]*=.88;m.opacity=.1+laneFlash[i]*.35});
+    if(game.challenge){$('lifeI').style.width=(game.life*100).toFixed(1)+'%';$('lifeW').className=game.danger?'low':''}
+    laneMats.forEach((m,i)=>{laneFlash[i]*=.88;m.opacity=ADULT()?.055+laneFlash[i]*.19:.1+laneFlash[i]*.35});
     targets.forEach((r,i)=>r.scale.setScalar(1+laneFlash[i]*.35));
     {// padsen lyser upp när en not närmar sig sin bana (som lamporna på en trummaskin)
       const N=game.notes,near=new Array(NL).fill(0);let i=game.nearI||0;if(i>N.length||(i>0&&N[i-1].t>st))i=0;while(i<N.length&&N[i].t<st-.15)i++;game.nearI=i;
@@ -4805,7 +5159,7 @@ function renderFrame(now){
     game.hype=game.groove?1:game.meter*.8;
     {const bm=ENVS[envNow].built.meter;$('meterW').hidden=game.free||game.rec||!!bm;
       if(bm)bm.set(game.meter,game.groove,game.meter>.8,t);else{$('meterI').style.width=(game.meter*100).toFixed(1)+'%';$('meter').className=game.groove?'on':game.meter>.8?'near':''}}
-    if(game.groove)laneMats.forEach((m,i)=>m.opacity=Math.max(m.opacity,.2+.12*Math.sin(t*8+i)));
+    if(game.groove)laneMats.forEach((m,i)=>m.opacity=Math.max(m.opacity,ADULT()?.10+.04*Math.sin(t*8+i):.2+.12*Math.sin(t*8+i)));
     const bph=(sv-game.beat0R)/game.beatR,bp=((bph%1)+1)%1,party=game.party&&t<game.party;
     crowd.forEach((c,i)=>{if(!c.visible)return;tickBlob(c,dt,t,1);const u=c.userData,hy=game.hype;
       u.inner.position.y+=Math.sin(Math.PI*bp)*(party?.45:.06+hy*.24);                     // studsar på slaget
@@ -4861,6 +5215,7 @@ function prewarm(){const key=envNow+'|'+NL+'|'+(S.letters?1:0)+'|'+hwGroup.userD
   for(const ch of [...LET.sv,...LET.en]){const tx=letterTex(ch);if(R.initTexture)R.initTexture(tx)}
   const vis=[...parts.slice(0,4),...rings.slice(0,2)];vis.forEach(o=>{o.visible=true;o.position.set(0,.3,-4)});
   const lightning=initStreakBolts();lightning.meshes.forEach(m=>{m.visible=true;m.geometry.setDrawRange(0,0)});
+  if(R.initTexture)for(const b of ENVS[envNow]?.built?.audience?.bands||[])R.initTexture(b.tex);
   R.compile(gameScene,cam);const old=R.getRenderTarget();R.setRenderTarget(warmRT);R.render(gameScene,cam);R.setRenderTarget(old);
   tmp.forEach(g=>{g.visible=false;if(g.userData.halo)g.userData.halo.visible=false});vis.forEach(o=>o.visible=false);lightning.meshes.forEach(m=>m.visible=false);
   warmed.add(key);game.warmMs=Math.round(performance.now()-t0)}

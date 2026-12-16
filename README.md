@@ -7,7 +7,7 @@ songs, build streaks and chase a high score with a touchscreen, computer
 keyboard or connected MIDI controller.
 
 Beat Blobs is available as an Android app and a browser/PWA game. This public
-source edition is based on version **1.1.24** and contains no third-party
+source edition is based on version **1.1.29** and contains no third-party
 commercial song chart collections.
 
 ## [▶ Play Beat Blobs online](https://quadpunk.github.io/Beatblobs-public/)
@@ -80,6 +80,11 @@ for these stills.*
   Full-song records are tracked separately for each extra mode.
 - **MIDI permission:** requested only after choosing MIDI controls or MIDI
   calibration, not during startup or touchscreen/keyboard play.
+- **Challenge warnings:** visual grayscale when the crowd meter falls to 25%, with color restored at 40%. A failed song ends with a short vinyl-style slowdown, animated crowd message and automatic audio cleanup. Practice and No Fail are unaffected.
+- **Live audience:** Neon, Ibiza and Metal feature a dense, opaque crowd whose beat-synced movement progressively follows the groove meter. EQ bars sit along the raised highway edges. Kids scenes are unchanged.
+- **Adult scenery:** Metal features guitar mounts, pentagram medallions and flickering wall torches; Ibiza has distant islands and boats silhouetted against the sunset horizon.
+- **Performance:** Adult audience animations use prewarmed sprite atlases (no per-frame texture uploads), batched wall ornaments, and a graphics-only adaptive render scale after sustained slow frames. Input judgment and song time are unchanged.
+- **Adult notes:** low-profile colored tokens with a small gray cap, matching open-ring pads, subtle beat lines, and consistent four/eight-lane colors. Chest-height Adult catwalk with full-body spectator clearance; Ibiza has a denser audience with forward/backward caps in its prewarmed crowd atlases.
 - **Adult themes:** Neon (default), Ibiza (sunset beach party and palms), and Metal (industrial rock stage with guitars and road cases). Select on the first screen or in Settings. Adult is preselected for new installs; existing style choices are preserved. Themes only change the visual environment.
 - **Languages:** English and Swedish, with a language switch on both the first screen and main menu. Use Back from the main menu to return to the Kids/Adult selector without remapping your controls.
 
