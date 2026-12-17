@@ -20,7 +20,7 @@ parts=[
     line('const GM={'),
     line('const ADULT_LANE_COLORS='),
     between('function readMidi(buf){',"$('bImp').onclick"),
-    between('const BBCHART_VERSION=1','function ceOpen(){')
+    between('const BBCHART_VERSION=2','function ceOpen(){')
 ]
 # Shared editor uses a few UI hooks; Studio provides a lightweight host instead of game/3D.
 core=parts[-1]

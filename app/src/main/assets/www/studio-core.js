@@ -453,7 +453,7 @@ function alignChart(notes,raw){const on=raw.map(o=>o.t).sort((a,b)=>a-b),key=not
   let b2=best,s2=-1;for(let off=best-.012;off<=best+.012;off+=.001){const c=hit(off,.012);if(c>s2){s2=c;b2=off}}
   return {off:b2,score:bs/key.length}}
 
-const BBCHART_VERSION=1,CHART_LIMIT=100000,CHART_MIDI_TRACK='Beat Blobs Drum Chart';
+const BBCHART_VERSION=2,CHART_LIMIT=100000,CHART_MIDI_TRACK='Beat Blobs Drum Chart';
 const CHART_GM=[36,38,39,42,46,45,50,49];
 function chartClean(notes,dur,strict=false){
   if(!Array.isArray(notes)||notes.length>CHART_LIMIT)throw Error(T('Ogiltig notfil'));
@@ -467,18 +467,47 @@ function chartClean(notes,dur,strict=false){
   out.sort((a,b)=>a.t-b.t||a.ins-b.ins);
   return out.filter((n,i)=>!i||n.ins!==out[i-1].ins||Math.abs(n.t-out[i-1].t)>1e-7)
 }
-function chartSource(g){return g.useCustom&&g.custom?.length?g.custom:buildChart(g.raw,S.diff)}
+const CHART_LEVELS=['veryeasy','easy','medium','adv','hard'];
+function firstChartNotes(charts){if(!charts)return null;return [...CHART_LEVELS].reverse().map(k=>charts[k]).find(n=>Array.isArray(n)&&n.length)||null}
+function customNotesFor(g,d){
+  if(!g.useCustom)return null;
+  if(g.calRun)return g.custom?.length?g.custom:null;
+  if(g.songRec?.customCharts)return g.songRec.customCharts[d]?.length?g.songRec.customCharts[d]:null;
+  return g.custom?.length?g.custom:null
+}
+function chartSource(g){return customNotesFor(g,S.diff)||buildChart(g.raw,S.diff)}
+function chartProjectLevels(notes,g,grid=null){
+  const stored=grid?.charts||(g.useCustom?g.songRec?.customCharts:null);
+  return stored?{...stored,[S.diff]:notes}:null
+}
+function chartHasProjectNotes(notes,g,grid=null){
+  return !!(notes.length||firstChartNotes(chartProjectLevels(notes,g,grid)))
+}
 function chartDocument(notes,g,grid=null){
-  grid=grid||(g.useCustom?g.songRec?.chartGrid:null);return {format:'BeatBlobsChart',version:BBCHART_VERSION,song:String(g.song||''),duration:g.dur,
-    bpm:60/(grid?.beat||g.beatDur||.5),beatOffset:grid?.offset??g.beat0??0,difficulty:S.diff,notes:chartClean(notes,g.dur).map(({t,ins,acc})=>({t,ins,acc}))}
+  const levels=chartProjectLevels(notes,g,grid);
+  grid=grid||(g.useCustom?g.songRec?.chartGrid:null);
+  const encode=n=>chartClean(n,g.dur).map(({t,ins,acc})=>({t,ins,acc}));
+  const base={format:'BeatBlobsChart',version:levels?BBCHART_VERSION:1,song:String(g.song||''),duration:g.dur,
+    bpm:60/(grid?.beat||g.beatDur||.5),beatOffset:grid?.offset??g.beat0??0,difficulty:S.diff};
+  if(levels){base.charts=Object.fromEntries(CHART_LEVELS.filter(k=>Object.hasOwn(levels,k)).map(k=>[k,encode(levels[k])]))}
+  else base.notes=encode(notes);
+  return base
 }
 function chartReadDocument(text,dur){
   const d=JSON.parse(text);
-  if(!d||d.format!=='BeatBlobsChart'||d.version!==BBCHART_VERSION||!Number.isFinite(d.duration)||d.duration<=0)throw Error(T('Ogiltig notfil'));
+  if(!d||d.format!=='BeatBlobsChart'||![1,BBCHART_VERSION].includes(d.version)||!Number.isFinite(d.duration)||d.duration<=0)throw Error(T('Ogiltig notfil'));
   if(Math.abs(d.duration-dur)>.75)throw Error(T('Notfilen har en annan låtlängd. Kontrollera att du valt rätt ljudfil.'));
-  const notes=chartClean(chartClean(d.notes,d.duration,true),dur);
+  const decode=n=>chartClean(chartClean(n,d.duration,true),dur,true);
+  let charts=null,notes,diff=CHART_LEVELS.includes(d.difficulty)?d.difficulty:'hard';
+  if(d.version===1)notes=decode(d.notes);
+  else{
+    if(!d.charts||typeof d.charts!=='object'||Array.isArray(d.charts)||Object.keys(d.charts).some(k=>!CHART_LEVELS.includes(k)))throw Error(T('Ogiltig notfil'));
+    charts=Object.fromEntries(CHART_LEVELS.filter(k=>Object.hasOwn(d.charts,k)).map(k=>[k,decode(d.charts[k])]));
+    if(!Object.hasOwn(charts,diff))diff=CHART_LEVELS.find(k=>Object.hasOwn(charts,k))||'hard';
+    notes=charts[diff]||[];
+  }
   const grid=Number.isFinite(d.bpm)&&d.bpm>=30&&d.bpm<=400&&Number.isFinite(d.beatOffset)&&d.beatOffset>=0&&d.beatOffset<=dur?{beat:60/d.bpm,offset:d.beatOffset}:null;
-  return {notes,grid}
+  return {notes,grid,charts,diff}
 }
 function chartMidiBytes(notes,dur,beat){
   const ppq=1920,tempo=Math.max(150000,Math.min(2000000,Math.round((beat||.5)*1e6))),tick=t=>Math.round(t*ppq*1e6/tempo);
@@ -500,10 +529,10 @@ async function chartExport(notes,midi=false,grid=null,statusId='impInfo'){
   if(chartFileBusy)return;chartFileBusy=true;
   const status=msg=>$(statusId).textContent=msg;let writer;
   try{
-    if(!notes.length)throw Error(T('Inga noter att exportera.'));
+    if(midi?!notes.length:!chartHasProjectNotes(notes,game,grid))throw Error(T('Inga noter att exportera.'));
     const suffix=midi?'mid':'bbchart',label=String(game.song||'Chart').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9_-]+/g,'-').replace(/^-+|-+$/g,'').slice(0,70)||'Chart';
-    const name='BeatBlobs-'+label+'-'+S.diff+'.'+suffix;
-    const bytes=midi?chartMidiBytes(notes,game.dur,grid?.beat||(game.useCustom?game.songRec?.chartGrid?.beat:0)||game.beatDur):new TextEncoder().encode(JSON.stringify(chartDocument(notes,game,grid),null,2));
+    const name='BeatBlobs-'+label+'-'+(!midi&&chartProjectLevels(notes,game,grid)?'all-levels':S.diff)+'.'+suffix;
+    const bytes=midi?chartMidiBytes(notes,game.dur,grid?.beat||(game.useCustom?game.songRec?.chartGrid?.beat:0)||game.beatDur):new TextEncoder().encode(JSON.stringify(chartDocument(notes,game,grid)));
     status(T('Välj var notfilen ska sparas…'));
     writer=await bbWriter(name,midi?'MIDI drum chart':'Beat Blobs chart',midi?'audio/midi':'application/json');await writer.write(bytes);await writer.close();
     status(T(writer.download?'Nedladdning startad: {0}. Kontrollera att filen har sparats.':'Notfil sparad: {0}',name))
@@ -545,14 +574,15 @@ function ceHoldNote(d){
 // Pointer-based double-tap detection works on mouse, pen and touchscreen;
 // a first tap only moves the cursor or selects, never mutates the chart.
 function ceTap(d,e){
-  if(!d.cell||d.forcedPan||d.held){ce.lastTap=null;return false}
+  if(!d.cell||d.forcedPan||d.held||d.add){ce.lastTap=null;return false}
   const target=ceKey(d.note||d.cell),now=Number.isFinite(e.timeStamp)?e.timeStamp:performance.now(),last=ce.lastTap;
-  if(last&&last.target===target&&last.type===e.pointerType&&now-last.time>=0&&now-last.time<=380&&Math.hypot(last.x-e.clientX,last.y-e.clientY)<=24){
+  const sameTarget=last&&(last.target===target||(!ceStep()&&!d.note&&!last.note&&last.ins===d.cell.ins));
+  if(sameTarget&&last.type===e.pointerType&&now-last.time>=0&&now-last.time<=380&&Math.hypot(last.x-e.clientX,last.y-e.clientY)<=(e.pointerType==='touch'?24:12)){
     ce.lastTap=null;ce.cursor=d.cell.t;
     if(d.note)ceCommit(ce.notes.filter(n=>n!==d.note));else ceCommit([...ce.notes,d.cell]);
     return true
   }
-  ce.lastTap={target,type:e.pointerType,time:now,x:e.clientX,y:e.clientY};ce.cursor=d.note?.t??d.cell.t;return false
+  ce.lastTap={target,note:!!d.note,ins:d.cell.ins,type:e.pointerType,time:now,x:e.clientX,y:e.clientY};ce.cursor=d.note?.t??d.cell.t;return false
 }
 function ceSetPan(value){ceCancelDrag();ce.panMode=!!value;if(value)ce.selectMode=false;ceSync();ceDraw()}
 function ceSetSelect(value){ceCancelDrag();ce.selectMode=!!value;if(value)ce.panMode=false;ceSync();ceDraw()}
@@ -560,6 +590,18 @@ function ceKey(n){return n.ins+':'+n.t}
 function ceSelected(){return ce.notes.filter(n=>ce.selection.has(ceKey(n)))}
 function ceSelectNotes(notes){ce.selection=new Set(notes.map(ceKey));ceSync();ceDraw()}
 function ceClearSelection(){ceSelectNotes([])}
+function ceNoteClick(d){
+  if(d.note){
+    const key=ceKey(d.note);
+    if(d.add){if(ce.selection.has(key))ce.selection.delete(key);else ce.selection.add(key)}
+    else if(!ce.selection.has(key))ce.selection=new Set([key]);
+    ce.cursor=d.note.t;
+  }else if(d.cell){
+    if(!d.add)ce.selection.clear();
+    ce.cursor=d.cell.t;
+  }
+}
+function ceNoteHeight(g,span=ce.span){return 1.5*Math.max(4,Math.min(10,g.lh*(ceStep()||ce.beat/4)/span*.58))}
 // Validate a block atomically: no clipping and no accidental replacement of existing notes.
 function cePlaceBlock(base,block){
   if(!block.length||base.length+block.length>CHART_LIMIT||block.some(n=>n.t<0||n.t>=game.dur||n.ins<0||n.ins>7)){ceMessage(T('Notgruppen får inte plats här.'));return false}
@@ -593,9 +635,9 @@ function ceMarquee(d,p){
   const x1=clampX(d.p.x),x2=clampX(p.x),y1=clampY(d.p.y),y2=clampY(p.y);
   const lane=x=>g.first+Math.floor((x-g.left)/g.lw),lo=Math.min(lane(x1),lane(x2)),hi=Math.max(lane(x1),lane(x2));
   const a=Math.min(g.at(y1),g.at(y2)),b=Math.max(g.at(y1),g.at(y2));
-  return {x1,x2,y1,y2,notes:ce.notes.slice(chartLowerBound(ce.notes,a-1e-8),chartLowerBound(ce.notes,b+1e-8)).filter(n=>n.ins>=lo&&n.ins<=hi)}
+  return {x1,x2,y1,y2,a,b,lo,hi,notes:ce.notes.slice(chartLowerBound(ce.notes,a-1e-8),chartLowerBound(ce.notes,b+1e-8)).filter(n=>n.ins>=lo&&n.ins<=hi)}
 }
-function ceText(id,value){const e=$(id);if(e.textContent!==value)e.textContent=value}
+function ceText(id,value){const el=$(id),e=el.querySelector?.('[data-icon-label]')||el;if(e.textContent!==value)e.textContent=value}
 function ceMessage(msg){ce.status=msg;ceText('ceStatus',msg)}
 function chartLowerBound(notes,t){let a=0,b=notes.length;while(a<b){const m=(a+b)>>1;if(notes[m].t<t)a=m+1;else b=m}return a}
 function ceStep(){const n=+$('ceSnap').value;return n?ce.beat*4/n:0}
@@ -707,17 +749,17 @@ function ceDraw(){
   }
   // Wall-clock ruler ticks are independent of BPM and beat offset.
   for(const t of timeMarks){x.fillStyle='rgba(87,218,245,.47)';x.fillRect(left,tx(t),W-left,1)}
-  const drag=ce.drag,marquee=drag?.kind==='box'&&drag.moved?drag.box:null,boxKeys=marquee?new Set(marquee.notes.map(ceKey)):null,moving=drag?.kind==='group'&&drag.moved&&drag.preview?drag.keys:null;
+  const drag=ce.drag,marquee=drag?.kind==='box'&&drag.moved?drag.box:null,boxKeys=marquee?new Set([...(drag.add?ce.selection:[]),...marquee.notes.map(ceKey)]):null,moving=drag?.kind==='group'&&drag.moved&&drag.preview?drag.keys:null;
   for(let i=chartLowerBound(ce.notes,ce.start-.02);i<ce.notes.length;i++){const n=ce.notes[i];if(n.t>end+.02)break;
-    if(n.ins<first||n.ins>=first+count||drag?.kind==='note'&&drag.note===n&&drag.moved||moving?.has(ceKey(n)))continue;
-    const y=tx(n.t),c='#'+ADULT_LANE_COLORS[n.ins].toString(16).padStart(6,'0'),w=Math.max(5,lw*.69),h=1.5*Math.max(4,Math.min(10,lh*step/ce.span*.58));
+    if(n.ins<first||n.ins>=first+count||moving?.has(ceKey(n)))continue;
+    const y=tx(n.t),c='#'+ADULT_LANE_COLORS[n.ins].toString(16).padStart(6,'0'),w=Math.max(5,lw*.69),h=ceNoteHeight(ce.geom);
     const nx=left+(n.ins-first+.5)*lw-w/2;
     if((boxKeys||ce.selection).has(ceKey(n))){x.fillStyle='#eafaff';x.fillRect(nx-2,y-h/2-2,w+4,h+4)}
     x.fillStyle=c;x.fillRect(nx,y-h/2,w,h);x.fillStyle=n.acc>0?'#fff':n.acc<0?'#718095':'#222937';x.fillRect(left+(n.ins-first+.5)*lw-2,y-1,4,2)
   }
-  if(drag?.moved&&drag.preview){for(const n of drag.kind==='group'?drag.preview:[drag.preview]){
+  if(drag?.moved&&drag.preview){for(const n of drag.preview){
     if(n.ins<first||n.ins>=first+count)continue;
-    const nx=left+(n.ins-first+.15)*lw,nh=1.5*Math.max(4,Math.min(10,lh*step/ce.span*.58)),ny=tx(n.t)-nh/2;x.fillStyle='#eafaff';x.fillRect(nx-2,ny-2,lw*.7+4,nh+4);
+    const nx=left+(n.ins-first+.15)*lw,nh=ceNoteHeight(ce.geom),ny=tx(n.t)-nh/2;x.fillStyle='#eafaff';x.fillRect(nx-2,ny-2,lw*.7+4,nh+4);
     x.fillStyle='#'+ADULT_LANE_COLORS[n.ins].toString(16).padStart(6,'0');x.fillRect(nx,ny,lw*.7,nh)
   }}
   if(marquee){const bx=Math.min(marquee.x1,marquee.x2),by=Math.min(marquee.y1,marquee.y2),bw=Math.max(1,Math.abs(marquee.x2-marquee.x1)),bh=Math.max(1,Math.abs(marquee.y2-marquee.y1));x.fillStyle='rgba(72,218,250,.13)';x.fillRect(bx,by,bw,bh);x.strokeStyle='#7becff';x.lineWidth=1.5;x.strokeRect(bx,by,bw,bh)}
@@ -778,14 +820,20 @@ ceCanvas.addEventListener('pointerdown',e=>{
     if(ce.pinch)return
   }
   if(ce.drag||ce.pinch)return;e.preventDefault();ceStop();const p=cePoint(e),g=ce.geom,cell=ceAt(p);
-  const touch=e.pointerType==='touch',baseTol=ce.span/Math.max(1,g.lh)*(touch?10:7),snap=ceStep();
-  const tol=Math.max(.004,Math.min(baseTol,snap?snap*.46:Infinity));
-  let note=null,dist=Infinity;if(cell)for(let i=chartLowerBound(ce.notes,g.at(p.y)-tol);i<ce.notes.length;i++){const n=ce.notes[i],d=Math.abs(n.t-g.at(p.y));if(n.t>g.at(p.y)+tol)break;if(n.ins===cell.ins&&d<dist&&d<=tol){dist=d;note=n}}
-  const kind=ce.panMode||!cell||e.button===1||e.button===2?'pan':ce.selectMode?(note&&ce.selection.has(ceKey(note))?'group':'box'):note&&!touch?'note':'pan';
-  const group=kind==='group'?ceSelected():null;
+  const touch=e.pointerType==='touch';
+  // Match the visible note height instead of restricting hit tests to a fraction
+  // of the snap interval: at dense zoom levels the old hit area could be too small.
+  const tol=ce.span/Math.max(1,g.lh)*Math.max(touch?12:9,ceNoteHeight(g)/2+3);
+  let note=null,dist=Infinity;if(cell&&(touch||Math.abs(p.x-(g.left+(cell.ins-g.first+.5)*g.lw))<=Math.max(5,g.lw*.69)/2+3))for(let i=chartLowerBound(ce.notes,g.at(p.y)-tol);i<ce.notes.length;i++){const n=ce.notes[i],d=Math.abs(n.t-g.at(p.y));if(n.t>g.at(p.y)+tol)break;if(n.ins===cell.ins&&d<dist&&d<=tol){dist=d;note=n}}
+  const forcedPan=ce.panMode||!cell||e.button>0,add=!!(e.shiftKey||e.ctrlKey||e.metaKey);
+  // Mouse: click selects, drag a note/group moves it, drag blank space draws a
+  // selection rectangle. Touch keeps one-finger navigation unless Select is on.
+  const tool=ce.tool||'select',special=!forcedPan&&['copy','paste','delete','fill'].includes(tool);
+  const kind=forcedPan?'pan':special?'box':note?(!touch||ce.selectMode?'group':'pan'):(!touch||ce.selectMode?'box':'pan');
+  const group=kind==='group'?(ce.selection.has(ceKey(note))?ceSelected():[note]):null;
   // Freeze the gesture geometry so the menu's responsive fit never cancels a drag.
-  const d=ce.drag={id:e.pointerId,p,cell,note,kind,g,span:ce.span,start:ce.start,moved:false,preview:null,group,keys:group?new Set(group.map(ceKey)):null,add:e.shiftKey,forcedPan:ce.panMode||!cell||e.button>0,held:false,holdTimer:null};
-  if(note&&!d.forcedPan&&kind!=='group')d.holdTimer=setTimeout(()=>ceHoldNote(d),420);
+  const d=ce.drag={id:e.pointerId,p,cell,note,kind,g,span:ce.span,start:ce.start,moved:false,preview:null,group,keys:group?new Set(group.map(ceKey)):null,add,forcedPan,tool:special?tool:null,held:false,holdTimer:null};
+  if(note&&!forcedPan&&!add&&!special)d.holdTimer=setTimeout(()=>ceHoldNote(d),420);
   ceCapture(e)
 });
 function ceMovePointer(e){
@@ -795,10 +843,12 @@ function ceMovePointer(e){
   }
   const d=ce.drag;if(!d||d.id!==e.pointerId||game.mode!=='chartedit')return;
   e.preventDefault();const p=cePoint(e,d.g),g=d.g;
-  if(Math.hypot(p.x-d.p.x,p.y-d.p.y)>6){d.moved=true;ceClearHold(d);ce.lastTap=null;}
+  if(!d.moved&&Math.hypot(p.x-d.p.x,p.y-d.p.y)>6){
+    d.moved=true;ceClearHold(d);ce.lastTap=null;
+    if(d.kind==='group'){ce.selection=new Set(d.group.map(ceKey));ce.cursor=d.note.t;ceSync()}
+  }
   if(!d.moved)return;
   if(d.kind==='pan'){ce.start=ceBoundStart(d.start+(p.y-d.p.y)/g.lh*d.span);ce.cursor=ce.start;ceSync()}
-  else if(d.kind==='note'){const cell=ceAt({x:Math.max(g.left+.01,Math.min(g.left+g.lw*g.count-.01,p.x)),y:Math.max(g.top,Math.min(g.bottom,p.y))},g);if(cell)d.preview={...d.note,t:cell.t,ins:cell.ins}}
   else if(d.kind==='group')d.preview=ceGroupPreview(d,p);
   else if(d.kind==='box')d.box=ceMarquee(d,p);
   ceDraw()
@@ -807,20 +857,16 @@ ceCanvas.addEventListener('pointermove',ceMovePointer);
 ceCanvas.addEventListener('pointerup',e=>{
   if(ce.pinch&&ce.touches.has(e.pointerId)){e.preventDefault();ceEndTouch(e);return}
   const d=ce.drag;if(!d||d.id!==e.pointerId){ceEndTouch(e);return}ceMovePointer(e);ceEndTouch(e);ceClearHold(d);ce.drag=null;
+  if(d.tool&&typeof studioFinishTool==='function'){ce.lastTap=null;studioFinishTool(d);ceSync();ceDraw();return}
   if(!d.moved&&ceTap(d,e)){ceSync();ceDraw();scheduleMenuFit();return}
-  if(d.kind==='pan'){
-    if(!d.moved&&d.forcedPan)ce.cursor=chartSnap(d.g.at(d.p.y),ceStep(),ce.offset,game.dur)
-  }else if(d.kind==='box'){
-    if(d.moved&&d.box){
-      const selected=d.add?[...ceSelected(),...d.box.notes]:d.box.notes;ce.selection=new Set(selected.map(ceKey));
-    }else if(d.note){if(d.add){const k=ceKey(d.note);ce.selection.has(k)?ce.selection.delete(k):ce.selection.add(k)}else ce.selection=new Set([ceKey(d.note)])}
-    else {if(!d.add)ce.selection.clear();ce.cursor=d.cell?.t??ce.cursor}
-  }else if(d.kind==='group'){
-    if(d.moved&&d.preview&&d.preview.some((n,i)=>n.t!==d.group[i].t||n.ins!==d.group[i].ins))cePlaceBlock(ce.notes.filter(n=>!d.keys.has(ceKey(n))),d.preview);
-    else if(!d.moved&&!d.held&&d.add)ce.selection.delete(ceKey(d.note));
-  }else if(d.note){
-    if(d.moved&&d.preview){if(d.note.t!==d.preview.t||d.note.ins!==d.preview.ins)cePlaceBlock(ce.notes.filter(n=>n!==d.note),[d.preview])}
-    // A stationary press is handled exclusively by ceTap (double-tap).
+  if(!d.moved){
+    if(d.forcedPan)ce.cursor=chartSnap(d.g.at(d.p.y),ceStep(),ce.offset,game.dur);
+    else if(!d.held)ceNoteClick(d);
+  }else if(d.kind==='box'&&d.box){
+    const selected=d.add?[...ceSelected(),...d.box.notes]:d.box.notes;ce.selection=new Set(selected.map(ceKey));
+    ce.cursor=d.cell.t;
+  }else if(d.kind==='group'&&d.preview&&d.preview.some((n,i)=>n.t!==d.group[i].t||n.ins!==d.group[i].ins)){
+    cePlaceBlock(ce.notes.filter(n=>!d.keys.has(ceKey(n))),d.preview);
   }
   ceSync();ceDraw();scheduleMenuFit()
 });
@@ -843,7 +889,7 @@ ceCanvas.addEventListener('wheel',e=>{
 Object.assign(EN,{'Noter':'Notes','Testa & spara':'Test & save','Synliga banor':'Visible lanes','Flytta vy':'Pan','Redigera vy':'Edit','8 banor':'8 lanes','1 slag':'1 beat','1/2 takt':'1/2 bar','1 takt':'1 bar','2 takter':'2 bars','4 takter':'4 bars','8 takter':'8 bars','16 takter':'16 bars'});
 Object.assign(EN,{"Noteditor": "Chart editor", "Öppna noteditor": "Open chart editor", "Ändra en kopia av analysen eller Mina noter.": "Edit a copy of the analysis or My notes.", "Importera notfil (Beat Blobs, MIDI eller .chart)": "Import chart (Beat Blobs, MIDI or .chart)", "Exportera .bbchart": "Export .bbchart", "Exportera MIDI": "Export MIDI", "Hela notarket utan ljudfil.": "Full chart, without audio.", "Ångra": "Undo", "Gör om": "Redo", "Spela upp": "Listen", "Stoppa": "Stop", "Föregående fönster": "Previous window", "Nästa fönster": "Next window", "Notrutnät": "Note grid", "Position i låten": "Song position", "Rutnät": "Grid", "Taktstart (s)": "Beat offset (s)", "Tid ↑": "Time ↑", "Tryck för att sätta eller ta bort en not. Dra en not för att flytta den. Scrolla eller dra tidslinjalen.": "Tap to add or remove a note. Drag a note to move it. Scroll or drag the time ruler.", "Start (s)": "Start (s)", "Slut (s)": "End (s)", "Synligt avsnitt": "Visible range", "Hela låten": "Whole song", "Kopiera": "Copy", "Ersätt vid markören": "Replace at cursor", "Radera avsnitt": "Delete range", "Kvantisera": "Quantize", "Bygg om från analys": "Rebuild from analysis", "Ersätt avsnitt": "Replace range", "Spara som Mina noter": "Save as My notes", "Testa avsnitt": "Test range", "Testa hela låten": "Test whole song", "Tillbaka till editorn": "Back to editor", "Avsluta provkörning": "Finish test", "Ogiltig notfil": "Invalid chart file", "Notfilen har en annan låtlängd. Kontrollera att du valt rätt ljudfil.": "The chart has a different song duration. Check that you selected the correct audio file.", "Inga noter att exportera.": "No notes to export.", "Välj var notfilen ska sparas…": "Choose where to save the chart…", "Notfil sparad: {0}": "Chart saved: {0}", "Kunde inte spara notfilen: {0}": "Could not save chart: {0}", "Kunde inte spela upp låten.": "Could not play audio.", "Lämna editorn utan att spara ändringarna?": "Leave the editor without saving your changes?", "Noterna kunde inte sparas. Exportera notfilen för att behålla ändringarna.": "Could not save notes. Export the chart to keep your changes.", "{0} noter kopierade.": "Copied {0} notes.", "Kunde inte bygga om avsnittet.": "Could not rebuild range.", "Inga noter i det valda avsnittet.": "No notes in the selected range.", "Kunde inte starta provkörningen.": "Could not start the playtest.", "Provkörning · {0} träffar, {1} missar.": "Playtest · {0} hits, {1} misses.", "Provkörning": "Playtest", "{0} noter importerade utan tidsförskjutning.": "Imported {0} notes without a time shift.", "Notfilen är för stor.": "Chart file is too large.", "Vill du ersätta dina befintliga egna noter?": "Replace your existing custom notes?", "noter": "notes"});
 Object.assign(EN,{'Dubbeltryck för att lägga till eller ta bort noter. Långtryck för att markera och dra. Dra tom yta för att navigera, eller markera en grupp i markeringsläget.':'Double-tap to add or remove a note. Hold to select and drag. Drag empty space to navigate, or draw a box in Select mode.','Markera':'Select','Markera noter':'Select notes','Klipp ut':'Cut','Klistra in':'Paste','Radera':'Delete','{0} markerade':'{0} selected','{0} noter kopierade. Tryck på tidslinjalen eller en tom ruta där du vill klistra in.':'{0} notes copied. Tap the time ruler or an empty cell to position the paste.','{0} noter utklippta.':'{0} notes cut.','{0} noter inklistrade.':'{0} notes pasted.','Notgruppen får inte plats här.':'The note group does not fit here.','Notgruppen överlappar befintliga noter. Välj en annan position.':'The note group overlaps existing notes. Choose another position.','Tryck för att lägga till eller ta bort en not. Dra tom yta för att navigera. Markera flera noter genom att dra en ruta i markeringsläget.':'Tap to add or remove a note. Drag empty space to navigate. Draw a box in Select mode to select multiple notes.'});
-Object.assign(EN,{'1/4 slag':'1/4 beat','1/2 slag':'1/2 beat','32 takter':'32 bars','Anpassad':'Custom','{0} slag':'{0} beats','{0} takter':'{0} bars','Dubbeltryck för att lägga till eller ta bort noter. Långtryck för att markera. Dra för att navigera; nyp eller använd mushjulet för att zooma (Shift + hjul för att flytta vyn).':'Double-tap to add or remove notes. Hold to select. Drag to navigate; pinch or use the mouse wheel to zoom (Shift + wheel to pan).'});
+Object.assign(EN,{'1/4 slag':'1/4 beat','1/2 slag':'1/2 beat','32 takter':'32 bars','Anpassad':'Custom','{0} slag':'{0} beats','{0} takter':'{0} bars','Dubbelklicka/dubbeltryck för att lägga till eller ta bort. Klicka eller håll en not för att markera. Mus: dra tom yta för markeringsruta, dra noter för att flytta, Shift-klick för att välja fler. Flytta vy eller högerdra för att navigera. På touch: använd Markera för markeringsruta. Nyp eller använd mushjulet för zoom.':'Double-click/tap to add or remove. Click or hold a note to select. Mouse: drag empty space to box-select, drag notes to move, Shift-click to select more. Use Pan or right-drag to navigate. Touch: use Select to box-select. Pinch or use the mouse wheel to zoom.'});
 $('ceLaneView').onchange=e=>ceSetLaneView(e.target.value);
 $('cePanMode').onclick=()=>ceSetPan(!ce.panMode);
 $('ceSelectMode').onclick=()=>ceSetSelect(!ce.selectMode);

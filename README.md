@@ -7,7 +7,7 @@ songs, build streaks and chase a high score with a touchscreen, computer
 keyboard, a gamepad mapped to keyboard keys, or connected MIDI controller.
 
 Beat Blobs is available as an Android app and a browser/PWA game. This public
-source edition is based on version **1.1.52** and contains no third-party
+source edition is based on version **1.1.55** and contains no third-party
 commercial song chart collections.
 
 ## [▶ Play Beat Blobs online](https://quadpunk.github.io/Beatblobs-public/)
@@ -18,7 +18,7 @@ account. On supported browsers, Beat Blobs can also be installed as a PWA.
 ## [Open Beat Blobs Chart Studio](https://quadpunk.github.io/Beatblobs-public/editor.html)
 
 A separate, full-size desktop editor with local AI drum analysis, chart import,
-editing and export. No game session or account required.
+editing and export. Open Chart Studio directly beside the language selector in the game and use Back to game to return. No game session or account required.
 
 [Source on GitHub](https://github.com/quadpunk/Beatblobs-public) ·
 **[Download Android APK](https://github.com/quadpunk/Beatblobs-public/releases/tag/Beatblobs)** ·
@@ -54,9 +54,9 @@ a generated demo chart. In-game HUD overlays are not included.*
 Edit notes with beat snapping, move them between lanes, rebuild selected
 sections from the analysis, and playtest any section without losing your edits.
 
-- Double-click or double-tap a note/cell to remove or add a note. A single tap never changes the chart. Hold a note for about 420 ms to select it and drag it. Notes are 50% taller in the editor.
-- Drag empty space in Edit mode, use the timeline, or toggle Pan to move through
-  the song without changing notes. Shift + mouse wheel or a horizontal wheel gesture pans.
+- Double-click or double-tap a note/cell to remove or add a note. A single click selects a note without editing it. Hold a note for about 420 ms to select it and drag it.
+- Mouse: drag empty space to box-select, drag selected notes to move the group, or Shift-click to toggle notes in the selection. Right-drag, middle-drag, the timeline, or Pan moves through the song without editing.
+- Touch: drag empty space to pan; use Select to draw a selection rectangle. Shift + mouse wheel or a horizontal wheel gesture pans.
 - Pinch with two fingers to zoom and pan around the midpoint, or use the mouse
   wheel to zoom around the pointer. The zoom range is 1/4 beat to 32 bars,
   limited by song length. The snap setting is independent (up to 1/64).
@@ -80,6 +80,25 @@ rendered note grid; the surrounding interface is reconstructed for these images.
 ## Chart Studio (desktop)
 
 Open [Chart Studio](https://quadpunk.github.io/Beatblobs-public/editor.html) directly.
+
+- Analyze once to generate Very Easy, Easy, Medium, Hard and Expert. Switch
+  between levels using the tabs without re-analysis. Each level keeps its notes
+  and independent undo/redo history.
+- Select a tool: Select, Pan, Copy, Cut, Paste, Delete or Fill beat. Copy/Delete
+  can act on a selection or note/rectangle. Paste places copied notes at the
+  clicked time. Fill beat adds missing notes on the chosen rhythmic interval
+  (including one per bar); drag over lanes and time or click to fill a
+  configurable duration (15 seconds by default).
+- Expand/collapse individual panels or hide an entire sidebar. The vertical
+  song overview follows the same time direction as the note grid; drag it to
+  navigate the song.
+- **Export all levels** saves one version-2 .bbchart containing the five note
+  charts and shared tempo grid. MIDI export uses only the active level.
+  In Beat Blobs, import the file for a matching song and choose **My notes**;
+  selecting a difficulty selects its corresponding chart. If a level has no
+  custom notes, the game generates its automatic chart instead. Version-1
+  single-chart files are still supported. No audio is included.
+
 
 - Open your own audio file, run ADTOF AI or Classic drum analysis, and generate
   a chart at the chosen difficulty. Analysis and decoding take place locally.
@@ -142,13 +161,13 @@ imported charts and edits remain on the device unless you explicitly share them.
 - **Your sounds:** play the song's drums, use built-in drum samples or load
   your own samples.
 - **Rhythm and feedback:** scores, multipliers, streak effects and haptics
-  on supported platforms. Groove increases on hits and only decreases on missed notes,
-  even while the boost is active.
+  on supported platforms. Groove increases on hits and decreases only on missed notes or bomb hits, even while the boost is active.
+- **Bombs (Hard / Expert):** on by default, optional on the song screen. Dodge grey spiked tokens safely placed between drum hits. Hitting one resets the streak and removes 40 percentage points of Groove. Passing a bomb safely is not a miss; bomb statistics and records are tracked separately. Bombs are not part of exported charts.
 - **Ready to play:** Demo menu: Short Demo and four tracks by Tricks & Traps (Glory Days, Flying Temple, Vessel of Eternity and Starting Over)
   and practice tracks. New installations default to the song's drums, On Pads
   timing and a metronome for practice tracks; saved selections are respected.
 - **Local high scores & timing analytics:** personal records for full songs,
-  filtered by difficulty, pads, game mode and chart type. See recent runs,
+  filtered by difficulty, pads, game mode, chart type and bomb setting. See recent runs,
   weighted accuracy, timing consistency, mean offset, mean absolute timing error,
   a timing distribution and instrument-by-instrument statistics. No online account
   or upload is required.
@@ -176,12 +195,12 @@ imported charts and edits remain on the device unless you explicitly share them.
 - **MIDI permission:** requested only after choosing MIDI controls or MIDI
   calibration, not during startup or touchscreen/keyboard play.
 - **Challenge warnings:** visual grayscale when the crowd meter falls to 25%, with color restored at 40%. A failed song ends with a short vinyl-style slowdown, animated crowd message and automatic audio cleanup. Practice and No Fail are unaffected.
-- **Live audience:** Neon, Ibiza and Metal feature a dense, opaque crowd whose beat-synced movement progressively follows the groove meter. Kids Club and Beach have a colorful crowd of 350 Blobs facing the far end of the catwalk, with three levels of detail. About 25% dance at the start; more bounce and cheer as Groove increases. The simpler distant Blobs have no arms. EQ bars sit along the raised highway edges.
+- **Live audience:** Neon, Ibiza and Metal feature a dense, opaque crowd whose beat-synced movement progressively follows the groove meter. Occasional raised phones and changing colored rim lights add concert atmosphere, with a smaller crowd in the Adult start menus. Kids Club and Beach have a colorful crowd of 350 Blobs facing the far end of the catwalk, with three levels of detail. About 25% dance at the start; more bounce and cheer as Groove increases. The simpler distant Blobs have no arms. EQ bars sit along the raised highway edges.
 - **Adult scenery:** Metal features guitar mounts, pentagram medallions and flickering wall torches; Ibiza has distant islands and boats silhouetted against the sunset horizon.
-- **Performance:** Adult audience animations use prewarmed sprite atlases (no per-frame texture uploads), batched wall ornaments, and a graphics-only adaptive render scale after sustained slow frames. Kids uses the same adaptive render scale in crowd scenes: simplified middle-distance 3D Blobs are instanced and updated at 15 Hz, and the distant crowd uses pre-baked beat-synchronised sprite poses. Input judgment and song time are unchanged.
+- **Performance:** Adult audience animations use a GPU-driven instanced mesh of about 1,000–1,260 spectators, a shared pose atlas, beat-synced hopping and swaying, slow rim-light palette changes (no per-frame instance/texture uploads), batched wall ornaments, and a graphics-only adaptive render scale after sustained slow frames. Kids uses the same adaptive render scale in crowd scenes: simplified middle-distance 3D Blobs are instanced and updated at 15 Hz, and the distant crowd uses pre-baked beat-synchronised sprite poses. Input judgment and song time are unchanged.
 - **Notes in both Kids and Adult:** low-profile colored tokens with a small gray cap, matching open-ring pads, subtle beat lines, and consistent four/eight-lane colors. Raised catwalk with full-body spectator clearance in both modes; Ibiza has a denser audience with forward/backward caps in its prewarmed crowd atlases.
 - **Menu soundtrack:** the supplied FutureAmbient_3 MP3 plays in a continuous loop across the menus and fades out for gameplay or calibration. Android attempts playback at startup;
-  browsers that block autoplay start the loop after the first permitted interaction.
+  browsers that block autoplay start the loop after the first permitted interaction. Speakers also pulse to the measured bass attacks of the menu music; the Neon / Kids menu wall features a changing localized message.
 - **Fretboard icon:** four color-coded notes and pads on the game highway, shared by browser tabs, installed web apps and Android launchers.
 - **Keyboard mappings:** saving the wizard activates its selected pad count. Unless configured independently, four-pad play uses the first four learned eight-pad keys. Physical keys always control their displayed lane.
 - **Adult crowd:** about 25% dance gently from the start, with more people joining as the groove meter rises.

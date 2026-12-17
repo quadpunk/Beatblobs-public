@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: MIT — independent Studio project lifecycle, local audio and overview. */
 'use strict';
 let studioImportedDuration=null,studioAudioLabel='',studioWavePeaks=null,studioDensity=null,studioCountRef=null,studioWaveDrag=null;
-let studioNodes=new Set(),studioNoteSchedule=null,studioNoise=null,studioMasterGain=null;
-const AUDIO_MAX=256*1024*1024,CHART_MAX=16*1024*1024,DRAFT_KEY='draft';
+let studioHistories={},studioNodes=new Set(),studioNoteSchedule=null,studioNoise=null,studioMasterGain=null;
+const AUDIO_MAX=256*1024*1024,CHART_MAX=32*1024*1024,DRAFT_KEY='draft';
 let studioHasDraft=!!studioGet(DRAFT_KEY);
 const STUDIO_NAMES={sv:['Kick','Virvel','Clap','Hat','Öppen','Låg tom','Hög tom','Crash'],en:['Kick','Snare','Clap','Hat','Open hat','Low tom','High tom','Crash']};
 function studioMessage(key,...args){ceMessage(T(key,...args))}
@@ -13,16 +13,40 @@ function studioProgress(p,label){
   const progress=$('studioProgress');progress.hidden=false;progress.value=Math.max(0,Math.min(100,p*100));
   if(label!=null)$('studioAnalysisStatus').textContent=label
 }
+function studioRemember(){if(!ce.charts)ce.charts={};ce.charts[S.diff]=ce.notes;studioHistories[S.diff]={undo:ce.undo,redo:ce.redo}}
+function studioTotalNotes(){return Object.values(ce.charts||{}).reduce((n,a)=>n+a.length,0)}
+function studioAllNotesFit(d){studioRemember();return Object.values(ce.charts).every(a=>a.every(n=>n.t<d))}
+function studioGenerateAll(raw){
+  return Object.fromEntries(CHART_LEVELS.map(k=>[k,chartClean(buildChart(raw,k),game.dur)]))
+}
+function studioSwitchLevel(key){
+  if(ce.busy||!CHART_LEVELS.includes(key)||key===S.diff)return;
+  ceCancelDrag();ceStop();studioRemember();
+  if(!Object.hasOwn(ce.charts,key)){ce.charts[key]=game.raw?chartClean(buildChart(game.raw,key),game.dur):[];ce.dirty=true}
+  S.diff=key;ce.notes=ce.charts[key];const h=studioHistories[key]||{undo:[],redo:[]};ce.undo=h.undo;ce.redo=h.redo;ce.selection.clear();
+  $('studioDiff').value=$('ceDiff').value=key;studioCountRef=null;studioDensity=null;ceMessage('');ceSync();ceDraw()
+}
+function studioGenerateCurrent(){
+  if(ce.busy||!game.raw)return;
+  if(ce.notes.length&&!studioConfirm(T('Ersätt den aktiva svårighetsgraden med analysen?')))return;
+  ceStop();ceCancelDrag();ceCommit(chartClean(buildChart(game.raw,S.diff),game.dur));studioMessage('Notarket genererat från befintlig analys.')
+}
 function studioSync(){
+  studioRemember();
   const blocked=ce.busy||chartFileBusy;
   for(const id of ['studioAudioButton','studioChartButton','studioNew','studioDemo','studioTitle','studioDuration','studioCursor','studioEngine','studioDiff','studioProfile','studioRestore','studioZoomIn','studioZoomOut','studioClicks','studioVolume'])$(id).disabled=blocked;
   $('studioDuration').disabled=blocked||!!game.buf;$('studioAnalyze').disabled=blocked||!game.buf;$('studioAnalyzeOnly').disabled=blocked||!game.buf;
-  $('studioAlign').disabled=blocked||!game.raw||!ce.notes.length;$('ceRestore').disabled=blocked||!game.raw;
+  $('studioAlign').disabled=blocked||!game.raw||!ce.notes.length;$('studioGenerateLevel').disabled=blocked||!game.raw;$('ceRestore').disabled=blocked||!game.raw;
   $('ceSave').disabled=blocked;$('ceBack').disabled=blocked;
   $('cePlay').disabled=blocked||(!game.buf&&!ce.notes.length);
   $('ceTestRange').disabled=blocked||(!game.buf&&!ce.notes.length)||ce.b<=ce.a+.01;
   $('ceTestAll').disabled=blocked||(!game.buf&&!ce.notes.length);
-  $('ceExport').disabled=$('ceMidi').disabled=blocked||!ce.notes.length;
+  $('ceExport').disabled=blocked||!studioTotalNotes();$('ceMidi').disabled=blocked||!ce.notes.length;
+  for(const b of document.querySelectorAll('[data-level]')){const k=b.dataset.level;b.disabled=blocked;b.setAttribute('aria-pressed',String(k===S.diff));const count=b.querySelector('small');if(count)count.textContent=Object.hasOwn(ce.charts,k)?String(ce.charts[k].length):'–'}
+  for(const b of document.querySelectorAll('[data-tool]')){b.disabled=blocked||(b.dataset.tool==='paste'&&!ce.noteCopy?.length);b.setAttribute('aria-pressed',String(b.dataset.tool===(ce.panMode?'pan':ce.tool||'select')))}
+  $('ceNoteCopy').disabled=blocked;$('ceNoteDelete').disabled=blocked;$('ceNotePaste').disabled=blocked||!ce.noteCopy?.length;
+  $('studioFillOptions').hidden=ce.tool!=='fill'||ce.panMode;
+  $('ceGrid').style.cursor=ce.panMode?'grab':ce.tool==='delete'?'not-allowed':ce.tool==='paste'?'copy':ce.tool==='fill'?'crosshair':ce.tool==='copy'?'copy':'crosshair';
   $('studioRestore').disabled=blocked||!studioHasDraft;
   $('studioTitle').value=game.song;$('studioDuration').value=String(Math.round(game.dur*1000)/1000);
   $('studioCursor').max=String(game.dur);
@@ -62,15 +86,18 @@ function studioDrawOverview(){
   const W=Math.round(cv.clientWidth),H=Math.round(cv.clientHeight),dpr=Math.min(devicePixelRatio||1,2);
   if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
   const x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,H);x.fillStyle='#0a111d';x.fillRect(0,0,W,H);
-  const pos=t=>Math.max(0,Math.min(W,t/game.dur*W));
-  if(ce.b>ce.a){x.fillStyle='rgba(92,185,221,.12)';x.fillRect(pos(ce.a),0,pos(ce.b)-pos(ce.a),H)}
-  if(studioWavePeaks){const {lo,hi}=studioWavePeaks;x.fillStyle='#547a94';for(let i=0;i<W;i++){const j=Math.min(lo.length-1,Math.floor(i/W*lo.length));const y1=H/2-hi[j]*H*.44,y2=H/2-lo[j]*H*.44;x.fillRect(i,y1,1,Math.max(1,y2-y1))}}
-  else {if(!studioDensity){const bins=new Float32Array(512);for(const n of ce.notes)bins[Math.max(0,Math.min(511,Math.floor(n.t/game.dur*512)))]++;studioDensity={bins,max:Math.max(1,...bins)}}const {bins,max}=studioDensity;x.fillStyle='#667baf';for(let i=0;i<W;i++){const h=bins[Math.min(511,Math.floor(i/W*512))]/max*(H-8);if(h)x.fillRect(i,H-3-h,1,h)}}
-  const a=pos(ce.start),b=pos(ce.start+ce.span);x.fillStyle='rgba(92,219,235,.16)';x.fillRect(a,0,Math.max(2,b-a),H);x.strokeStyle='#6ddce8';x.lineWidth=1.5;x.strokeRect(a+.5,1,Math.max(2,b-a-1),H-2);
-  x.fillStyle='#f0f8ff';x.fillRect(pos(ce.cursor),0,1.5,H);$('studioViewLabel').textContent=mmss(ce.start)+' – '+mmss(ce.start+ce.span)
+  const dur=Math.max(.001,game.dur),pos=t=>H-Math.max(0,Math.min(H,t/dur*H)),waveW=Math.max(16,W-27);
+  if(ce.b>ce.a){x.fillStyle='rgba(92,185,221,.12)';x.fillRect(0,pos(ce.b),W,pos(ce.a)-pos(ce.b))}
+  if(studioWavePeaks){const {lo,hi}=studioWavePeaks;x.fillStyle='#547a94';for(let i=0;i<H;i++){const j=Math.min(lo.length-1,Math.floor((H-1-i)/H*lo.length));const x1=waveW/2+lo[j]*waveW*.46,x2=waveW/2+hi[j]*waveW*.46;x.fillRect(x1,i,Math.max(1,x2-x1),1)}}
+  else {if(!studioDensity){const bins=new Float32Array(512);for(const n of ce.notes)bins[Math.max(0,Math.min(511,Math.floor(n.t/dur*512)))]++;studioDensity={bins,max:Math.max(1,...bins)}}const {bins,max}=studioDensity;x.fillStyle='#667baf';for(let i=0;i<H;i++){const h=bins[Math.min(511,Math.floor((H-1-i)/H*512))]/max*(waveW-4);if(h)x.fillRect((waveW-h)/2,i,h,1)}}
+  let step=10;while(dur/step>Math.max(2,H/54))step*=2;
+  x.font='9px system-ui';x.textAlign='right';x.fillStyle='#91a5bd';
+  for(let t=0;t<=dur;t+=step){const y=Math.max(9,Math.min(H-3,pos(t)));x.fillRect(waveW,y-2,4,1);x.fillText(mmss(t),W-2,y)}
+  const a=pos(ce.start+ce.span),b=pos(ce.start);x.fillStyle='rgba(92,219,235,.16)';x.fillRect(0,a,W,Math.max(2,b-a));x.strokeStyle='#6ddce8';x.lineWidth=1.5;x.strokeRect(.75,a+.75,W-1.5,Math.max(2,b-a-1.5));
+  x.fillStyle='#f0f8ff';x.fillRect(0,pos(ce.cursor),W,1.5);$('studioViewLabel').textContent=mmss(ce.start)+' – '+mmss(ce.start+ce.span)
 }
 function studioWaveSeek(e){
-  const r=$('studioWave').getBoundingClientRect(),t=Math.max(0,Math.min(game.dur,(e.clientX-r.left)/Math.max(1,r.width)*game.dur));
+  const r=$('studioWave').getBoundingClientRect(),t=Math.max(0,Math.min(game.dur,(1-(e.clientY-r.top)/Math.max(1,r.height))*game.dur));
   ceGo(t,false);ce.start=ceBoundStart(t-ce.span/2);ceSync();ceDraw()
 }
 function studioResetView(beat=.5,offset=0){
@@ -82,21 +109,22 @@ function studioResetChart(notes,meta){
   ceCancelDrag();ceStop();game.song=meta.title||T('Namnlöst notark');game.dur=meta.duration;game.raw=meta.raw||null;game.buf=meta.buf||null;
   studioAudioLabel=meta.audioLabel||'';studioImportedDuration=meta.exactDuration??null;studioBuildPeaks(game.buf);
   S.diff=DIFF[meta.diff]?meta.diff:'hard';$('studioDiff').value=$('ceDiff').value=S.diff;
-  ce.notes=clean;ce.selection.clear();ce.noteCopy=ce.copy=null;ce.undo=[];ce.redo=[];ce.dirty=!!meta.dirty;
+  ce.charts=meta.charts?Object.fromEntries(Object.entries(meta.charts).map(([k,n])=>[k,chartClean(n,game.dur,true)])):{[S.diff]:clean};
+  ce.notes=ce.charts[S.diff]||clean;studioHistories={};ce.selection.clear();ce.noteCopy=ce.copy=null;ce.undo=[];ce.redo=[];ce.dirty=!!meta.dirty;ce.tool='select';
   studioDensity=null;studioCountRef=null;studioResetView(meta.beat||.5,meta.offset||0);$('studioClicks').checked=!game.buf;
   $('studioAnalysisStatus').textContent='';$('studioProgress').hidden=true;ceSync();ceDraw()
 }
 function studioDuration(d){if(!Number.isFinite(d)||d<.5||d>7200)throw Error(T('Längden måste vara mellan 0,5 sekunder och 2 timmar.'));return d}
 function studioGrid(meta,duration){return Number.isFinite(meta?.bpm)&&meta.bpm>=30&&meta.bpm<=400&&Number.isFinite(meta?.beatOffset)&&meta.beatOffset>=0&&meta.beatOffset<=duration?{beat:60/meta.bpm,offset:meta.beatOffset}:{beat:.5,offset:0}}
-function studioAudioFits(buf,notes=ce.notes){if(notes.some(n=>n.t>=buf.duration))throw Error(T('Ljudet är kortare än de befintliga noterna. Inget har ändrats.'));if(studioImportedDuration!=null&&Math.abs(buf.duration-studioImportedDuration)>.75)throw Error(T('Notfilen har en annan låtlängd. Kontrollera att du valt rätt ljudfil.'))}
+function studioAudioFits(buf,notes=ce.notes){if(!studioAllNotesFit(buf.duration)||notes.some(n=>n.t>=buf.duration))throw Error(T('Ljudet är kortare än de befintliga noterna. Inget har ändrats.'));if(studioImportedDuration!=null&&Math.abs(buf.duration-studioImportedDuration)>.75)throw Error(T('Notfilen har en annan låtlängd. Kontrollera att du valt rätt ljudfil.'))}
 async function studioLoadAudio(file){
   if(ce.busy||!file)return;studioBusy(true);studioMessage('Laddar ljudfil…');
   try{
     if(file.size>AUDIO_MAX)throw Error(T('Ljudfilen är för stor (max 256 MB).'));
     ensureCtx();let buf;try{buf=await ctx.decodeAudioData(await file.arrayBuffer())}catch{throw Error(T('Ljudformatet stöds inte eller filen är skadad.'))}
     studioDuration(buf.duration);studioAudioFits(buf);
-    const keep=ce.notes.length>0,oldTitle=game.song;game.buf=buf;game.dur=buf.duration;game.raw=null;studioAudioLabel=file.name;studioBuildPeaks(buf);
-    if(!keep){game.song=file.name.replace(/\.[^.]+$/,'');ce.undo=[];ce.redo=[];studioResetView();studioImportedDuration=null}
+    const keep=studioTotalNotes()>0,oldTitle=game.song;game.buf=buf;game.dur=buf.duration;game.raw=null;studioAudioLabel=file.name;studioBuildPeaks(buf);
+    if(!keep){game.song=file.name.replace(/\.[^.]+$/,'');ce.charts={[S.diff]:[]};ce.notes=ce.charts[S.diff];studioHistories={};ce.undo=[];ce.redo=[];studioResetView();studioImportedDuration=null}
     else {game.song=oldTitle;ce.span=ceLimitSpan(ce.span);ce.start=ceBoundStart(ce.start);ce.cursor=Math.min(game.dur,ce.cursor);ceSetRange(ce.a,ce.b);ceSyncZoom()}
     studioDensity=null;$('studioClicks').checked=false;$('studioAnalysisStatus').textContent='';$('studioProgress').hidden=true;ce.dirty=true;
     studioMessage(keep?'Ljudet laddat. Befintliga noter är oförändrade.':'Ljudet laddat. Välj analys eller öppna ett notark.')
@@ -107,8 +135,8 @@ function studioReadBB(text,attached){
   const d=JSON.parse(text),length=studioDuration(d.duration);
   if(attached&&Math.abs(attached.duration-length)>.75)throw Error(T('Notfilen har en annan låtlängd. Kontrollera att du valt rätt ljudfil.'));
   const duration=attached?.duration??length,decoded=chartReadDocument(text,length);
-  if(decoded.notes.some(n=>n.t>=duration))throw Error(T('Notfilen innehåller noter utanför ljudfilens längd. Inget har ändrats.'));
-  return {notes:decoded.notes,duration,title:String(d.song||T('Namnlöst notark')).slice(0,160),...studioGrid(d,length),diff:d.difficulty,exactDuration:length}
+  if(decoded.notes.some(n=>n.t>=duration)||Object.values(decoded.charts||{}).some(a=>a.some(n=>n.t>=duration)))throw Error(T('Notfilen innehåller noter utanför ljudfilens längd. Inget har ändrats.'));
+  return {notes:decoded.notes,charts:decoded.charts,duration,title:String(d.song||T('Namnlöst notark')).slice(0,160),...studioGrid(d,length),diff:decoded.diff,exactDuration:length}
 }
 function studioReadMidi(data,attached,title){
   const m=readMidi(data);if(!m.div||m.div>32767)throw Error(T('Ogiltig notfil'));
@@ -140,12 +168,12 @@ async function studioLoadChart(file){
 }
 async function studioAnalyze(replace=true){
   if(ce.busy||!game.buf)return;if(game.dur>1200){studioMessage('Analysen stöder ljud upp till 20 minuter. Du kan fortfarande editera längre notark.');return}
-  if(replace&&ce.notes.length&&!studioConfirm(T('Vill du generera ett nytt notark? Det aktuella ersätts, men kan återställas med Ångra.')))return;
+  if(replace&&studioTotalNotes()&&!studioConfirm(T('Skapa alla fem svårighetsgrader på nytt? Befintliga noter ersätts. Varje nivå kan ångras separat.')))return;
   studioBusy(true);studioProgress(0,T('Analysen kan ta en stund.'));
   const oldSettings={diff:S.diff,cmode:S.cmode},oldAnalysis={raw:game.raw,beatDur:game.beatDur,beat0:game.beat0};
   try{
     let ai=null,usedAI=false,fallback=false;
-    S.diff=$('studioDiff').value;S.cmode=$('studioProfile').value;
+    S.cmode=$('studioProfile').value;
     if($('studioEngine').value==='ai'){
       if(window.BBAdtof){studioProgress(.02,T('ADTOF analyserar trummorna…'));try{ai=await window.BBAdtof.aiTranscribe(game.buf,p=>studioProgress(.02+p*.78));usedAI=true}catch(e){console.warn('ADTOF',e);fallback=true;studioProgress(.02,T('ADTOF kunde inte köras. Använder klassisk analys.'))}}
       else {fallback=true;studioProgress(.02,T('ADTOF saknas.'))}
@@ -155,12 +183,12 @@ async function studioAnalyze(replace=true){
     const timing=estimateBeat(raw);
     game.raw=raw;game.beatDur=timing.P;game.beat0=timing.ph;
     if(replace){
-      const built=chartClean(buildChart(raw,S.diff),game.dur);
-      // Undo must remain available, even though the analysis controls are busy.
-      ce.busy=false;ceCommit(built);ce.busy=true;
+      studioRemember();const built=studioGenerateAll(raw),previous=ce.charts;
+      for(const k of CHART_LEVELS){const old=studioHistories[k]||{undo:[],redo:[]};studioHistories[k]={undo:Object.hasOwn(previous,k)?[...old.undo,previous[k]].slice(-25):[],redo:[]}}
+      ce.charts=built;ce.notes=built[S.diff];ce.undo=studioHistories[S.diff].undo;ce.redo=[];ce.selection.clear();ce.dirty=true;
       ce.beat=timing.P;ce.offset=timing.ph;$('ceBpm').value=(60/ce.beat).toFixed(2);$('ceOffset').value=ce.offset.toFixed(3);$('ceDiff').value=S.diff;
       ce.span=ceLimitSpan(ce.span);ce.start=ceBoundStart(ce.start);ceSyncZoom();
-      studioMessage('Analys klar: {0} BPM · {1} noter.',(60/timing.P).toFixed(1),built.length)
+      studioMessage('Analys klar: {0} BPM · {1} svårighetsgrader klara.',(60/timing.P).toFixed(1),CHART_LEVELS.length)
     }else{
       S.diff=oldSettings.diff;studioMessage('Analys klar: {0} BPM. Befintliga noter är oförändrade.',(60/timing.P).toFixed(1))
     }
@@ -196,8 +224,8 @@ async function studioDemo(){
     studioDuration(buf.duration);const raw=analysis.classic?.raw??analysis.classic?.onsets??analysis.onsets??(Array.isArray(analysis.classic)?analysis.classic:null);if(!Array.isArray(raw))throw Error(T('Ogiltig notfil'));
     raw.weak=analysis.classic?.weak||null;const bt=estimateBeat(raw);
     const previous={raw:game.raw,beatDur:game.beatDur,beat0:game.beat0};Object.assign(game,{raw,beatDur:bt.P,beat0:bt.ph});
-    let notes;try{notes=chartClean(buildChart(raw,S.diff),buf.duration)}catch(e){Object.assign(game,previous);throw e}
-    studioResetChart(notes,{title:'Glory Days',duration:buf.duration,beat:bt.P,offset:bt.ph,diff:S.diff,buf,audioLabel:'Glory Days · Tricks & Traps (CC0)',raw,dirty:false});studioMessage('Demolåt laddad.')
+    let notes,charts;try{const priorDur=game.dur;game.dur=buf.duration;try{charts=studioGenerateAll(raw);notes=charts[S.diff]}finally{game.dur=priorDur}}catch(e){Object.assign(game,previous);throw e}
+    studioResetChart(notes,{charts,title:'Glory Days',duration:buf.duration,beat:bt.P,offset:bt.ph,diff:S.diff,buf,audioLabel:'Glory Days · Tricks & Traps (CC0)',raw,dirty:false});studioMessage('Demolåt laddad.')
   }catch(e){studioMessage('Kunde inte läsa filen: {0}',e.message||e)}
   finally{studioBusy(false);ceDraw()}
 }
@@ -245,26 +273,78 @@ function studioPlay(a,b,loop=false){
   }catch(e){ceStop();studioMessage('Kunde inte spela upp låten.')}
 }
 function studioTick(now){if(ce.src){studioScheduleNotes();chartEditorTick(now);if(document.activeElement!==$('studioCursor'))$('studioCursor').value=ce.cursor.toFixed(3)}requestAnimationFrame(studioTick)}
+// Tool modes are deliberately separate from note toggling. Every destructive
+// operation is a single undoable commit; paste never overwrites existing notes.
+function studioTool(tool){
+  if(ce.busy||!['select','pan','copy','paste','delete','fill'].includes(tool))return;
+  if(tool==='paste'&&!ce.noteCopy?.length)return;
+  ceCancelDrag();ceStop();ce.tool=tool;ce.panMode=tool==='pan';ce.selectMode=tool!=='pan';
+  if(tool==='copy'&&ce.selection.size)ceCopyNotes();
+  if(tool==='delete'&&ce.selection.size){ceDeleteNotes()}
+  ceSync();ceDraw()
+}
+function studioFillBeat(a,b,lo,hi){
+  const interval=Number($('studioFillBeat').value)*ce.beat;
+  if(!Number.isFinite(interval)||interval<=0)return;
+  a=Math.max(0,a);b=Math.min(game.dur,b);if(b<=a)return;
+  lo=Math.max(0,Math.min(7,lo));hi=Math.max(lo,Math.min(7,hi));
+  if(S.diff==='veryeasy')hi=lo;
+  const additions=[];
+  // Align to the actual beat offset, not the current viewport or click time.
+  const k0=Math.ceil((a-ce.offset)/interval-1e-8),k1=Math.ceil((b-ce.offset)/interval-1e-8);
+  if((k1-k0)*(hi-lo+1)>CHART_LIMIT){studioMessage('För många noter i fyllningen.');return}
+  for(let k=k0;k<k1;k++){
+    const t=ce.offset+k*interval;if(t<0||t>=game.dur)continue;
+    const i=chartLowerBound(ce.notes,t-1e-7),same=[];
+    for(let j=i;j<ce.notes.length&&ce.notes[j].t<=t+1e-7;j++)same.push(ce.notes[j]);
+    for(let lane=lo;lane<=hi;lane++)if(!same.some(n=>n.ins===lane||S.diff==='veryeasy'))additions.push({t,ins:lane,acc:0,s:1})
+  }
+  if(!additions.length){studioMessage('Inga nya noter behövdes i avsnittet.');return}
+  if(ce.notes.length+additions.length>CHART_LIMIT){studioMessage('För många noter i fyllningen.');return}
+  if(ceCommit([...ce.notes,...additions],additions))studioMessage('{0} noter fylldes i.',additions.length)
+}
+function studioFinishTool(d){
+  if(d.tool==='paste'){
+    if(!d.moved&&d.cell){ce.cursor=d.cell.t;cePasteNotes();ce.tool='paste'}return
+  }
+  if(d.tool==='fill'){
+    if(d.moved&&d.box){const {a,b,lo,hi}=d.box;studioFillBeat(a,b,lo,hi)}
+    else if(d.cell){const seconds=Math.max(.1,Math.min(game.dur,Number($('studioFillDuration').value)||15));studioFillBeat(d.cell.t,d.cell.t+seconds,d.cell.ins,d.cell.ins)}
+    return
+  }
+  const picked=d.moved?d.box?.notes||[]:d.note?[d.note]:[];
+  ceSelectNotes(picked);
+  if(d.tool==='copy'){if(picked.length)ceCopyNotes()}
+  else if(d.tool==='delete'&&picked.length)ceDeleteNotes()
+}
 // Project and playback bindings. Shared editor bindings live in studio-core.js.
 $('studioAudioButton').onclick=()=>$('studioAudioFile').click();
 $('studioChartButton').onclick=()=>$('studioChartFile').click();
 $('studioAudioFile').onchange=e=>{const f=e.target.files?.[0];e.target.value='';studioLoadAudio(f)};
 $('studioChartFile').onchange=e=>{const f=e.target.files?.[0];e.target.value='';studioLoadChart(f)};
 $('studioTitle').onchange=e=>{game.song=e.target.value.trim()||T('Namnlöst notark');ce.dirty=true;ceSync()};
-$('studioDuration').onchange=e=>{if(game.buf)return;try{const d=studioDuration(+e.target.value);if(ce.notes.some(n=>n.t>=d))throw Error(T('Längden är kortare än den sista noten.'));ceStop();game.dur=d;studioImportedDuration=null;ce.span=ceLimitSpan(ce.span);ce.start=ceBoundStart(ce.start);ce.cursor=Math.min(d,ce.cursor);ceSetRange(ce.a,ce.b);ceSyncZoom();studioDensity=null;ce.dirty=true;ceSync();ceDraw()}catch(e){ceSync();studioMessage('Kunde inte läsa filen: {0}',e.message||e)}};
+$('studioDuration').onchange=e=>{if(game.buf)return;try{const d=studioDuration(+e.target.value);if(!studioAllNotesFit(d))throw Error(T('Längden är kortare än den sista noten.'));ceStop();game.dur=d;studioImportedDuration=null;ce.span=ceLimitSpan(ce.span);ce.start=ceBoundStart(ce.start);ce.cursor=Math.min(d,ce.cursor);ceSetRange(ce.a,ce.b);ceSyncZoom();studioDensity=null;ce.dirty=true;ceSync();ceDraw()}catch(e){ceSync();studioMessage('Kunde inte läsa filen: {0}',e.message||e)}};
 $('studioCursor').onchange=e=>ceGo(Math.max(0,Math.min(game.dur,+e.target.value||0)));
 $('studioNew').onclick=()=>{if(!ce.busy&&studioReplaceAllowed()){studioResetChart([],{title:T('Namnlöst notark'),duration:120,beat:.5,offset:0,diff:'hard',dirty:false});studioMessage('Ny tom chart.')}};
+for(const b of document.querySelectorAll('[data-level]'))b.onclick=()=>studioSwitchLevel(b.dataset.level);
+$('studioDiff').onchange=e=>studioSwitchLevel(e.target.value);
+$('studioGenerateLevel').onclick=studioGenerateCurrent;
+for(const b of document.querySelectorAll('[data-tool]'))b.onclick=()=>studioTool(b.dataset.tool);
+$('studioLeft').onclick=()=>{$('chartedit').classList.toggle('left-collapsed');$('studioLeft').setAttribute('aria-expanded',String(!$('chartedit').classList.contains('left-collapsed')));requestAnimationFrame(ceDraw)};
+$('studioRight').onclick=()=>{$('chartedit').classList.toggle('right-collapsed');$('studioRight').setAttribute('aria-expanded',String(!$('chartedit').classList.contains('right-collapsed')));requestAnimationFrame(ceDraw)};
 $('studioDemo').onclick=studioDemo;$('studioAnalyze').onclick=()=>studioAnalyze(true);$('studioAnalyzeOnly').onclick=()=>studioAnalyze(false);
 $('studioAlign').onclick=studioAlign;$('ceSave').onclick=studioSave;$('studioRestore').onclick=studioRestoreDraft;
 $('studioZoomIn').onclick=()=>ceZoomAt(ce.span/1.35);$('studioZoomOut').onclick=()=>ceZoomAt(ce.span*1.35);
 $('ceTestRange').onclick=()=>studioPlay(ce.a,ce.b,$('ceLoop').checked);$('ceTestAll').onclick=()=>studioPlay(0,game.dur,$('ceLoop').checked);
 $('studioVolume').oninput=e=>{S.mix.music=+e.target.value;if(ce.bus)ce.bus.gain.value=S.mix.music};
 $('studioLang').onclick=()=>{S.lang=S.lang==='sv'?'en':'sv';studioSet('lang',S.lang);studioApplyLang()};
-$('ceBack').onclick=()=>{if(studioReplaceAllowed()){ce.dirty=false;ceStop();location.href='./'}};
+$('ceBack').onclick=()=>{if(studioReplaceAllowed()){ce.dirty=false;ceStop();location.href='index.html'}};
+document.querySelector('.brand')?.addEventListener('click',e=>{e.preventDefault();$('ceBack').click()});
+window.__bbBack=()=>{$('ceBack').click();return 1};window.__bbPause=()=>ceStop();
 $('studioWave').addEventListener('pointerdown',e=>{if(ce.busy)return;e.preventDefault();studioWaveDrag=e.pointerId;try{$('studioWave').setPointerCapture(e.pointerId)}catch{}studioWaveSeek(e)});
 $('studioWave').addEventListener('pointermove',e=>{if(e.pointerId===studioWaveDrag)studioWaveSeek(e)});
 for(const type of ['pointerup','pointercancel','lostpointercapture'])$('studioWave').addEventListener(type,e=>{if(e.pointerId===studioWaveDrag)studioWaveDrag=null});
 addEventListener('beforeunload',e=>{if(ce.dirty){e.preventDefault();e.returnValue=''}});
 if(typeof ResizeObserver==='function'){const ob=new ResizeObserver(()=>studioDrawOverview());ob.observe($('studioWave'))}
-game.song=T('Namnlöst notark');studioResetView();studioApplyLang();requestAnimationFrame(studioTick);
+game.song=T('Namnlöst notark');ce.charts={[S.diff]:ce.notes};ce.tool='select';studioResetView();studioApplyLang();requestAnimationFrame(studioTick);
 if('serviceWorker'in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
