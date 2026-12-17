@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark"><meta name="description" content="Create and edit Beat Blobs drum charts locally with AI analysis, a full-size note grid and MIDI export.">
+<title>Beat Blobs · Chart Studio</title>
+<link rel="icon" href="icons/favicon.ico"><link rel="stylesheet" href="studio.css?v=1.1.52">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="./" aria-label="Beat Blobs"><img src="icons/icon-192.png" alt="" width="34" height="34"><span>BEAT BLOBS <small>CHART STUDIO</small></span></a>
+  <div class="top-actions"><button id="studioLang" class="quiet" type="button" aria-label="Change language">SV</button><button id="ceBack" class="quiet" data-t="Till spelet">Play game</button><button id="ceExport" class="primary" data-t="Exportera .bbchart">Export .bbchart</button><button id="ceMidi" class="quiet" data-t="Exportera MIDI">Export MIDI</button></div>
+</header>
+<main id="chartedit" class="workspace">
+  <aside class="sidebar project-sidebar">
+    <section class="pane">
+      <h2 data-t="Projekt">Project</h2>
+      <label data-t-label="Låtnamn"><span data-t="Låtnamn">Song title</span><input id="studioTitle" maxlength="160" value="Untitled chart" autocomplete="off"></label>
+      <div class="source" id="studioAudioName">No audio loaded</div>
+      <div class="split"><button id="studioAudioButton" class="primary" data-t="Öppna ljudfil">Open audio</button><button id="studioChartButton" data-t="Öppna noter">Open chart</button></div>
+      <input id="studioAudioFile" type="file" accept="audio/*,.mp3,.wav,.ogg,.m4a,.flac,.aac" hidden>
+      <input id="studioChartFile" type="file" accept=".bbchart,.mid,.midi,.chart,application/json,audio/midi" hidden>
+      <div class="split"><label><span data-t="Längd (s)">Duration (s)</span><input id="studioDuration" type="number" min="0.5" max="7200" step="0.001" value="120"></label><label><span data-t="Position (s)">Position (s)</span><input id="studioCursor" type="number" min="0" max="120" step="0.001" value="0"></label></div>
+      <div class="split"><button id="studioNew" data-t="Nytt tomt notark">New blank chart</button><button id="studioDemo" data-t="Öppna demo">Open demo</button></div>
+    </section>
+    <section class="pane">
+      <h2 data-t="Trumanalys">Drum analysis</h2>
+      <label><span data-t="Motor">Engine</span><select id="studioEngine"><option value="ai">ADTOF AI</option><option value="classic" data-t="Klassisk (snabb)">Classic (fast)</option></select></label>
+      <label><span data-t="Svårighetsgrad">Difficulty</span><select id="studioDiff"><option value="veryeasy" data-t="Mycket lätt">Very easy</option><option value="easy" data-t="Lätt">Easy</option><option value="medium" data-t="Mellan">Medium</option><option value="adv" data-t="Svår">Hard</option><option value="hard" selected>Expert</option></select></label>
+      <label><span data-t="Tolkning">Interpretation</span><select id="studioProfile"><option value="accurate">Accurate</option><option value="arcade">Arcade</option></select></label>
+      <button id="studioAnalyze" class="primary wide" data-t="Analysera & skapa noter">Analyze & generate chart</button>
+      <button id="studioAnalyzeOnly" class="wide" data-t="Analysera utan att ersätta noter">Analyze without replacing notes</button>
+      <div id="studioAnalysisStatus" class="muted" role="status" aria-live="polite"></div><progress id="studioProgress" max="100" value="0" hidden></progress>
+      <button id="studioAlign" class="wide" data-t="Justera noter mot ljudet">Align chart to audio</button>
+      <p class="tiny"><a href="adtof/LICENSE-ADTOF.txt" target="_blank" rel="noopener">ADTOF · CC BY-NC-SA 4.0</a></p>
+    </section>
+    <section class="pane">
+      <h2 data-t="Lokalt utkast">Local draft</h2>
+      <div class="split"><button id="ceSave" data-t="Spara utkast">Save draft</button><button id="studioRestore" data-t="Öppna utkast">Restore draft</button></div>
+      <p class="muted tiny" data-t="Bara notdata sparas i webbläsaren. Exportera notarket för en permanent kopia.">Only chart data is stored in this browser. Export the chart for a permanent copy.</p>
+    </section>
+  </aside>
+  <section class="editor-main">
+    <div class="editor-head">
+      <div><h1 data-t="Noteditor">Chart editor</h1><p id="ceSong">Untitled chart · 0 notes</p></div>
+      <div class="history"><button id="ceUndo" data-t="Ångra">Undo</button><button id="ceRedo" data-t="Gör om">Redo</button></div>
+    </div>
+    <div class="transport">
+      <button id="cePlay" class="primary" data-t="Spela upp">Listen</button>
+      <button id="cePrev" title="Previous window" aria-label="Previous window">‹</button><button id="ceNext" title="Next window" aria-label="Next window">›</button>
+      <output id="ceClock">0:00 / 2:00</output>
+      <label class="inline"><input id="ceLoop" type="checkbox">Loop</label>
+      <label class="inline"><input id="studioClicks" type="checkbox"><span data-t="Notljud">Note sounds</span></label>
+      <label class="inline volume"><span data-t="Volym">Volume</span><input id="studioVolume" type="range" min="0" max="1" step=".05" value=".8" aria-label="Volume"></label>
+      <select id="ceLaneView" aria-label="Visible lanes"><option value="all" data-t="8 banor">8 lanes</option><option value="low">1–4</option><option value="high">5–8</option></select>
+    </div>
+    <div class="tool-row">
+      <div class="mode-group"><button id="cePanMode" aria-pressed="false" data-t="Flytta vy">Pan</button><button id="ceSelectMode" aria-pressed="false" data-t="Markera">Select</button></div>
+      <div class="edit-group"><button id="ceNoteCopy" data-t="Kopiera">Copy</button><button id="ceNoteCut" data-t="Klipp ut">Cut</button><button id="ceNotePaste" data-t="Klistra in">Paste</button><button id="ceNoteDelete" data-t="Radera">Delete</button></div>
+      <div class="zoom-row"><button id="studioZoomOut" title="Zoom out" aria-label="Zoom out">−</button><button id="studioZoomIn" title="Zoom in" aria-label="Zoom in">+</button></div>
+    </div>
+    <canvas id="ceGrid" aria-label="Note grid"></canvas>
+    <div class="overview">
+      <div class="overview-head"><span data-t="Låtöversikt">Song overview</span><span id="studioViewLabel">0:00 – 0:04</span></div>
+      <canvas id="studioWave" aria-label="Song overview"></canvas>
+      <input id="ceSeek" type="range" min="0" max="116" step=".001" value="0" aria-label="Song position">
+    </div>
+    <div id="ceStatus" class="status" role="status" aria-live="polite"></div>
+  </section>
+  <aside class="sidebar edit-sidebar">
+    <section class="pane">
+      <h2 data-t="Rutnät">Grid</h2>
+      <div class="split"><label><span>Snap</span><select id="ceSnap"><option value="0">Free</option><option value="2">1/2</option><option value="4">1/4</option><option value="8">1/8</option><option value="16" selected>1/16</option><option value="32">1/32</option><option value="64">1/64</option></select></label><label><span>Zoom</span><select id="ceZoom"><option value="0.0625" data-t="1/4 slag">1/4 beat</option><option value="0.125" data-t="1/2 slag">1/2 beat</option><option value="0.25" data-t="1 slag">1 beat</option><option value="0.5" data-t="1/2 takt">1/2 bar</option><option value="1" data-t="1 takt">1 bar</option><option value="2" selected data-t="2 takter">2 bars</option><option value="4" data-t="4 takter">4 bars</option><option value="8" data-t="8 takter">8 bars</option><option value="16" data-t="16 takter">16 bars</option><option value="32" data-t="32 takter">32 bars</option><option value="custom" id="ceZoomCustom" hidden>Custom</option></select></label></div>
+      <div class="split"><label>BPM<input id="ceBpm" type="number" min="30" max="400" step=".1" value="120"></label><label><span data-t="Taktstart (s)">Beat offset (s)</span><input id="ceOffset" type="number" min="0" step=".001" value="0"></label></div>
+    </section>
+    <section class="pane">
+      <h2 data-t="Avsnitt">Section</h2>
+      <div class="split"><label><span data-t="Start (s)">Start (s)</span><input id="ceA" type="number" min="0" step=".001" value="0"></label><label><span data-t="Slut (s)">End (s)</span><input id="ceB" type="number" min="0" step=".001" value="4"></label></div>
+      <div class="split"><button id="ceWindow" data-t="Synligt avsnitt">Visible range</button><button id="ceAll" data-t="Hela låten">Whole song</button></div>
+      <div class="split"><button id="ceCopy" data-t="Kopiera avsnitt">Copy range</button><button id="cePaste" data-t="Ersätt vid markören">Replace at cursor</button></div>
+      <div class="split"><button id="ceDelete" data-t="Radera avsnitt">Delete range</button><button id="ceQuantize" data-t="Kvantisera">Quantize</button></div>
+      <label><span data-t="Bygg om från analys">Rebuild from analysis</span><select id="ceDiff"><option value="veryeasy" data-t="Mycket lätt">Very easy</option><option value="easy" data-t="Lätt">Easy</option><option value="medium" data-t="Mellan">Medium</option><option value="adv" data-t="Svår">Hard</option><option value="hard" selected>Expert</option></select></label>
+      <button id="ceRestore" class="wide" data-t="Ersätt avsnitt">Replace range</button>
+      <div class="split"><button id="ceTestRange" data-t="Lyssna på avsnitt">Play range</button><button id="ceTestAll" data-t="Lyssna på hela låten">Play full</button></div>
+    </section>
+    <section class="pane">
+      <h2 data-t="Notstatistik">Note statistics</h2>
+      <div id="studioStats" class="stats"></div>
+    </section>
+    <section class="pane shortcuts">
+      <h2 data-t="Kontroller">Controls</h2>
+      <p data-t="Dubbeltryck: växla not. Långtryck: markera. Dra tom yta: flytta vy.">Double-click: toggle note. Hold: select. Drag empty space: pan.</p>
+      <p data-t="Mushjul eller nyp: zooma. Shift + hjul: flytta vy.">Wheel or pinch: zoom. Shift + wheel: pan.</p>
+      <p><kbd>Space</kbd> <span data-t="Spela/stoppa">Play/stop</span> · <kbd>Ctrl/⌘ Z</kbd> <span data-t="Ångra">Undo</span></p>
+      <p><kbd>Ctrl/⌘ C</kbd> <kbd>X</kbd> <kbd>V</kbd> · <kbd>Del</kbd></p>
+    </section>
+  </aside>
+</main>
+<footer class="footer"><span data-t="All ljudanalys sker lokalt. Inget ljud laddas upp.">All audio analysis runs locally. No audio is uploaded.</span><span>Beat Blobs · 1.1.52</span></footer>
+<script src="studio-host.js?v=1.1.52"></script>
+<script src="adtof/engine.js"></script>
+<script src="studio-core.js?v=1.1.52"></script>
+<script src="studio-app.js?v=1.1.52"></script>
+</body></html>

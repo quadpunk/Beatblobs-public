@@ -3,6 +3,7 @@ from pathlib import Path
 import re
 import sys
 import json
+import subprocess
 
 root = Path(__file__).resolve().parents[1]
 web = root / "app/src/main/assets/www"
@@ -32,6 +33,13 @@ if (web / "adtof").exists():
     for path in ("engine.js", "adtof-f16.json", "LICENSE-ADTOF.txt"):
         if not (web / "adtof" / path).is_file():
             problems.append("Incomplete ADTOF component: " + path)
+if (web / "editor.html").exists():
+    studio = (web / "editor.html").read_text(encoding="utf-8")
+    for asset in ("editor.html", "studio.css", "studio-host.js", "studio-core.js", "studio-app.js"):
+        if not (web / asset).is_file() or asset not in json.loads(m.group(1)):
+            problems.append("Missing Studio asset: " + asset)
+    if subprocess.run([sys.executable, str(root / "tools/sync-studio.py"), "--check"], cwd=root).returncode:
+        problems.append("Shared Studio code is out of sync")
 if problems:
     print("Public checks failed:\n- " + "\n- ".join(problems), file=sys.stderr)
     sys.exit(1)
