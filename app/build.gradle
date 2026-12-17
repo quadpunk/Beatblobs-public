@@ -2,6 +2,16 @@ plugins {
     id 'com.android.application'
 }
 
+// The release key is supplied by the publisher outside the source tree.
+// No credentials are committed. Local debug builds remain unchanged.
+def signingStore = System.getenv('BB_SIGNING_STORE_FILE')
+def signingPassword = System.getenv('BB_SIGNING_PASSWORD')
+def signingReady = signingStore && signingPassword && file(signingStore).isFile()
+def requireSigning = project.findProperty('bbRequireSigning')?.toString() == 'true'
+if (requireSigning && !signingReady) {
+    throw new GradleException('Release signing is required. Set BB_SIGNING_STORE_FILE and BB_SIGNING_PASSWORD.')
+}
+
 android {
     namespace 'se.beatblobs.app'
     compileSdk 34
@@ -10,13 +20,28 @@ android {
         applicationId 'se.beatblobs.app.community'
         minSdk 26
         targetSdk 34
-        versionCode 38
-        versionName '1.1.36-public'
+        versionCode 44
+        versionName '1.1.42-public'
+    }
+
+    signingConfigs {
+        if (signingReady) {
+            publisherRelease {
+                storeFile file(signingStore)
+                storeType 'PKCS12'
+                storePassword signingPassword
+                keyAlias 'beatblobs'
+                keyPassword signingPassword
+            }
+        }
     }
 
     buildTypes {
         release {
             minifyEnabled false
+            if (signingReady) {
+                signingConfig signingConfigs.publisherRelease
+            }
         }
     }
 

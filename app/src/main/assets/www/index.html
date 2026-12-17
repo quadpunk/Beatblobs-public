@@ -8,12 +8,12 @@
 <meta name="claude:search" content="Beat Blobs is a rhythm game in the style of Guitar Hero for finger drumming. You load your own songs, which an AI drum model turns into notes for kick, snare, clap, hi-hats, toms and crash, or pick practice tracks that teach basic beats step by step. Notes roll down a 3D highway with 4 or 8 lanes and you hit them on USB MIDI drum pads, keys or touch, while cute blob characters play along in a club, studio, beach or space scene.">
 <meta name="theme-color" content="#1b1140">
 <link rel="stylesheet" href="fonts/fonts.css">
-<link rel="manifest" href="manifest.webmanifest?v=1.1.36">
-<link rel="icon" href="icons/favicon.ico?v=1.1.36" sizes="16x16 32x32 48x48">
-<link rel="icon" type="image/png" sizes="16x16" href="icons/icon-16.png?v=1.1.36">
-<link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png?v=1.1.36">
-<link rel="icon" type="image/png" sizes="48x48" href="icons/icon-48.png?v=1.1.36">
-<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=1.1.36">
+<link rel="manifest" href="manifest.webmanifest?v=1.1.42">
+<link rel="icon" href="icons/favicon.ico?v=1.1.42" sizes="16x16 32x32 48x48">
+<link rel="icon" type="image/png" sizes="16x16" href="icons/icon-16.png?v=1.1.42">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png?v=1.1.42">
+<link rel="icon" type="image/png" sizes="48x48" href="icons/icon-48.png?v=1.1.42">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=1.1.42">
 <meta name="mobile-web-app-capable" content="yes">
 <style>
 :root{--bg:#1b1140;--ink:#fff8ec;--pink:#ff5fa2;--yel:#ffd23f;--cy:#3ee0d0;--pur:#a77bff;--panel:rgba(30,18,70,.86)}
@@ -141,13 +141,13 @@ body.adult[data-adult-style="metal"] #logo p{color:#d7d9da}
     <div class="startSetup"><div id="startLogo">BEAT BLOBS</div>
     <div class="seg" id="themeSeg"><button data-t="kids">Kids</button><button data-t="adult">Adult</button></div>
     <div class="adultThemePick" id="adultStyleStartBox" hidden><div class="lbl">Adult-tema</div><div class="seg" id="adultStyleStart"><button data-a="neon">Neon</button><button data-a="ibiza">Ibiza</button><button data-a="metal">Metal</button></div></div>
-    <button id="stContinue" class="cy" hidden>Fortsätt med nuvarande styrning</button>
+    <button id="stContinue" class="alt" hidden>Tillbaka</button>
     </div><div class="startPlay"><div id="startQ">Hur vill du spela?</div>
     <div class="startModes"><button id="stVirt" class="stBig alt"><b>Virtuellt</b><span>Spela direkt på pekskärmen</span></button>
-    <button id="stKey" class="stBig alt"><b>Tangentbord</b><span>Koppla egna tangenter till padsen</span></button>
+    <button id="stKey" class="stBig alt"><b>Tangentbord/Gamepad</b><span>Koppla tangenter eller handkontroll med tangentmappning</span></button>
     <button id="stMidi" class="stBig"><b>MIDI</b><span>Trumpads via USB-C, t.ex. Circuit Rhythm</span></button>
     </div><div class="small" id="stMsg"></div>
-    <div class="row" id="stMidiRow" hidden><button class="alt" id="stSaved">Använd mina sparade pads</button><button class="alt" id="stBack">Tillbaka</button></div>
+    <div class="row" id="stMidiRow" hidden><button class="alt" id="stSaved">Använd mina sparade pads</button><button class="alt" id="stBack" hidden>Tillbaka</button></div>
   </div></div>
 </div>
 <div id="menu" class="scr">
@@ -168,9 +168,8 @@ body.adult[data-adult-style="metal"] #logo p{color:#d7d9da}
     </div>
     <input type="file" id="file" accept="audio/*,.mp3,.wav,.ogg,.opus,.m4a,.flac,.zip,.sng,.chart,.mid,.midi,.ini" multiple hidden>
     </div><div class="menuOptions"><div class="lbl">Svårighet</div>
-    <div class="seg" id="diffSeg"><button data-d="easy">Lätt</button><button data-d="medium">Mellan</button><button data-d="adv">Svår</button><button data-d="hard">Expert</button></div>
+    <div class="seg" id="diffSeg"><button data-d="veryeasy">Mycket lätt</button><button data-d="easy">Lätt</button><button data-d="medium">Mellan</button><button data-d="adv">Svår</button><button data-d="hard">Expert</button></div>
     <div id="diffHint"></div>
-    <div class="seg" id="modeSeg"><button data-m="0">Öva (kan inte förlora)</button><button data-m="1">Utmaning</button></div>
     <div class="lbl">Antal pads</div>
     <div class="seg" id="laneSeg"><button data-n="4">4 pads</button><button data-n="8">8 pads</button></div>
     <div class="row">
@@ -276,9 +275,9 @@ body.adult[data-adult-style="metal"] #logo p{color:#d7d9da}
   <div class="panel">
     <div class="songDetails"><h2 id="songT">Låt</h2>
     <div class="small" id="songInfo"></div>
-    </div><div class="menuTabs" role="tablist" aria-label="Menyflikar" style="--tabs:3"><button class="sel" type="button" role="tab" data-menu-tab="play" aria-selected="true" aria-controls="song-page-play" id="song-tab-play">Spela</button><button type="button" role="tab" data-menu-tab="notes" aria-selected="false" aria-controls="song-page-notes" id="song-tab-notes">Noter</button><button type="button" role="tab" data-menu-tab="section" aria-selected="false" aria-controls="song-page-section" id="song-tab-section">Avsnitt</button></div><div class="tabPage" data-menu-page="play" id="song-page-play" role="tabpanel" aria-labelledby="song-tab-play"><div class="optionGroup"><div><div class="lbl">Svårighet</div><div class="seg" id="songDiffSeg" role="group" aria-label="Svårighet"><button type="button" data-d="easy">Lätt</button><button type="button" data-d="medium">Mellan</button><button type="button" data-d="adv">Svår</button><button type="button" data-d="hard">Expert</button></div><div class="small" id="songDiffHint" style="margin-top:4px"></div></div>
+    </div><div class="menuTabs" role="tablist" aria-label="Menyflikar" style="--tabs:3"><button class="sel" type="button" role="tab" data-menu-tab="play" aria-selected="true" aria-controls="song-page-play" id="song-tab-play">Spela</button><button type="button" role="tab" data-menu-tab="notes" aria-selected="false" aria-controls="song-page-notes" id="song-tab-notes">Noter</button><button type="button" role="tab" data-menu-tab="section" aria-selected="false" aria-controls="song-page-section" id="song-tab-section">Avsnitt</button></div><div class="tabPage" data-menu-page="play" id="song-page-play" role="tabpanel" aria-labelledby="song-tab-play"><div class="optionGroup"><div><div class="lbl">Svårighet</div><div class="seg" id="songDiffSeg" role="group" aria-label="Svårighet"><button type="button" data-d="veryeasy">Mycket lätt</button><button type="button" data-d="easy">Lätt</button><button type="button" data-d="medium">Mellan</button><button type="button" data-d="adv">Svår</button><button type="button" data-d="hard">Expert</button></div><div class="small" id="songDiffHint" style="margin-top:4px"></div></div>
     <div><div class="lbl">Timing:</div><div class="seg" id="songTimingSeg" role="group" aria-label="Timing"><button type="button" data-hit="line">På linjen</button><button type="button" data-hit="pads">På padsen</button></div><div class="small" id="timingHint" style="margin-top:4px"></div></div>
-    </div><div class="optionGroup"><div class="lbl">Trumläge</div>
+    </div><div class="optionGroup"><div class="playModeGroup"><div class="lbl">Spelläge</div><div class="seg" id="songModeSeg" role="group" aria-label="Spelläge"><button type="button" data-m="0">No Fail</button><button type="button" data-m="1">Utmaning</button></div><div class="small playModeHint" id="songModeHint"></div></div><div class="lbl">Trumläge</div>
     <div class="seg" id="drumSeg"><button data-v="song">Låtens trummor</button><button data-v="samples">Samples</button><button data-v="custom">Egna samples</button></div>
     <div class="small" id="drumInfo"></div>
     <button class="alt" id="bSongSamples" hidden>Redigera egna samples</button>
@@ -287,7 +286,7 @@ body.adult[data-adult-style="metal"] #logo p{color:#d7d9da}
     <div class="seg" id="chartSeg"><button data-c="auto">Automatiska</button><button data-c="mine">Mina noter</button></div>
     <div class="seg" id="cmodeSeg"><button data-k="accurate">Accurate</button><button data-k="arcade">Arcade</button></div>
     <div class="small" id="cmodeHint"></div>
-    </div><div class="optionGroup"><button class="alt" id="bImp" style="width:100%;margin-top:6px">Importera trumnoter (MIDI eller Clone Hero-chart)</button><input type="file" id="impFile" accept=".mid,.midi,.chart" hidden>
+    <button class="cy" id="bChartEdit">Öppna noteditor</button><div class="small">Ändra en kopia av analysen eller Mina noter.</div></div><div class="optionGroup"><button class="alt" id="bImp" style="width:100%;margin-top:6px">Importera notfil (Beat Blobs, MIDI eller .chart)</button><input type="file" id="impFile" accept=".bbchart,.mid,.midi,.chart" hidden><div class="row"><button class="alt" id="bChartExport">Exportera .bbchart</button><button class="alt" id="bChartMidi">Exportera MIDI</button></div><div class="small">Hela notarket utan ljudfil.</div>
     <div class="small" id="impInfo"></div>
     </div></div><div class="tabPage" data-menu-page="section" id="song-page-section" role="tabpanel" aria-labelledby="song-tab-section" hidden=""><div class="optionGroup wide"><div class="lbl">Del av låten</div>
     <canvas id="segCv"></canvas>
@@ -303,6 +302,7 @@ body.adult[data-adult-style="metal"] #logo p{color:#d7d9da}
 
 <style>
 #extra .panel,#achievements .panel{width:min(650px,100%);display:flex;flex-direction:column;gap:12px}
+.playModeGroup{display:grid;gap:4px;min-width:0}.playModeGroup .lbl{margin:0}.playModeHint{line-height:1.25;color:var(--ink)}.playModeGroup .seg button{font-size:clamp(11px,2.4vw,14px)}.playModeGroup .seg button:disabled{opacity:.55}.playModeGroup .seg button.sel:disabled{opacity:1}
 .extraChoices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
 .extraChoices button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:4px;padding:12px;min-height:84px}
 .extraChoices button span{font-size:13px;font-weight:400;line-height:1.35;opacity:.85}.extraChoices button .extraBonus{font-weight:700;color:var(--cy);opacity:1}.extraChoices button[data-extra="nofail"] .extraBonus{color:var(--pink)}
@@ -326,20 +326,159 @@ body.adult .extraChoices button.sel{background:rgba(62,240,255,.16);outline:2px 
 <div id="extra" class="scr">
   <div class="panel">
     <h2>Extra modes</h2>
-    <div class="small">Välj ett spelläge. Träningsresultat sparas separat från vanliga rekord.</div>
+    <div class="small">Välj ett extra läge. Rekord sparas separat.</div><div class="playModeGroup"><div class="lbl">Spelläge</div><div class="seg" id="extraModeSeg" role="group" aria-label="Spelläge"><button type="button" data-m="0">No Fail</button><button type="button" data-m="1">Utmaning</button></div><div class="small playModeHint" id="extraModeHint"></div></div>
     <div class="extraChoices" id="extraChoices">
       <button class="alt" data-extra="normal"><b>Standard</b><span>Använd spelets vanliga inställningar.</span></button>
       <button class="alt" data-extra="auto"><b>Auto Practice</b><span class="extraBonus">+10 %</span><span>Hitta svåraste passagen och öva den i tre loopar på 85 % tempo.</span></button>
       <button class="alt" data-extra="timing"><b>Timing Trainer</b><span class="extraBonus">+10 %</span><span>Få direkt feedback i millisekunder efter varje träff.</span></button>
-      <button class="alt" data-extra="blind"><b>Blind Mode</b><span class="extraBonus">+20 %</span><span>Noterna försvinner strax innan de når träffytan.</span></button>
-      <button class="alt" data-extra="nofail"><b>No Fail</b><span class="extraBonus">−20 %</span><span>Spela hela låten utan att kunna förlora, som Practice.</span></button>
+      <button class="alt" data-extra="blind"><b>Blind Mode</b><span class="extraBonus">+20 %</span><span>Noterna syns längre och försvinner först strax innan träffytan.</span></button>
       <button class="alt" data-extra="human"><b>Humanize</b><span class="extraBonus">+10 %</span><span>Små timingvariationer i noterna (±12 ms), utan att ändra ljudet eller dina sparade noter.</span></button>
       <button class="alt" data-extra="hold"><b>Hold Notes (experimentell)</b><span class="extraBonus">+20 %</span><span>Håll nere padden från notens början tills slutmarkeringen når träffytan. MIDI-pads måste sända Note Off när du släpper.</span></button>
       <button class="alt" data-extra="quick"><b>Quick Notes</b><span class="extraBonus">+20 %</span><span>Noterna rör sig 50 % snabbare, men låtens tempo och träfftiming är oförändrade.</span></button>
     </div>
-    <button id="bExtraBack">Klar</button>
+    <button id="bExtraBack">Tillbaka</button>
   </div>
 </div>
+<div id="chartedit" class="scr" data-ce-active="notes">
+  <div class="panel">
+    <div class="ceTitle"><div><h2>Noteditor</h2><div class="small" id="ceSong"></div></div><div class="ceHistory"><button class="alt" id="ceUndo">Ångra</button><button class="alt" id="ceRedo">Gör om</button></div></div>
+    <nav class="ceNav seg" aria-label="Noteditor">
+      <button type="button" class="sel" data-ce-tab="notes" aria-pressed="true">Noter</button>
+      <button type="button" data-ce-tab="grid" aria-pressed="false">Rutnät</button>
+      <button type="button" data-ce-tab="range" aria-pressed="false">Avsnitt</button>
+      <button type="button" data-ce-tab="actions" aria-pressed="false">Testa &amp; spara</button>
+    </nav>
+    <div class="ceMain">
+      <div class="ceTrack" data-ce-page="notes">
+        <div class="ceTransport"><button class="cy" id="cePlay">Spela upp</button><button class="alt" id="cePrev" aria-label="Föregående fönster">‹</button><button class="alt" id="ceNext" aria-label="Nästa fönster">›</button><span id="ceClock"></span><label class="ceCheck"><input type="checkbox" id="ceLoop">Loop</label><select id="ceLaneView" aria-label="Synliga banor"><option value="all">8 banor</option><option value="low">1–4</option><option value="high">5–8</option></select><button class="alt" id="cePanMode" aria-pressed="false">Flytta vy</button></div>
+        <canvas id="ceGrid" aria-label="Notrutnät"></canvas>
+        <input type="range" id="ceSeek" min="0" max="1" value="0" step="0.001" aria-label="Position i låten">
+      </div>
+      <div class="ceTools">
+        <div class="ceGroup" data-ce-page="grid">
+          <div class="lbl">Rutnät</div>
+          <div class="ceFields"><label>Snap<select id="ceSnap"><option value="0">Free</option><option value="2">1/2</option><option value="4">1/4</option><option value="8">1/8</option><option value="16" selected>1/16</option><option value="32">1/32</option></select></label><label>Zoom<select id="ceZoom"><option value="0.25">1 slag</option><option value="0.5">1/2 takt</option><option value="1">1 takt</option><option value="2" selected>2 takter</option><option value="4">4 takter</option><option value="8">8 takter</option><option value="16">16 takter</option></select></label></div>
+          <div class="ceFields"><label>BPM<input id="ceBpm" type="number" min="30" max="400" step=".1"></label><label>Taktstart (s)<input id="ceOffset" type="number" step=".001" min="0"></label></div>
+          <div class="small">Tryck för att sätta eller ta bort en not. Dra en not för att flytta den. Scrolla eller dra tidslinjalen.</div>
+        </div>
+        <div class="ceGroup" data-ce-page="range">
+          <div class="lbl">Avsnitt</div>
+          <div class="ceFields"><label>Start (s)<input id="ceA" type="number" min="0" step=".001"></label><label>Slut (s)<input id="ceB" type="number" min="0" step=".001"></label></div>
+          <div class="ceButtons"><button class="alt" id="ceWindow">Synligt avsnitt</button><button class="alt" id="ceAll">Hela låten</button><button class="alt" id="ceCopy">Kopiera</button><button class="alt" id="cePaste">Ersätt vid markören</button><button class="alt" id="ceDelete">Radera avsnitt</button><button class="alt" id="ceQuantize">Kvantisera</button></div>
+          <div class="ceRebuild"><label>Bygg om från analys<select id="ceDiff"><option value="veryeasy">Mycket lätt</option><option value="easy">Lätt</option><option value="medium">Mellan</option><option value="adv">Svår</option><option value="hard">Expert</option></select></label><button class="alt" id="ceRestore">Ersätt avsnitt</button></div>
+        </div>
+      </div>
+    </div>
+    <div class="ceActions" data-ce-page="actions"><div class="ceFooter ceTestRow"><button class="alt" id="ceTestRange">Testa avsnitt</button><button class="alt" id="ceTestAll">Testa hela låten</button></div><div class="ceFooter"><button class="cy" id="ceSave">Spara som Mina noter</button><button class="alt" id="ceExport">Exportera .bbchart</button><button class="alt" id="ceMidi">Exportera MIDI</button></div></div>
+    <div class="small" id="ceStatus" role="status" aria-live="polite"></div>
+    <button class="alt" id="ceBack">Tillbaka</button>
+  </div>
+</div>
+<style>
+#chartedit .panel{width:min(1120px,100%);display:grid;gap:8px;background:var(--panel);min-width:0}
+#chartedit .ceTitle{display:flex;align-items:center;gap:8px;justify-content:space-between;text-align:left;min-width:0}
+#chartedit h2{margin:0;font-size:clamp(18px,3vw,27px)}#ceSong{max-width:60vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#chartedit button{min-height:32px;font-size:clamp(11px,1.9vw,14px);padding:5px 8px;line-height:1.15;letter-spacing:0}
+.ceHistory,.ceTransport,.ceFooter{display:flex;gap:5px;align-items:center}.ceHistory>*{white-space:nowrap}
+.ceMain{display:grid;gap:9px;min-width:0}.ceTrack{display:grid;gap:5px;min-width:0}.ceTools{display:grid;gap:6px;min-width:0}
+.ceTransport #ceClock{flex:1;text-align:center;font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ceCheck{display:flex;align-items:center;font-size:12px;gap:4px;white-space:nowrap}.ceCheck input{width:14px;height:14px}
+#ceGrid{position:static;inset:auto;display:block;width:100%;height:clamp(220px,39dvh,430px);background:#090d19;border:1px solid #616680;border-radius:8px;touch-action:none;cursor:crosshair}
+#ceSeek{margin:0;width:100%;height:18px}
+.ceGroup{min-width:0;display:grid;gap:5px;padding:7px;background:rgba(0,0,0,.24);border-radius:8px;text-align:left}
+.ceGroup .lbl{margin:0;font-size:12px;color:var(--cy);font-weight:700}
+.ceFields,.ceButtons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+.ceFields label,.ceRebuild label{display:grid;gap:2px;min-width:0;font-size:11px}
+.ceFields input,.ceFields select,.ceRebuild select{width:100%;min-width:0;margin:0;padding:4px 5px;font:inherit;font-size:13px;border:1px solid rgba(255,255,255,.25);border-radius:5px;background:#1f2337;color:white;min-height:28px}
+.ceRebuild{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:end;gap:5px}
+.ceGroup .small{font-size:11px;line-height:1.25}.ceFooter>*{flex:1;min-width:0}
+#ceStatus{font-size:12px;text-align:left;min-height:14px;overflow-wrap:anywhere}
+@media(orientation:landscape){.ceMain{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)}#ceGrid{height:clamp(160px,54dvh,440px)}.ceTools{align-content:start}}
+@media(orientation:portrait){.ceTools{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}.ceGroup{padding:5px;gap:4px}#chartedit .ceFooter button{font-size:11px}}
+@media(orientation:landscape) and (max-height:490px){#chartedit .panel{gap:4px;padding:8px}#chartedit button{min-height:25px;padding:4px;font-size:10px}.ceGroup{gap:3px;padding:5px}.ceGroup .small{font-size:10px}.ceFields input,.ceFields select,.ceRebuild select{min-height:21px;padding:2px;font-size:11px}#ceGrid{height:clamp(145px,53dvh,240px)}#ceStatus{min-height:10px;font-size:10px}}
+
+/* Chart editor: full editor on wide screens, focused pages on compact touch displays. */
+#chartedit .ceNav{display:none}
+#chartedit .ceActions{display:grid;gap:8px;min-width:0}
+#chartedit #ceLaneView{font-family:inherit;font-weight:600;font-size:12px;line-height:1.1;min-width:60px;min-height:32px;padding:4px 5px}
+#chartedit #cePanMode[aria-pressed="true"]{border:2px solid #3ee0d0;box-shadow:0 0 12px rgba(62,240,255,.55);color:#c8f9ff;background:#18364b}
+#chartedit #ceGrid{min-width:0;min-height:0;box-sizing:border-box}
+#chartedit #ceStatus:empty{display:none}
+@media (max-width:850px), (max-height:590px){
+ #chartedit.scr.hasMenuBack{padding:max(7px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(53px,calc(env(safe-area-inset-bottom) + 52px)) max(8px,env(safe-area-inset-left))!important}
+ #chartedit.scr>.panel{width:100%;height:100%;padding:8px!important;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;gap:5px;align-items:stretch;min-height:0;min-width:0}
+ #chartedit .ceTitle{gap:4px}
+ #chartedit h2{font-size:clamp(15px,4.2vw,21px);line-height:1.04;letter-spacing:.02em}
+ #chartedit #ceSong{font-size:11px;max-width:46vw;line-height:1.15}
+ #chartedit .ceHistory{gap:4px}
+ #chartedit button,#chartedit #ceLaneView{min-height:40px;padding:4px 7px;font-size:12px;line-height:1.1}
+ #chartedit .ceHistory button{min-width:42px}
+ #chartedit .ceNav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:2px;gap:2px}
+ #chartedit .ceNav button{min-height:39px;font-size:12px;letter-spacing:0;padding:3px;white-space:normal}
+ #chartedit .ceMain,#chartedit .ceTools{display:contents}
+ #chartedit [data-ce-page]{display:none}
+ #chartedit[data-ce-active="notes"] [data-ce-page="notes"],
+ #chartedit[data-ce-active="grid"] [data-ce-page="grid"],
+ #chartedit[data-ce-active="range"] [data-ce-page="range"],
+ #chartedit[data-ce-active="actions"] [data-ce-page="actions"]{display:grid;min-height:0;min-width:0}
+ #chartedit .ceTrack{grid-template-rows:auto minmax(0,1fr) 25px;gap:5px}
+ #chartedit .ceTransport{display:grid;grid-template-columns:minmax(42px,1fr) 38px 38px minmax(58px,1.1fr) auto;gap:4px}
+ #chartedit .ceTransport #ceClock{font-size:11px;line-height:1.1}
+ #chartedit #ceLaneView{grid-column:1/4;max-width:none;width:100%}
+ #chartedit #cePanMode{grid-column:4/6}
+ #chartedit .ceCheck{min-height:36px;font-size:11px}
+ #chartedit .ceCheck input{height:20px;width:20px;margin:0}
+ #chartedit #ceGrid{height:100%;width:100%;min-height:0;min-width:0;display:block}
+ #chartedit #ceSeek{height:25px;margin:0;touch-action:pan-x}
+ #chartedit .ceGroup{align-content:start;gap:7px;padding:8px}
+ #chartedit .ceFields input,#chartedit .ceFields select,#chartedit .ceRebuild select{min-height:40px;padding:4px 6px;font-size:16px}
+ #chartedit .ceFields label,#chartedit .ceRebuild label{font-size:12px}
+ #chartedit .ceGroup .small{font-size:12px;line-height:1.25}
+ #chartedit .ceActions{align-content:start;gap:8px}
+ #chartedit .ceActions .ceFooter{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ #chartedit #ceSave{grid-column:1/-1}
+ #chartedit #ceStatus{font-size:11px;min-height:0;line-height:1.2;overflow-wrap:anywhere}
+ #chartedit .ceFooter button{min-height:44px}
+}
+@media (orientation:landscape) and (max-height:590px){
+ #chartedit.scr>.panel{padding:5px 7px!important;gap:4px}
+ #chartedit #ceSong{max-width:58vw}
+ #chartedit .ceNav button{min-height:34px}
+ #chartedit .ceHistory button{min-height:34px}
+ #chartedit .ceTrack{grid-template-columns:minmax(0,1fr) 116px;grid-template-rows:minmax(0,1fr) 22px;gap:4px}
+ #chartedit #ceGrid{grid-column:1;grid-row:1}
+ #chartedit #ceSeek{grid-column:1;grid-row:2;height:22px}
+ #chartedit .ceTransport{grid-column:2;grid-row:1/3;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto auto auto auto auto;gap:4px;align-content:start}
+ #chartedit .ceTransport button,#chartedit #ceLaneView{min-height:39px;font-size:11px;padding:3px 4px;min-width:0}
+ #chartedit #cePlay,#chartedit #ceClock,#chartedit #ceLaneView{grid-column:1/-1}
+ #chartedit #ceLaneView{grid-row:4}
+ #chartedit #cePanMode{grid-column:1;grid-row:5}
+ #chartedit .ceCheck{grid-column:2;grid-row:5;min-height:39px}
+ #chartedit .ceCheck input{width:17px;height:17px}
+ #chartedit .ceGroup{padding:5px;gap:5px}
+ #chartedit .ceFields input,#chartedit .ceFields select,#chartedit .ceRebuild select{min-height:34px;padding:3px;font-size:16px}
+ #chartedit .ceGroup .small{font-size:11px}
+ #chartedit [data-ce-page="grid"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #chartedit [data-ce-page="grid"]>.lbl,#chartedit [data-ce-page="grid"]>.small{grid-column:1/-1}
+ #chartedit [data-ce-page="range"]{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);grid-template-rows:auto auto minmax(0,1fr);align-content:start}
+ #chartedit [data-ce-page="range"]>.lbl{grid-column:1/-1}
+ #chartedit [data-ce-page="range"]>.ceFields{grid-column:1;grid-row:2}
+ #chartedit [data-ce-page="range"]>.ceRebuild{grid-column:1;grid-row:3;align-self:start}
+ #chartedit [data-ce-page="range"]>.ceButtons{grid-column:2;grid-row:2/4;align-content:start;gap:4px}
+ #chartedit [data-ce-page="range"] button{min-height:36px;font-size:11px;padding:3px}
+ #chartedit .ceActions .ceFooter:not(.ceTestRow){grid-template-columns:repeat(3,minmax(0,1fr))}
+ #chartedit .ceActions #ceSave{grid-column:auto}
+}
+@media (orientation:landscape) and (max-height:340px){
+ #chartedit.scr.hasMenuBack{padding-bottom:max(48px,calc(env(safe-area-inset-bottom) + 47px))!important}
+ #chartedit .ceTransport{gap:2px}
+ #chartedit .ceTransport button,#chartedit #ceLaneView,#chartedit .ceCheck{min-height:34px}
+ #chartedit .ceNav button,#chartedit .ceHistory button{min-height:30px}
+ #chartedit .ceGroup{padding:3px;gap:4px}
+ #chartedit [data-ce-page="range"] button{min-height:32px}
+}
+</style>
+
 <div id="achievements" class="scr">
   <div class="panel">
     <h2>Achievements</h2>
@@ -392,7 +531,7 @@ body.adult .statsCard{border-color:rgba(62,240,255,.23);border-radius:10px;backg
     <div class="statsHead"><h2 id="statsTitle">High scores</h2><button class="alt" id="bStatsBack">Tillbaka</button></div>
     <div class="statsIntro"><span class="small" id="statsIntro">Statistik sparas lokalt på din enhet.</span><button class="alt" id="bStatsAll" hidden>Alla låtar</button></div>
     <div class="statsFilters">
-      <label>Svårighet<select id="statsDiff"><option value="all">Alla</option><option value="easy">Lätt</option><option value="medium">Mellan</option><option value="adv">Svår</option><option value="hard">Expert</option></select></label>
+      <label>Svårighet<select id="statsDiff"><option value="all">Alla</option><option value="veryeasy">Mycket lätt</option><option value="easy">Lätt</option><option value="medium">Mellan</option><option value="adv">Svår</option><option value="hard">Expert</option></select></label>
       <label>Antal pads<select id="statsPads"><option value="all">Alla</option><option value="4">4 pads</option><option value="8">8 pads</option></select></label>
       <label>Spelläge<select id="statsMode"><option value="all">Alla</option><option value="practice">Öva</option><option value="challenge">Utmaning</option></select></label>
       <label>Noter<select id="statsChart"><option value="all">Alla</option><option value="auto">Automatiska</option><option value="mine">Mina noter</option></select></label>
@@ -536,7 +675,7 @@ body.adult #failNotice{font-family:"Segoe UI",Roboto,system-ui,sans-serif;font-s
 </div>
 
 <!-- PAUS -->
-<div id="pause" class="scr"><div class="panel" style="display:grid;gap:12px;width:min(360px,100%);text-align:center;max-height:100%;overflow:auto;touch-action:pan-y"><h2>Paus</h2><p id="pauseInfo" class="small" hidden role="status" style="margin:0"></p><button id="bRes">Fortsätt</button><button class="alt" id="bRestart">Börja om</button><button class="alt" id="bChangeDifficulty" aria-expanded="false" aria-controls="pauseDiffW">Byt svårighetsgrad</button><div id="pauseDiffW" hidden><div class="seg" id="pauseDiffSeg" role="group" aria-label="Svårighet"><button type="button" data-d="easy">Lätt</button><button type="button" data-d="medium">Mellan</button><button type="button" data-d="adv">Svår</button><button type="button" data-d="hard">Expert</button></div><div class="small" id="pauseDiffHint" style="margin-top:6px"></div></div><button class="alt" id="bEndNow">Avsluta och visa resultat</button><button class="alt" id="bQuit">Till menyn</button></div></div>
+<div id="pause" class="scr"><div class="panel" style="display:grid;gap:12px;width:min(360px,100%);text-align:center;max-height:100%;overflow:auto;touch-action:pan-y"><h2>Paus</h2><p id="pauseInfo" class="small" hidden role="status" style="margin:0"></p><button id="bRes">Fortsätt</button><button class="alt" id="bRestart">Börja om</button><button class="alt" id="bChangeDifficulty" aria-expanded="false" aria-controls="pauseDiffW">Byt svårighetsgrad</button><div id="pauseDiffW" hidden><div class="seg" id="pauseDiffSeg" role="group" aria-label="Svårighet"><button type="button" data-d="veryeasy">Mycket lätt</button><button type="button" data-d="easy">Lätt</button><button type="button" data-d="medium">Mellan</button><button type="button" data-d="adv">Svår</button><button type="button" data-d="hard">Expert</button></div><div class="small" id="pauseDiffHint" style="margin-top:6px"></div></div><button class="alt" id="bEndNow">Avsluta och visa resultat</button><button class="alt" id="bQuit">Till menyn</button></div></div>
 
 <!-- RESULTAT -->
 <style>
@@ -573,7 +712,7 @@ body.adult #failNotice{font-family:"Segoe UI",Roboto,system-ui,sans-serif;font-s
     <div id="resFix" hidden><span id="resFixT"></span> <button class="alt" id="bResFix">Justera</button></div>
     <button class="alt" id="bRetryRec" hidden>Försök spara igen</button>
     <button class="alt" id="bResStats" hidden>Låtstatistik</button>
-    <div class="row"><button id="bAgain">Spela igen</button><button class="alt" id="bMenu2">Meny</button></div>
+    <div class="row"><button id="bAgain">Spela igen</button><button class="alt" id="bMenu2">Tillbaka</button></div>
   </div>
 </div>
 
@@ -650,7 +789,7 @@ input[type=range]{width:100%;height:32px;accent-color:var(--yel)}
     </div></div><div class="tabPage" data-menu-page="info" id="set-page-info" role="tabpanel" aria-labelledby="set-tab-info" hidden=""><div class="optionGroup wide"><div class="small" id="buildInfo" style="opacity:.6"></div>
     <p class="small" style="margin:14px 0">AI-motorn ADTOF av M. Zehren, M. Alunno och P. Bientinesi (CC BY-NC-SA 4.0), med vikter via ADTOF-pytorch (X. Riley), är en separat icke-kommersiell komponent. Spelets övriga egenutvecklade kod har MIT-licens.</p>
     <p class="small" style="margin:0 0 14px">Riktiga grooves och mönsterbiblioteket kommer från Groove MIDI Dataset av Google LLC (CC BY 4.0, Gillick m.fl. 2019).</p>
-    </div></div><button id="bSetBack" style="width:100%">Klar</button>
+    </div></div><button id="bSetBack" style="width:100%">Tillbaka</button>
   </div>
 </div>
 
@@ -692,7 +831,7 @@ input[type=range]{width:100%;height:32px;accent-color:var(--yel)}
     <div id="wizCells"></div>
     <div id="wizMsg"></div>
     <div class="row"><button class="alt" id="wizSkip">Hoppa över</button><button class="alt" id="wizUndo">Ångra senaste</button><button class="alt" id="wizRedo">Börja om</button><button id="wizDone">Klar</button></div>
-    <button class="alt" id="wizSaved" hidden style="width:100%;margin-top:8px">Behåll mina sparade pads</button>
+    <button class="alt" id="wizBack">Tillbaka</button><button class="alt" id="wizSaved" hidden style="width:100%;margin-top:8px">Behåll mina sparade pads</button>
   </div>
 </div>
 
@@ -703,7 +842,7 @@ input[type=range]{width:100%;height:32px;accent-color:var(--yel)}
     <div class="seg" id="keyWizCount"><button data-n="4">4 pads</button><button data-n="8">8 pads</button></div>
     <div id="keyWizBig"></div><div class="small" id="keyWizSub"></div>
     <div id="keyWizCells"></div><div id="keyWizMsg" role="status"></div>
-    <div class="row"><button class="alt" id="keyWizDefault">Återställ standard</button><button class="alt" id="keyWizBack">Avbryt</button><button id="keyWizDone">Spara tangenter</button></div>
+    <div class="row"><button class="alt" id="keyWizDefault">Återställ standard</button><button class="alt" id="keyWizBack">Tillbaka</button><button id="keyWizDone">Spara tangenter</button></div>
   </div>
 </div>
 <!-- EGET SAMPLEKIT -->
@@ -714,7 +853,7 @@ input[type=range]{width:100%;height:32px;accent-color:var(--yel)}
     <div id="sampleRows"></div>
     <div class="small" id="sampleMsg" role="status"></div>
     <input id="sampleFile" type="file" accept="audio/*,.wav,.mp3,.ogg,.flac,.m4a,.aif,.aiff" hidden>
-    <div class="row"><button id="sampleBack">Klar</button></div>
+    <div class="row"><button id="sampleBack">Tillbaka</button></div>
   </div>
 </div>
 <!-- KALIBRERING -->
@@ -722,11 +861,11 @@ input[type=range]{width:100%;height:32px;accent-color:var(--yel)}
   <div class="panel" style="width:min(440px,100%);text-align:center">
     <h2>Kalibrera timing</h2>
     <div class="calGrid"><div class="calMeasure"><p class="small" id="calTxt">Slå på valfri pad (eller tangent) i takt med klicket. 12 slag räcker.</p>
-    <div class="seg" id="calSrcSeg" style="margin:6px 0"><button data-k="midi">MIDI</button><button data-k="key">Tangentbord</button><button data-k="touch">Touch (skärm)</button></div>
+    <div class="seg" id="calSrcSeg" style="margin:6px 0"><button data-k="midi">MIDI</button><button data-k="key">Tangentbord/Gamepad</button><button data-k="touch">Touch (skärm)</button></div>
     <div id="calPad" hidden style="height:84px;margin:6px 0;border:2px dashed rgba(255,255,255,.5);border-radius:16px;display:grid;place-items:center;font-weight:700;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer">Tryck här i takt med klicket</div>
     <button class="pk" id="bCalDemo" style="width:100%;margin:2px 0 6px">Demobana: se noterna och tryck</button>
     <div style="font-size:40px;font-weight:700" id="calN">0 / 12</div>
-    <div class="row"><button id="bCalSave" disabled>Spara mätningen</button><button class="alt" id="bCalBack">Klar</button></div>
+    <div class="row"><button id="bCalSave" disabled>Spara mätningen</button><button class="alt" id="bCalBack">Tillbaka</button></div>
     </div><div class="calAdjust"><h3 style="margin:14px 0 4px">Justera själv</h3>
     <div class="tAdj"><div class="tVal">Nuvarande timing: <b class="offNow">0 ms</b></div>
       <div class="row tBtns"><button class="alt" data-d="-10">−10</button><button class="alt" data-d="-1">−1</button><button class="alt" data-d="1">+1</button><button class="alt" data-d="10">+10</button><button class="alt tZero">Nollställ</button></div>
@@ -788,6 +927,7 @@ body.adult #judgeZone #judge,body.adult #shoutZone #shout{font-style:normal;lett
 #startQ{font-size:clamp(15px,2.8dvh,21px);line-height:1.15;margin:0}
 .stBig{min-height:62px;padding:9px 10px;justify-content:center;gap:4px}
 .stBig b{font-size:clamp(17px,3.8dvh,24px)}
+#stKey b{font-size:clamp(15px,3.1dvh,22px);line-height:1.07;overflow-wrap:anywhere;max-width:100%;text-wrap:balance}
 .stBig span{font-size:clamp(11px,1.8dvh,14px);line-height:1.25}
 #stMsg{min-height:0;overflow-wrap:anywhere}
 #stMsg:empty{display:none}
@@ -873,6 +1013,15 @@ body.adult .menuTabs button.sel{background:rgba(62,240,255,.13)!important;color:
 #cal .calMeasure #calPad{height:clamp(46px,12dvh,84px)!important}
 #cal .calMeasure #calSrcSeg,#cal .calMeasure #bCalDemo{margin:0!important}
 #cal .calMeasure .row>*{flex:1 1 90px}
+/* Consistent back navigation outside the scaled panel. The safe-area footer
+   is reserved so the button can never overlap a song, setting or list. */
+.scr.hasMenuBack{padding-bottom:max(64px,calc(env(safe-area-inset-bottom) + 56px))!important}
+#start.hasMenuBack:not(.startBackVisible){padding-bottom:max(12px,env(safe-area-inset-bottom))!important}
+#start.waitingMidi #stContinue{display:none!important}
+.scr>.menuBack{position:absolute!important;right:max(12px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));width:auto!important;min-width:100px;min-height:40px!important;padding:8px 18px!important;z-index:4;font-size:14px!important}
+#song .songFooter{grid-template-columns:repeat(3,minmax(0,1fr))}
+#diffSeg button,#songDiffSeg button,#pauseDiffSeg button{font-size:clamp(10px,1.8vw,13px)!important;letter-spacing:0!important;padding-inline:3px!important}
+@media (max-width:420px){#song .songFooter{grid-template-columns:repeat(3,minmax(0,1fr))}}
 /* Wide view: actual horizontal information architecture rather than a tall
    phone menu that happens to be positioned in a landscape viewport. */
 @media (orientation:landscape){
@@ -888,7 +1037,7 @@ body.adult .menuTabs button.sel{background:rgba(62,240,255,.13)!important;color:
  #song .panel,#set .panel{width:min(1040px,100%)}
  #song .tabPage,#set .tabPage{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(12px,2.1vw,25px)}
  #song .tabPage .wide,#set .tabPage .wide{grid-column:1/-1}
- #song .songFooter{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #song .songFooter{grid-template-columns:repeat(3,minmax(0,1fr))}
  #song .songDetails{grid-column:1/-1}
  #set .tabPage #midiSettings .lanes{grid-template-columns:repeat(8,minmax(0,1fr))}
  #set .tabPage #midiSettings .lane button{font-size:11px;padding:2px}
@@ -938,6 +1087,7 @@ body.adult .menuTabs button.sel{background:rgba(62,240,255,.13)!important;color:
  #startQ{font-size:16px}
  #start .stBig{min-height:47px;padding:6px;gap:2px}
  #start .stBig b{font-size:17px}
+ #start #stKey b{font-size:15px}
  #start .stBig span{font-size:11px}
  #menu{padding-top:max(52px,calc(env(safe-area-inset-top) + 46px))}
  #menu #logo h1{font-size:32px}
@@ -978,7 +1128,7 @@ body.adult .menuTabs button.sel{background:rgba(62,240,255,.13)!important;color:
 {
 /* ================= Data ================= */
 const $=id=>document.getElementById(id);
-const BUILD='v1.1.36-public';
+const BUILD='v1.1.42-public';
 // 8 instrument, var och ett med sin blob
 const INS=[
  {k:'K',name:'Kick',blob:'Bumm',col:0xff5b5b,css:'#ff5b5b'},
@@ -993,12 +1143,12 @@ const IDX=Object.fromEntries(INS.map((x,i)=>[x.k,i]));
 // 4 banor: kick | virvel+clap | hats+crash | toms
 const GROUP4=[0,1,1,2,2,3,3,2],COL4=[0,1,3,5],COL4NAME=['Kick','Virvel\n+ clap','Hi-hat\n+ crash','Toms'];
 // Svårighet = vilka ljud som är med. null = tas bort, annars slås ihop med det ljudet
-const FOLD={easy:[0,1,1,3,3,5,5,3],medium:[0,1,1,3,3,5,5,3],adv:[0,1,2,3,4,5,6,7],hard:[0,1,2,3,4,5,6,7]};
+const FOLD={veryeasy:[0,1,1,3,3,5,5,3],easy:[0,1,1,3,3,5,5,3],medium:[0,1,1,3,3,5,5,3],adv:[0,1,2,3,4,5,6,7],hard:[0,1,2,3,4,5,6,7]};
 // Lätt/Mellan/Svår förenklar Expert-noterna med regler inlärda ur hur Clone Hero-charters gör sina lägre nivåer (thinChart)
-const DIFF={easy:{thr:.5,gap:.3,glob:.16,spd:.85,hint:'Lätt: bara på taktslagen, oftast en not i taget. Virvel, hi-hat, toms och kick på ettan och trean.'},
+const DIFF={veryeasy:{thr:.5,gap:.3,glob:.16,spd:.72,hint:'Mycket lätt: en not i taget, aldrig samtidiga slag.'},easy:{thr:.5,gap:.3,glob:.16,spd:.85,hint:'Lätt: bara på taktslagen, oftast en not i taget. Virvel, hi-hat, toms och kick på ettan och trean.'},
             medium:{thr:.4,gap:.12,glob:.07,spd:1,hint:'Mellan: taktslagen och lite åttondelar. Kick, virvel, hi-hat och toms.'},
             adv:{thr:.3,gap:.1,glob:.06,spd:1.1,hint:'Svår: alla 8 ljud, men utan de snabbaste sextondelarna.'},
-            hard:{thr:.3,gap:.1,glob:.06,spd:1.15,hint:'Expert: allt som AI:n hör, alla 8 ljud.'}};
+            hard:{thr:.3,gap:.1,glob:.06,spd:1.15,hint:'Expert: alla upptäckta slag. Om nivån inte har fler spelbara noter än Svår går noterna automatiskt snabbare.'}};
 // Inlärt ur 22 Clone Hero-låtar (Expert jämfört med Hard/Medium/Easy): vilka slag charters behåller på varje nivå,
 // beroende på ljud, plats i takten (slag/åttondel/sextondel/triol), om kicken sammanfaller med virveln och låtens tempo.
 // Färdiga notlistor och låtstatistik cachas här och inte som egenskaper på analysen: de egenskaperna följde annars med när låten
@@ -1048,6 +1198,20 @@ function thinChart(notes,lvl,b0,P,bpmIn){if(lvl==='hard'||!P||notes.length<8)ret
     else if(keep.length>2){const hands=keep.filter(n=>n.ins!==0).sort((a,b)=>b.s-a.s),kk=keep.filter(n=>n.ins===0);keep=kk.concat(hands.slice(0,lvl==='medium'&&kk.length?1:2))}
     for(const n of keep){delete n._b;delete n._pc;out.push(n)}}
   return out}
+function singleNotes(notes,gap=.16){
+  const sorted=notes.slice().sort((a,b)=>a.t-b.t),out=[];
+  const priority=[6,7,5,2,2,4,4,3];
+  for(let i=0;i<sorted.length;){
+    const first=sorted[i],end=first.t+gap;let best=first,j=i+1;
+    for(;j<sorted.length&&sorted[j].t<end;j++){
+      const n=sorted[j];
+      if(n.t-first.t<=.045&&(priority[n.ins]||0)>(priority[best.ins]||0))best=n;
+    }
+    if(!out.length||best.t-out[out.length-1].t>=gap-1e-8)out.push(best);
+    i=j;
+  }
+  return out;
+}
 function foldNotes(notes,dk){const f=FOLD[dk],out=[],seen=new Set();for(const n of notes){const ins=f[n.ins];if(ins==null)continue;const k=ins+'|'+n.t.toFixed(3);if(seen.has(k))continue;seen.add(k);out.push(Object.assign({},n,{ins}))}return out}
 const WIN={perfect:.05,good:.1,ok:.16};
 const store={get(k,d){try{const v=localStorage.getItem('bb_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},
@@ -1215,6 +1379,26 @@ Object.assign(EN,{'Fortsätt med nuvarande styrning':'Continue with current cont
 Object.assign(EN,{'Adult-tema':'Adult theme'});
 Object.assign(EN,{'Fyra pads använder de första fyra av dina åtta tangenter tills du skapar en egen fyrpadsbindning.':'Four pads use the first four of your eight keys until you create a separate four-pad mapping.','Styrning':'Controls','Utseende':'Appearance','Ljud & AI':'Audio & AI','Avsnitt':'Section','Info':'Info','Menyflikar':'Menu tabs'});
 Object.assign(EN,{'Inräkning:':'Count in:'});
+Object.assign(EN,{
+  'Mycket lätt':'Very easy',
+  'Mycket lätt: en not i taget, aldrig samtidiga slag.':'Very easy: one note at a time, never simultaneous hits.',
+  'Expert: alla upptäckta slag. Om nivån inte har fler spelbara noter än Svår går noterna automatiskt snabbare.':'Expert: all detected hits. If there are no more playable notes than Hard, notes automatically scroll faster.',
+  'Mina noter förenklas till ett slag i taget på Mycket lätt.':'My notes are simplified to one hit at a time on Very easy.',
+  'Automatiska Quick Notes':'Automatic Quick Notes',
+  'Noterna syns längre och försvinner först strax innan träffytan.':'Notes stay visible longer and disappear just before the hit target.'
+});
+Object.assign(EN,{
+  'Tangentbord/Gamepad':'Keyboard/Gamepad',
+  'Koppla tangenter eller handkontroll med tangentmappning':'Map keys or controller buttons assigned to keys',
+  'Välj ett extra läge. Rekord sparas separat.':'Choose an extra mode. Records are saved separately.',
+  'No Fail':'No Fail',
+  'No Fail · kan inte förlora · {0}':'No Fail · cannot fail · {0}',
+  'Utmaning · {0}':'Challenge · {0}',
+  'Auto Practice har alltid No Fail · {0}':'Auto Practice always has No Fail · {0}',
+  'No Fail + {0}':'No Fail + {0}'
+});
+Object.assign(EN,{'Noter':'Notes','Testa & spara':'Test & save','Synliga banor':'Visible lanes','Flytta vy':'Pan','Redigera vy':'Edit','8 banor':'8 lanes','1 slag':'1 beat','1/2 takt':'1/2 bar','1 takt':'1 bar','2 takter':'2 bars','4 takter':'4 bars','8 takter':'8 bars','16 takter':'16 bars'});
+Object.assign(EN,{"Noteditor": "Chart editor", "Öppna noteditor": "Open chart editor", "Ändra en kopia av analysen eller Mina noter.": "Edit a copy of the analysis or My notes.", "Importera notfil (Beat Blobs, MIDI eller .chart)": "Import chart (Beat Blobs, MIDI or .chart)", "Exportera .bbchart": "Export .bbchart", "Exportera MIDI": "Export MIDI", "Hela notarket utan ljudfil.": "Full chart, without audio.", "Ångra": "Undo", "Gör om": "Redo", "Spela upp": "Listen", "Stoppa": "Stop", "Föregående fönster": "Previous window", "Nästa fönster": "Next window", "Notrutnät": "Note grid", "Position i låten": "Song position", "Rutnät": "Grid", "Taktstart (s)": "Beat offset (s)", "Tid ↑": "Time ↑", "Tryck för att sätta eller ta bort en not. Dra en not för att flytta den. Scrolla eller dra tidslinjalen.": "Tap to add or remove a note. Drag a note to move it. Scroll or drag the time ruler.", "Start (s)": "Start (s)", "Slut (s)": "End (s)", "Synligt avsnitt": "Visible range", "Hela låten": "Whole song", "Kopiera": "Copy", "Ersätt vid markören": "Replace at cursor", "Radera avsnitt": "Delete range", "Kvantisera": "Quantize", "Bygg om från analys": "Rebuild from analysis", "Ersätt avsnitt": "Replace range", "Spara som Mina noter": "Save as My notes", "Testa avsnitt": "Test range", "Testa hela låten": "Test whole song", "Tillbaka till editorn": "Back to editor", "Avsluta provkörning": "Finish test", "Ogiltig notfil": "Invalid chart file", "Notfilen har en annan låtlängd. Kontrollera att du valt rätt ljudfil.": "The chart has a different song duration. Check that you selected the correct audio file.", "Inga noter att exportera.": "No notes to export.", "Välj var notfilen ska sparas…": "Choose where to save the chart…", "Notfil sparad: {0}": "Chart saved: {0}", "Kunde inte spara notfilen: {0}": "Could not save chart: {0}", "Kunde inte spela upp låten.": "Could not play audio.", "Lämna editorn utan att spara ändringarna?": "Leave the editor without saving your changes?", "Noterna kunde inte sparas. Exportera notfilen för att behålla ändringarna.": "Could not save notes. Export the chart to keep your changes.", "{0} noter kopierade.": "Copied {0} notes.", "Kunde inte bygga om avsnittet.": "Could not rebuild range.", "Inga noter i det valda avsnittet.": "No notes in the selected range.", "Kunde inte starta provkörningen.": "Could not start the playtest.", "Provkörning · {0} träffar, {1} missar.": "Playtest · {0} hits, {1} misses.", "Provkörning": "Playtest", "{0} noter importerade utan tidsförskjutning.": "Imported {0} notes without a time shift.", "Notfilen är för stor.": "Chart file is too large.", "Vill du ersätta dina befintliga egna noter?": "Replace your existing custom notes?", "noter": "notes"});
 const REV={};for(const [k,v] of Object.entries(EN))if(!k.includes('{'))REV[v]=k;
 const originalText=new WeakMap(),originalAttrs=new WeakMap();
 function T(sv,...a){if(sv==='Demolåt')sv='Short Demo';let s=S.lang==='en'&&EN[sv]!=null?EN[sv]:sv;a.forEach((v,i)=>s=s.split('{'+i+'}').join(v));return s}
@@ -1260,11 +1444,12 @@ const DEMOS={
 };
 let demoLoadToken=0;
 function demoNotesId(key){return DEMOS[key||'short']?.id||null}
-async function saveCustomNotes(notes,rec=game.songRec){
-  if(rec?.id)await lib.patch(rec.id,{custom:notes});
-  else if(rec?.demo){const id=demoNotesId(rec.demoKey);if(!id)throw new Error('Unknown demo');await lib.put({id,chartOnly:true,name:rec.name||DEMOS[rec.demoKey||'short'].name,custom:notes})}
+async function saveCustomNotes(notes,rec=game.songRec,grid=null){
+  const attrs={custom:notes,...(grid?{chartGrid:grid}:rec?.chartGrid?{chartGrid:rec.chartGrid}:{})};
+  if(rec?.id)await lib.patch(rec.id,attrs);
+  else if(rec?.demo){const id=demoNotesId(rec.demoKey);if(!id)throw new Error('Unknown demo');await lib.put({id,chartOnly:true,name:rec.name||DEMOS[rec.demoKey||'short'].name,...attrs})}
   else throw new Error('Song not in library');
-  if(rec)rec.custom=notes;
+  if(rec)Object.assign(rec,attrs);
 }
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 const mmss=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
@@ -1325,7 +1510,7 @@ function persistSongStats(data){
 const scoreNum=(n,d=0)=>Number.isFinite(n)?Number(n).toLocaleString(S.lang==='sv'?'sv-SE':'en-US',{maximumFractionDigits:d,minimumFractionDigits:0}):'–';
 const scoreMs=(v,signed=false)=>Number.isFinite(v)?(signed&&Math.round(v)>0?'+':'')+scoreNum(v)+' ms':'–';
 const scorePct=n=>Number.isFinite(n)?scoreNum(n,1)+' %':'–';
-const scoreDiff=d=>T(({easy:'Lätt',medium:'Mellan',adv:'Svår',hard:'Expert'})[d]||'Alla');
+const scoreDiff=d=>T(({veryeasy:'Mycket lätt',easy:'Lätt',medium:'Mellan',adv:'Svår',hard:'Expert'})[d]||'Alla');
 function scoreIdentity(rec,name,dur){
   if(rec?.demo){const key=String(rec.demoKey||'short');return {id:'demo:'+key,name:DEMOS[key]?.name||rec.name||name||'Demolåt',demo:true}}
   if(rec?.id)return {id:'song:'+String(rec.id),name:String(name||rec.name||''),demo:false};
@@ -1347,9 +1532,9 @@ function songStatsConfig(g,s){
   const seg=g.playback||g.seg||{a:0,b:g.buf?.duration||g.dur||0,rate:1,loops:1},dur=Number(g.buf?.duration||g.dur||0);
   const rate=Number(seg.rate)||1,loops=Number(seg.loops)||1;
   const full=dur>0&&Math.abs(Number(seg.a)||0)<.01&&Math.abs((Number(seg.b)||0)-dur)<.01&&Math.abs(rate-1)<.001&&loops===1;
-  return {diff:s.diff,pads:Number(s.lanes),mode:g.challenge?'challenge':'practice',chart:g.useCustom?'mine':'auto',timing:g.timingTarget==='line'?'line':'pads',extra:g.extraRun||'normal',factor:extraScoreFactor(g.extraRun),rate,loops,full,a:Number(seg.a)||0,b:Number(seg.b)||0};
+  return {diff:s.diff,pads:Number(s.lanes),mode:g.challenge?'challenge':'practice',chart:g.useCustom?'mine':'auto',timing:g.timingTarget==='line'?'line':'pads',extra:g.extraRun||'normal',factor:runScoreFactor(g),rate,loops,full,a:Number(seg.a)||0,b:Number(seg.b)||0};
 }
-function scoreConfigKey(c){const k=[c.diff,c.pads,c.mode,c.chart].join('|'),extra=extraScoreKey(c);return extra==='normal'?k:k+'|extra:'+extra}
+function scoreConfigKey(c){const k=[c.diff,c.pads,c.mode,c.chart].join('|'),extra=extraScoreKey(c);return extra==='normal'?k:k+'|extra:'+extra+(Math.abs(c.factor-extraScoreFactor(extra))>.001?'|factor:'+Number(c.factor).toFixed(2):'')}
 function buildSongRun(g,s){
   const cfg=songStatsConfig(g,s),cnt=g.cnt.map(n=>Math.max(0,Number(n)||0)),[p,good,ok,miss]=cnt;
   const judged=cnt.reduce((a,b)=>a+b,0),total=g.notes.filter(n=>!n.demo).length;
@@ -1385,16 +1570,16 @@ function recordSongResult(g,s){
 function scoreFilter(){
   return {diff:$('statsDiff').value,pads:$('statsPads').value,mode:$('statsMode').value,chart:$('statsChart').value,extra:$('statsExtra').value||'normal'}
 }
-function scoreMatches(c,f){return (f.diff==='all'||c.diff===f.diff)&&(f.pads==='all'||String(c.pads)===String(f.pads))&&(f.mode==='all'||c.mode===f.mode)&&(f.chart==='all'||c.chart===f.chart)&&extraScoreKey(c)===(f.extra||'normal')}
+function scoreMatches(c,f){return (f.diff==='all'||c.diff===f.diff)&&(f.pads==='all'||String(c.pads)===String(f.pads))&&(f.mode==='all'||c.mode===f.mode)&&(f.chart==='all'||c.chart===f.chart)&&extraScoreKey(c)===(f.extra||'normal')&&(!Number.isFinite(f.factor)||Math.abs((c.factor??1)-f.factor)<.001)}
 function scoreTop(song,f={diff:'all',pads:'all',mode:'all',chart:'all'}){
   return song?.records.filter(x=>x.run&&scoreMatches(x.run.cfg,f)).map(x=>x.run).sort((a,b)=>b.score-a.score||(b.acc??0)-(a.acc??0))[0]||null
 }
-function statsConfigLabel(c){return [scoreDiff(c.diff),c.pads+' pads',T(c.mode==='challenge'?'Utmaning':'Öva'),T(c.chart==='mine'?'Mina noter':'Automatiska'),T(c.timing==='line'?'På linjen':'På padsen'),c.extra&&c.extra!=='normal'?extraModeName(c.extra)+(Number.isFinite(c.factor)?' ('+extraBonusText(c.extra)+')':''):''].filter(Boolean).join(' · ')}
+function statsConfigLabel(c){return [scoreDiff(c.diff),c.pads+' pads',T(c.mode==='challenge'?'Utmaning':'Öva'),T(c.chart==='mine'?'Mina noter':'Automatiska'),T(c.timing==='line'?'På linjen':'På padsen'),c.extra&&c.extra!=='normal'?displayExtraRun(c.extra,c.mode==='challenge',Number.isFinite(c.factor)?c.factor:extraScoreFactor(c.extra)):''].filter(Boolean).join(' · ')}
 function statsStatus(run){return T(({full:'Full låt',section:'Justering / del / loop',failed:'Misslyckad',stopped:'Avbruten',training:'Träningsläge'})[run.status]||'Avbruten')}
 function statsDate(date){try{return new Date(date).toLocaleString(S.lang==='sv'?'sv-SE':'en-US',{dateStyle:'medium',timeStyle:'short'})}catch(e){return ''}}
 function songBestSummary(id,f){const song=readSongStats().find(e=>e.id===id),r=scoreTop(song,f);return r?T('Personligt rekord · {0}',scoreNum(r.score)):''}
 function updateSongStatsSummary(){
-  const id=currentScoreIdentity().id,f={diff:S.diff,pads:S.lanes,mode:S.challenge&&!['nofail','auto'].includes(game.extraChoice)?'challenge':'practice',chart:game.useCustom?'mine':'auto',extra:game.extraChoice||'normal'};
+  const id=currentScoreIdentity().id,f=plannedScoreFilter();
   $('songStatsSummary').textContent=songBestSummary(id,f)||T('Inget nytt rekord ännu');
 }
 function statMetric(title,value,hint=''){return '<div class="statsMetric"><b>'+esc(value)+'</b><small>'+esc(T(title))+(hint?' · '+esc(hint):'')+'</small></div>'}
@@ -1417,7 +1602,7 @@ function statsDetails(run,title){
 // Äldre rekord visas separat: de saknar tillförlitliga uppgifter om hela låten och timing.
 function legacySongScores(f,subject=null){
   const rows=[];
-  try{for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i),m=/^bb_best_(.+)_(easy|medium|adv|hard)_(4|8)(?:_(-?\d+)-(-?\d+)_([0-9.]+)(_mine)?)?(_ch)?$/.exec(key||'');
+  try{for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i),m=/^bb_best_(.+)_(veryeasy|easy|medium|adv|hard)_(4|8)(?:_(-?\d+)-(-?\d+)_([0-9.]+)(_mine)?)?(_ch)?$/.exec(key||'');
     if(!m||(subject&&m[1]!==subject.name))continue;
     const cfg={diff:m[2],pads:+m[3],mode:m[8]?'challenge':'practice',chart:m[7]?'mine':'auto'};
     if(!scoreMatches(cfg,f))continue;const score=Number(JSON.parse(localStorage.getItem(key)||'0'));if(!Number.isFinite(score)||score<=0)continue;
@@ -1429,7 +1614,7 @@ let statsOrigin='menu',statsSubject=null,statsVisible=[];
 function openStats(origin,identity=null){
   if(game.on)return;
   statsOrigin=origin;statsSubject=identity;
-  $('statsDiff').value=S.diff;$('statsPads').value=String(S.lanes);const extra=origin==='res'?game.extraRun||'normal':origin==='song'?game.extraChoice||'normal':'normal';$('statsExtra').value=extra;$('statsMode').value=(origin==='res'?game.challenge:S.challenge&&!['nofail','auto'].includes(extra))?'challenge':'practice';$('statsChart').value=origin==='song'&&game.useCustom?'mine':'all';
+  $('statsDiff').value=S.diff;$('statsPads').value=String(S.lanes);const rule=origin==='res'?{extra:game.extraRun||'normal',challenge:game.challenge}:origin==='song'?plannedSongRules():{extra:S.challenge?'normal':'nofail',challenge:!!S.challenge};$('statsExtra').value=rule.extra;$('statsMode').value=rule.challenge?'challenge':'practice';$('statsChart').value=origin==='song'&&game.useCustom?'mine':'all';
   game.mode='stats';show('stats');renderStats();
 }
 function closeStats(){
@@ -1509,7 +1694,7 @@ function bbPrefs(){
   const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(bbPrefKey(k))o[k]=JSON.parse(localStorage.getItem(k))}
   o[SCORE_STATS_KEY]=readSongStats();o[ACH_KEY]=readAchievements();return o
 }
-function bbSongMeta(r){const o={};for(const k of ['id','name','added','dur','onsets','weak','ana','eng','custom','chart','chartMeta','chartOnly','missingAudio','archived'])if(r[k]!==undefined)o[k]=r[k];return o}
+function bbSongMeta(r){const o={};for(const k of ['id','name','added','dur','onsets','weak','ana','eng','custom','chartGrid','chart','chartMeta','chartOnly','missingAudio','archived'])if(r[k]!==undefined)o[k]=r[k];return o}
 function bbMedia(r,full){
   if(!full||r.chartOnly)return [];
   if(r.parts?.length)return r.parts.map(p=>({kind:'part',name:String(p.n),bytes:bbBytes(p.bytes)}));
@@ -1535,7 +1720,7 @@ async function bbExport(w,full,progress=()=>{}){
   await bbWriteRecord(w,{type:'end',counts});
 }
 function bbValidateStats(arr){
-  const validRun=r=>bbObj(r)&&bbObj(r.cfg)&&['easy','medium','adv','hard'].includes(r.cfg.diff)&&[4,8].includes(r.cfg.pads)&&['challenge','practice'].includes(r.cfg.mode)&&['mine','auto'].includes(r.cfg.chart)&&Number.isFinite(r.score)&&Number.isFinite(r.date)&&Array.isArray(r.cnt)&&r.cnt.length===4&&(!r.timing||bbObj(r.timing)&&Array.isArray(r.timing.bins)&&Array.isArray(r.timing.by));
+  const validRun=r=>bbObj(r)&&bbObj(r.cfg)&&['veryeasy','easy','medium','adv','hard'].includes(r.cfg.diff)&&[4,8].includes(r.cfg.pads)&&['challenge','practice'].includes(r.cfg.mode)&&['mine','auto'].includes(r.cfg.chart)&&Number.isFinite(r.score)&&Number.isFinite(r.date)&&Array.isArray(r.cnt)&&r.cnt.length===4&&(!r.timing||bbObj(r.timing)&&Array.isArray(r.timing.bins)&&Array.isArray(r.timing.by));
   return Array.isArray(arr)&&arr.every(s=>bbObj(s)&&typeof s.id==='string'&&typeof s.name==='string'&&Number.isFinite(s.plays)&&Number.isFinite(s.fullRuns)&&Array.isArray(s.records)&&s.records.every(x=>bbObj(x)&&typeof x.key==='string'&&validRun(x.run))&&Array.isArray(s.recent)&&s.recent.every(validRun))
 }
 function bbValidatePrefs(p){
@@ -1604,7 +1789,7 @@ async function bbRestore(p){
       audio.missingAudio=false;audio.archived=false
     }
     if(!old)await lib.put({...m,...(!m.chartOnly&&!h.media.length?{missingAudio:true}:{}),...audio});
-    else if(Object.keys(audio).length||old.custom==null&&m.custom!=null)await lib.patch(m.id,{...(old.custom==null&&m.custom!=null?{custom:m.custom}:{}),...audio})
+    else if(Object.keys(audio).length||old.custom==null&&m.custom!=null)await lib.patch(m.id,{...(old.custom==null&&m.custom!=null?{custom:m.custom,...(m.chartGrid?{chartGrid:m.chartGrid}:{})}:{}),...audio})
   }
   if(p.samples.length){const slots=new Set((await sampleDB.all()).map(r=>r.ins));for(const s of p.samples)if(!slots.has(s.ins))await sampleDB.put({ins:s.ins,name:s.name,data:await read(s.media[0])})}
   for(const [k,v] of Object.entries(p.prefs)){
@@ -1621,7 +1806,7 @@ async function bbRestore(p){
 let bbTarget=null;
 window.__bbBackupTarget=(token,status)=>{if(bbTarget?.token===token){const cb=bbTarget;bbTarget=null;cb.resolve(status)}};
 function bbBase64(a){let s='';for(let i=0;i<a.length;i+=16384)s+=String.fromCharCode(...a.subarray(i,i+16384));return btoa(s)}
-async function bbWriter(name){
+async function bbWriter(name,description='Beat Blobs backup',mime='application/octet-stream'){
   if(window.BBBackup){
     const token='b'+Date.now()+Math.random().toString(36).slice(2);
     const target=new Promise(resolve=>{bbTarget={token,resolve}});
@@ -1630,10 +1815,10 @@ async function bbWriter(name){
     return {download:false,write:async a=>{for(let i=0;i<a.length;i+=128*1024)if(!window.BBBackup.write(token,bbBase64(a.subarray(i,i+128*1024))))throw new Error('Could not write file')},close:async()=>{if(!window.BBBackup.finish(token))throw new Error('Could not finish file')},abort:async()=>window.BBBackup.abort(token)}
   }
   if(window.showSaveFilePicker){
-    try{const handle=await window.showSaveFilePicker({suggestedName:name,types:[{description:'Beat Blobs backup',accept:{'application/octet-stream':['.bbbackup']}}]});const w=await handle.createWritable();return {download:false,write:a=>w.write(a),close:()=>w.close(),abort:()=>w.abort()}}
+    try{const handle=await window.showSaveFilePicker({suggestedName:name,types:[{description,accept:{[mime]:['.'+name.split('.').pop()]}}]});const w=await handle.createWritable();return {download:false,write:a=>w.write(a),close:()=>w.close(),abort:()=>w.abort()}}
     catch(e){if(e.name!=='SecurityError'&&e.name!=='NotSupportedError')throw e}
   }
-  const pieces=[];return {download:true,write:async a=>pieces.push(a),abort:async()=>{pieces.length=0},close:async()=>{const url=URL.createObjectURL(new Blob(pieces,{type:'application/octet-stream'}));pieces.length=0;const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),120000)}}
+  const pieces=[];return {download:true,write:async a=>pieces.push(a),abort:async()=>{pieces.length=0},close:async()=>{const url=URL.createObjectURL(new Blob(pieces,{type:mime}));pieces.length=0;const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),120000)}}
 }
 let bbOrigin='lib',bbBusy=false,bbPending=null,bbRestored=false,bbRelinkId=null;
 function bbStatus(s){$('backupStatus').textContent=s}
@@ -1702,7 +1887,7 @@ Object.assign(EN,{
   'Använd spelets vanliga inställningar.':'Use the normal game settings.',
   'Hitta svåraste passagen och öva den i tre loopar på 85 % tempo.':'Find the hardest passage and practise it in three loops at 85% tempo.',
   'Få direkt feedback i millisekunder efter varje träff.':'Get immediate feedback in milliseconds after each hit.',
-  'Noterna försvinner strax innan de når träffytan.':'Notes disappear shortly before the hit target.',
+  'Noterna syns längre och försvinner först strax innan träffytan.':'Notes disappear shortly before the hit target.',
   'Spela hela låten utan att kunna förlora, som Practice.':'Play the entire song without failing, just like Practice.',
   'Små timingvariationer i noterna (±12 ms), utan att ändra ljudet eller dina sparade noter.':'Small timing variations in the notes (±12 ms), without changing the audio or saved notes.',
   'Daglig streak räknas när du spelar klart en hel låt. Övriga utmärkelser räknas för hela låtar i originaltempo utan loop eller extra träning.':'A daily streak counts when you finish a full song. Other achievements count for full songs at original tempo, without looping or extra training.',
@@ -1728,15 +1913,50 @@ function extraScrollFactor(mode){return mode==='quick'?1.5:1}
 function extraBonusText(mode){const pct=Math.round((extraScoreFactor(mode)-1)*100);return (pct>0?'+':pct<0?'−':'')+Math.abs(pct)+' %'}
 function extraScoreKey(c){return Number.isFinite(c.factor)&&Object.hasOwn(EXTRA_NAMES,c.extra)?c.extra:'normal'}
 function isTrainingMode(mode){return ['auto','timing','blind','human','hold','quick'].includes(mode)}
-function activeExtraMode(g){return g.lesson||g.free||g.rec||g.calRun?'normal':(Object.hasOwn(EXTRA_NAMES,g.extraChoice)?g.extraChoice:'normal')}
-function extraModeName(mode){return T(EXTRA_NAMES[mode]||'Standard')}
-function renderExtraChoice(){
-  const mode=game.extraChoice||'normal';
-  for(const b of $('extraChoices').children){const on=b.dataset.extra===mode;b.classList.toggle('sel',on);b.setAttribute('aria-pressed',String(on))}
-  $('bSongExtra').textContent=T('Extra modes')+(mode==='normal'?'':' · '+extraModeName(mode)+' ('+extraBonusText(mode)+')');
+// Single source of truth for song mode, effective extra and score factor.
+function selectedModifier(g){return Object.hasOwn(EXTRA_NAMES,g.extraChoice)&&g.extraChoice!=='nofail'?g.extraChoice:'normal'}
+function songModeRules(g,s){
+  if(g.lesson||g.free||g.rec||g.calRun||g.chartTest)return {extra:'normal',challenge:false,factor:1,auto:false};
+  const modifier=selectedModifier(g),auto=modifier==='auto',noFail=!s.challenge||g.extraChoice==='nofail';
+  const extra=modifier==='normal'&&noFail?'nofail':modifier;
+  // Auto Practice is always non-failing, with its existing training bonus.
+  // Other modifiers can combine with No Fail; apply its penalty exactly once.
+  const factor=auto?extraScoreFactor('auto'):Math.round(extraScoreFactor(extra)*(noFail&&extra!=='nofail'?.8:1)*100)/100;
+  return {extra,challenge:!auto&&!noFail,factor,auto}
 }
+function activeExtraMode(g){return songModeRules(g,S).extra}
+function runScoreFactor(g){return Number.isFinite(g.scoreFactor)?g.scoreFactor:extraScoreFactor(g.extraRun)}
+function scoreBonusText(factor){const pct=Math.round((factor-1)*100);return (pct>0?'+':pct<0?'−':'')+Math.abs(pct)+' %'}
+function extraModeName(mode){return T(EXTRA_NAMES[mode]||'Standard')}
+function plannedSongRules(){return songModeRules({extraChoice:game.extraChoice},S)}
+function plannedScoreFilter(){const rule=plannedSongRules();return {diff:S.diff,pads:S.lanes,mode:rule.challenge?'challenge':'practice',chart:game.useCustom?'mine':'auto',extra:rule.extra,factor:rule.factor}}
+function displayExtraRun(mode,challenge,factor){
+  if(mode==='normal')return '';
+  const name=!challenge&&mode!=='nofail'&&mode!=='auto'&&factor<extraScoreFactor(mode)-.001?T('No Fail + {0}',extraModeName(mode)):extraModeName(mode);
+  return name+' ('+scoreBonusText(factor)+')'
+}
+function renderExtraChoice(){
+  const modifier=selectedModifier(game),rule=plannedSongRules();
+  for(const id of ['songModeSeg','extraModeSeg']){
+    for(const b of $(id).children){const on=b.dataset.m===(rule.challenge?'1':'0');b.classList.toggle('sel',on);b.setAttribute('aria-pressed',String(on));b.disabled=rule.auto}
+  }
+  const msg=T(rule.auto?'Auto Practice har alltid No Fail · {0}':rule.challenge?'Utmaning · {0}':'No Fail · kan inte förlora · {0}',scoreBonusText(rule.factor));
+  $('songModeHint').textContent=$('extraModeHint').textContent=msg;
+  for(const b of $('extraChoices').children){const on=b.dataset.extra===modifier;b.classList.toggle('sel',on);b.setAttribute('aria-pressed',String(on))}
+  $('bSongExtra').textContent=T('Extra modes')+(modifier==='normal'?'':' · '+extraModeName(modifier));
+  if(game.song&&!game.lesson&&!game.free&&!game.calRun)updateSongStatsSummary();
+}
+function selectSongMode(challenge){
+  S.challenge=!!challenge;if(game.extraChoice==='nofail')game.extraChoice='normal';saveS();renderExtraChoice();refreshBest()
+}
+for(const id of ['songModeSeg','extraModeSeg'])$(id).onclick=e=>{
+  const m=e.target.dataset.m;if(m==null||e.target.disabled||songStarting||!['song','extra'].includes(game.mode))return;
+  selectSongMode(m==='1')
+};
 $('bSongExtra').onclick=()=>{if(songStarting||game.mode!=='song')return;renderExtraChoice();game.mode='extra';show('extra')};
-$('extraChoices').onclick=e=>{const b=e.target.closest('button[data-extra]');if(!b||!Object.hasOwn(EXTRA_NAMES,b.dataset.extra))return;game.extraChoice=b.dataset.extra;renderExtraChoice()};
+$('extraChoices').onclick=e=>{const b=e.target.closest('button[data-extra]');if(!b||!Object.hasOwn(EXTRA_NAMES,b.dataset.extra))return;
+  game.extraChoice=b.dataset.extra;renderExtraChoice();refreshBest()
+};
 $('bExtraBack').onclick=()=>{game.mode='song';show('song');renderSong()};
 
 // Humanize only the runtime copies. Keep chords together, preserve order and song boundaries.
@@ -1752,7 +1972,7 @@ function humanizeRuntimeNotes(notes,duration){
     for(const n of g.notes)n.t+=offset;
   }
 }
-function blindHidesNote(mode,n,visualTime){return mode==='blind'&&!n.demo&&n.t-visualTime<=.45}
+function blindHidesNote(mode,n,visualTime){return mode==='blind'&&!n.demo&&n.t-visualTime<=.45*.75}
 function timingFeedback(ms){const n=Math.round(ms);return n<0?T('Tidig {0} ms',-n):n>0?T('Sen {0} ms',n):T('Exakt 0 ms')}
 
 // An 8-bar window, sliding four bars. Missed notes cost more than timing error.
@@ -1873,12 +2093,12 @@ const holdActive=new Set(),holdInputs=new Map(),holdVisualPool=[];
 let holdBarGeo=null,holdTailGeo=null;
 // Pick sparse notes with a clear physical-lane gap, favor cymbals/open hats.
 // A gap includes a margin before the next note; never change the source chart.
-function assignHoldNotes(notes,beat,duration){
+function assignHoldNotes(notes,beat,duration,oneAtATime=false){
   const nextByLane=new Map(),candidates=[];
   const maxHold=Math.max(.56,Math.min(1.35,(Number.isFinite(beat)&&beat>0?beat:.5)*2));
   for(let i=notes.length-1;i>=0;i--){
     const n=notes[i];if(n.demo)continue;
-    const next=nextByLane.get(n.lane)??duration;
+    const next=oneAtATime?(notes[i+1]?.t??duration):(nextByLane.get(n.lane)??duration);
     const len=Math.min(maxHold,next-n.t-.21,duration-n.t-.12);
     if(n.t>=.55&&len>=.48)candidates.push({n,len,preferred:n.ins===4||n.ins===7});
     nextByLane.set(n.lane,n.t)
@@ -1951,7 +2171,7 @@ function getHoldVisual(n){
 function drawHold(n,sv,speed,target,pads,active=false){
   if(!n.holdEnd)return;
   const p=getHoldVisual(n),head=active?target:noteWorldZ(n.t,sv,speed,target,pads),tail=noteWorldZ(n.holdEnd,sv,speed,target,pads);
-  const far=Number(hwGroup.userData.end) || -HLEN+4,clipped=Math.max(far,Math.min(head,tail)),length=Math.max(.045,head-clipped),color=ADULT()?adultLaneColor(n.lane):INS[n.ins].col;
+  const far=Number(hwGroup.userData.end) || -HLEN+4,clipped=Math.max(far,Math.min(head,tail)),length=Math.max(.045,head-clipped),color=laneCol(n.lane);
   p.bar.material.color.setHex(color);p.tail.material.color.setHex(active?0xffffff:color);
   p.bar.material.opacity=active?.98:.75;p.bar.position.set(LX(n.lane),ADULT()?.065:.10,head-length/2);p.bar.scale.set(LW*(active?.36:.29),.045,length);
   p.tail.position.set(LX(n.lane),ADULT()?.09:.13,Math.min(head,tail));p.tail.scale.setScalar(LW*.78);p.tail.visible=tail>=far&&tail<=target+.04;
@@ -1962,7 +2182,7 @@ let ctx=null,noiseBuf=null,musicGain,analyser,anaData;
 function ensureCtx(){
   if(ctx){if(ctx.state==='suspended'&&!game.paused)ctx.resume().catch(()=>{});return ctx}
   ctx=new (window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'});
-  noiseBuf=makeNoise(ctx);
+  noiseBuf=makeNoise(ctx);ctx.addEventListener?.('statechange',()=>{if(ctx?.state==='running')mbTick()});
   musicGain=ctx.createGain();analyser=ctx.createAnalyser();analyser.fftSize=256;anaData=new Uint8Array(analyser.frequencyBinCount);
   musicGain.connect(analyser);analyser.connect(ctx.destination);musicGain.gain.value=S.mix.music;preRender();
   return ctx;
@@ -2450,6 +2670,7 @@ function refineChart(res0,dk,weak){const dubs=res0.filter(n=>n.dub);let res=res0
   game.fixInfo={add:add.length+wAdd,del:del.size+dubs.length-keptDub+gDel};
   return out.sort((a,b)=>a.t-b.t)}
 function buildChart(onsets,diffKey){
+  if(diffKey==='veryeasy'){const easy=buildChart(onsets,'easy');return singleNotes(easy.length?easy:foldNotes(buildChart(onsets,'hard'),'veryeasy'))}
   if(diffKey!=='hard'&&DIFF[diffKey]){const k2='L|'+diffKey;const base=buildChart(onsets,'hard');if(CC(onsets).cl&&CC(onsets).cl.k===k2&&CC(onsets).cl.base===base)return CC(onsets).cl.res;
     const res=foldNotes(thinChart(base,diffKey,game.beat0,game.beatDur),diffKey);CC(onsets).cl={k:k2,base,res};return res}
   const key=diffKey+'|'+(S.fix!==false)+'|'+(S.cmode||'arcade')+'|'+!!GROOVES+'|'+game.beatDur+'|'+game.beat0+'|'+JSON.stringify(game.fixP||0);
@@ -2487,16 +2708,16 @@ const R=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:"high-per
 // Lower resolution only between sustained slow periods, never oscillate upward
 // during a song. Remember the working resolution for the rest of the session.
 const defaultRenderPixel=Math.min(devicePixelRatio,innerWidth*innerHeight>600000?1.25:1.6);
-const visualBudget={pixel:defaultRenderPixel,adultPixel:Math.min(defaultRenderPixel,1.25),last:null,n:0,ms:0,slow:0,ema:0};
+const visualBudget={pixel:defaultRenderPixel,adultPixel:Math.min(defaultRenderPixel,1.25),kidsPixel:Math.min(defaultRenderPixel,1.25),last:null,n:0,ms:0,slow:0,ema:0};
 R.setPixelRatio(visualBudget.pixel);
 function resetVisualBudgetWindow(){visualBudget.last=null;visualBudget.n=visualBudget.ms=visualBudget.slow=visualBudget.ema=0}
 function setVisualPixel(pixel){
   if(Math.abs(pixel-visualBudget.pixel)<.001)return;
   visualBudget.pixel=pixel;R.setPixelRatio(pixel);
 }
-function beginVisualBudget(){resetVisualBudgetWindow();setVisualPixel(ADULT()?visualBudget.adultPixel:defaultRenderPixel)}
+function beginVisualBudget(){resetVisualBudgetWindow();setVisualPixel(ADULT()?visualBudget.adultPixel:ENVS[envNow]?.crowd?visualBudget.kidsPixel:defaultRenderPixel)}
 function tickVisualBudget(now){
-  if(!ADULT()||game.paused||game.failed||game.lastSt<0||document.hidden){resetVisualBudgetWindow();return}
+  if((!ADULT()&&!ENVS[envNow]?.crowd)||game.paused||game.failed||game.lastSt<0||document.hidden){resetVisualBudgetWindow();return}
   const b=visualBudget,d=b.last===null?0:now-b.last;b.last=now;
   // Backgrounding or a single long stall is not a sustained GPU slowdown.
   if(!(d>0&&d<=180)){if(d>180)resetVisualBudgetWindow();return}
@@ -2504,7 +2725,7 @@ function tickVisualBudget(now){
   if(b.ms<1800)return;
   if(b.n>=12&&b.ms/b.n>21&&b.slow/b.n>.28&&b.ema>21){
     const floor=Math.min(defaultRenderPixel,.72),next=Math.max(floor,Math.round(b.pixel*.86*100)/100);
-    if(next<b.pixel-.035){b.adultPixel=next;setVisualPixel(next)}
+    if(next<b.pixel-.035){if(ADULT())b.adultPixel=next;else b.kidsPixel=next;setVisualPixel(next)}
   }
   b.n=b.ms=b.slow=0;
 }
@@ -2607,7 +2828,7 @@ function addInstrument(g,inner,kind,mat,hands,hat,feet){
 // spela instrumentet: växla hand för tvåpinnars-trummor
 function strike(b){const u=b.userData;if(!u.anim)return;if(u.hitT&&performance.now()-u.hitT<40)return;u.hitT=performance.now();
   u.alt^=1;const two=u.kind===1||u.kind===5||u.kind===6;u.hit[two?u.alt:1]=1;u.h=1;u.wob=1}
-function bonk(b,amt=1){b.userData.sqv+=7*amt;strike(b)}
+function bonk(b,amt=1){if(b.userData.neon){padHit(b,amt);return}b.userData.sqv+=7*amt;strike(b)}
 function jump(b,v=4){const u=b.userData;if(u.y<=.001)u.vy=v}
 function sad(b){b.userData.mood=-1.2}
 function tickBlob(b,dt,t,idle=1){
@@ -2644,9 +2865,9 @@ function timingGeometry(mode){const a=TIMING_GEOMETRY[mode==='pads'?'pads':'line
 const onPads=()=>hwGroup.userData.timingTarget==='pads';
 const hitZ=()=>hwGroup.userData.hitZ??LINE_Z;
 const NEON_PAD_Y=.035; // Adult-ringen ligger nästan plant på notbanan.
-const padSurfaceY=()=>ADULT()?NEON_PAD_Y:.30;
+const padSurfaceY=()=>NEON_PAD_Y;
 function noteWorldZ(noteT,visualT,speed,targetZ,hold=false){const z=targetZ+(visualT-noteT)*speed;return hold?Math.min(targetZ,z):z}
-function noteWorldY(z,scale,pads,adult){if(!pads)return .1;if(adult)return NEON_PAD_Y;const w=Math.max(0,Math.min(1,(z-(PAD_Z-1.6))/1.6)),q=w*w*(3-2*w),top=.318+.12*scale;return .1+(top-.1)*q}
+function noteWorldY(z,scale,pads){return pads?NEON_PAD_Y:.1}
 // Rectangle's UV origin is at its front end: move beat stripes with the same target as notes.
 function trackUV(visualT,beat0,beatR,speed,g){const upb=speed*beatR,off=((visualT-beat0)*speed+g.hitZ-g.end)/(4*upb);return {repeat:g.length/(4*upb),offset:((off%1)+1)%1}}
 let NL=4,LW=1.1;const LX=i=>((S.mirror?NL-1-i:i)-(NL-1)/2)*LW;
@@ -2663,35 +2884,129 @@ const hwTexN=(()=>{const c=document.createElement('canvas');c.width=64;c.height=
   const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t})();
 let hwGroup=new THREE.Group();gameScene.add(hwGroup);
 let laneMats=[],targets=[];
-// Fyrkantiga, upplysta pads (som på en trummaskin) i stället för trummis-blobbar längst ner
-const padGeo=new THREE.BoxGeometry(1,.2,1),padTopGeo=new THREE.BoxGeometry(.86,.12,.86),padRimGeo=new THREE.BoxGeometry(1.06,.04,1.06);
-const gamePads=INS.map((x,i)=>{const g=new THREE.Group(),c=new THREE.Color(x.col),M=(geo,mat,pos)=>{const m=new THREE.Mesh(geo,mat);m.position.set(...pos);return m};
-  g.add(M(padGeo,new THREE.MeshStandardMaterial({color:0x14101e,roughness:.7}),[0,.1,0]));
-  const rim=M(padRimGeo,new THREE.MeshBasicMaterial({color:c.clone().multiplyScalar(.35)}),[0,.02,0]);g.add(rim);
-  const mat=new THREE.MeshStandardMaterial({color:c.clone().multiplyScalar(.5),emissive:c,emissiveIntensity:.25,roughness:.35});
-  const top=M(padTopGeo,mat,[0,.24,0]);g.add(top);
-  g.userData={top,mat,rim,col:c,press:0,flash:0,miss:0,near:0};g.visible=false;gameScene.add(g);return g});
 const padWhite=new THREE.Color(0xffffff),padRed=new THREE.Color(0xff2a3a),padTmp=new THREE.Color();
 function padHit(p,v=1){const u=p.userData;u.press=1;u.flash=Math.min(1.4,v)}
 function padMiss(p){p.userData.miss=1}
 function padTick(p,dt,t){const u=p.userData;u.press=Math.max(0,u.press-dt*9);u.flash=Math.max(0,u.flash-dt*4.5);u.miss=Math.max(0,u.miss-dt*3);
-  if(u.neon){ // Plan ring: bara kantens färg/intensitet varierar, aldrig höjd eller storlek.
-    padTmp.copy(u.col).lerp(padWhite,Math.min(.85,u.flash*.75)).lerp(padRed,u.miss*.8).multiplyScalar(.82+u.near*.18+u.flash*.3);u.rim.material.color.copy(padTmp);return}
-  u.top.position.y=.24-u.press*.08;u.top.scale.set(1+u.flash*.04,1,1+u.flash*.04);
-  const glow=.18+u.near*.75+u.flash*1.6+Math.sin(t*2+p.position.x)*.03;
-  padTmp.copy(u.col).lerp(padWhite,Math.min(.7,u.flash*.5)).lerp(padRed,u.miss*.8);u.mat.emissive.copy(padTmp);u.mat.emissiveIntensity=glow;
-  u.rim.material.color.copy(u.col).multiplyScalar(.3+u.near*.5+u.flash*.6);
-  p.rotation.z=u.miss*Math.sin(t*60)*.05}
+  padTmp.copy(u.col).lerp(padWhite,Math.min(.85,u.flash*.75)).lerp(padRed,u.miss*.8).multiplyScalar(.82+u.near*.18+u.flash*.3);u.rim.material.color.copy(padTmp);
+}
 const crowd=[];
 for(let i=0;i<16;i++){const b=addHands(makeBlob([0xff5b5b,0xffd23f,0x3ee0d0,0xa77bff,0xff9f5b,0x7be38a,0xff7ad9,0x4aa8ff][i%8],i%8,false,true));
   b.scale.setScalar(.5+Math.random()*.2);gameScene.add(b);crowd.push(b)}
+// Kids crowd LOD. Nearest: existing detailed blobs, facing the DJ.
+// Mid-distance: a single instanced 3D body+feet mesh. Far: instanced rear-view sprites.
+let kidsCrowdLOD=null;
+function kidsCrowdYaw(x,z){return Math.atan2(-x,-41-z)}
+function kidsCrowdActive(meter,index,count){return index+.5<(.25+.75*Math.max(0,Math.min(1,meter||0)))*count}
+function createKidsCrowdLOD(){
+  const group=new THREE.Group();group.name='kids-crowd-lod';gameScene.add(group);
+  const palette=[0xff5b87,0xffd23f,0x3ee0d0,0xa77bff,0xff9f5b,0x7be38a,0xff7ad9,0x4aa8ff];
+  let seed=64173;const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
+  const mid=[],farPeople=[],far=Array.from({length:8},()=>({people:[],frame:-1,mesh:null,tex:null}));
+  for(const side of [-1,1])for(let row=0;row<25;row++)for(let col=0;col<7;col++){
+    if(row<4&&col<2)continue; // space for the detailed foreground figures
+    const s=.51+rnd()*.16,z=1.5-row*1.6+(rnd()-.5)*.24;
+    const person={side,z,col:col+(row%2)*.33+(rnd()-.5)*.12,s,color:palette[Math.floor(rnd()*palette.length)],phase:rnd()*2,rank:rnd()};
+    if(row<12)mid.push(person);else farPeople.push(person);
+  }
+  // Random-looking positions, but deterministic activation order and equally sized far bands.
+  mid.slice().sort((a,b)=>a.rank-b.rank).forEach((p,i)=>{p.rank=(i+.5)/mid.length});
+  farPeople.sort((a,b)=>a.rank-b.rank).forEach((p,i)=>far[i%far.length].people.push(p));
+  // One merged, low-poly mesh: rounded body and two feet, no face, arms or props.
+  const bodyParts=[[1,.9,.95,0,1,0],[.26,.14,.31,-.44,.14,.29],[.26,.14,.31,.44,.14,.29]];
+  const positions=[],normals=[];
+  for(const [sx,sy,sz,x,y,z] of bodyParts){
+    const indexed=new THREE.SphereGeometry(1,10,7),geo=indexed.toNonIndexed();
+    geo.scale(sx,sy,sz);geo.translate(x,y,z);
+    positions.push(...geo.attributes.position.array);normals.push(...geo.attributes.normal.array);indexed.dispose();geo.dispose();
+  }
+  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));geo.setAttribute('normal',new THREE.Float32BufferAttribute(normals,3));
+  const midMesh=new THREE.InstancedMesh(geo,new THREE.MeshStandardMaterial({color:0xffffff,roughness:.7,metalness:0}),mid.length);
+  midMesh.name='kids-crowd-mid';midMesh.frustumCulled=false;midMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);group.add(midMesh);
+  const color=new THREE.Color();mid.forEach((p,i)=>midMesh.setColorAt(i,color.setHex(p.color)));
+  // Eight baked poses (idle + seven frames in a beat). White/grey shading is tinted per instance.
+  const C=96,G=2,F=8;
+  const atlas=ctex(C*F,C,x=>{
+    for(let i=0;i<F;i++){
+      const bounce=i?Math.sin(Math.PI*(i-1)/(F-2)):0;
+      x.save();x.translate(i*C+C/2,0);
+      x.translate(0,-bounce*7);x.scale(1-bounce*.035,1+bounce*.015);
+      const ell=(cx,cy,rx,ry,fill)=>{x.fillStyle=fill;x.beginPath();x.ellipse(cx,cy,rx,ry,0,0,Math.PI*2);x.fill()};
+      ell(-18,83,10,6,'#929292');ell(18,83,10,6,'#929292');
+      const gr=x.createRadialGradient(-13,26,4,0,48,42);
+      gr.addColorStop(0,'#ffffff');gr.addColorStop(.58,'#dddddd');gr.addColorStop(1,'#858585');
+      ell(0,48,39,39,gr);x.restore();
+    }
+  });
+  atlas.generateMipmaps=false;atlas.minFilter=THREE.LinearFilter;atlas.magFilter=THREE.LinearFilter;atlas.anisotropy=1;
+  atlas.repeat.set((C-G*2)/(C*F),(C-G*2)/C);atlas.offset.set(G/(C*F),G/C);
+  const plane=new THREE.PlaneGeometry(2.15,2.15);plane.translate(0,1.075,0);
+  far.forEach((b,j)=>{
+    const tex=b.tex=atlas.clone();tex.needsUpdate=true;
+    const mesh=b.mesh=new THREE.InstancedMesh(plane,new THREE.MeshBasicMaterial({map:tex,color:0xffffff,alphaTest:.5,transparent:false,depthWrite:true,side:THREE.DoubleSide}),b.people.length);
+    mesh.name='kids-crowd-far-'+j;mesh.frustumCulled=false;mesh.instanceMatrix.setUsage(THREE.StaticDrawUsage);group.add(mesh);
+    b.people.forEach((p,i)=>mesh.setColorAt(i,color.setHex(p.color).multiplyScalar(.8)));
+  });
+  const o=new THREE.Object3D();let lastFrame=-1,width=0;
+  function position(p){p.x=p.side*(width+.98+p.col*1.56);p.yaw=kidsCrowdYaw(p.x,p.z)}
+  function writeMid(t,phase,meter,party,force=false){
+    const frame=Math.floor(t*15);if(!force&&frame===lastFrame)return;lastFrame=frame;
+    mid.forEach((p,i)=>{
+      const target=party||p.rank<.25+.75*meter?1:0;
+      const prev=p.energy??0,energy=force?target:prev+(target-prev)*.38;
+      p.energy=Math.abs(energy-target)<.015?target:energy;
+      if(!force&&!p.energy&&!prev)return;
+      const beat=((phase+p.phase)%1+1)%1,
+        rise=Math.sin(Math.PI*beat)*(.08+.17*meter+(party?.09:0))*p.energy,
+        sway=Math.sin((phase+p.phase)*Math.PI)*.065*p.energy;
+      o.position.set(p.x,-STAGE_H+rise,p.z);o.rotation.set(0,p.yaw,sway);
+      o.scale.set(p.s*(1-rise*.12),p.s*(1+rise*.08),p.s);o.updateMatrix();midMesh.setMatrixAt(i,o.matrix);
+    });midMesh.instanceMatrix.needsUpdate=true;
+  }
+  function tick(t,phase,meter,party=false,force=false){
+    if(!group.visible)return;meter=Math.max(0,Math.min(1,meter||0));
+    writeMid(t,phase,meter,party,force);
+    far.forEach((b,i)=>{
+      const active=party||kidsCrowdActive(meter,i,far.length),f=active?1+Math.floor((((phase+i*.29)%1+1)%1)*(F-1)):0;
+      if(f!==b.frame){b.tex.offset.x=(f*C+G)/(C*F);b.frame=f}
+    });
+  }
+  function layout(w){
+    width=w;mid.forEach(position);
+    far.forEach(b=>{b.people.forEach((p,i)=>{
+      position(p);o.position.set(p.x,-STAGE_H,p.z);o.rotation.set(0,Math.atan2(-p.x,14-p.z),0);o.scale.setScalar(p.s);o.updateMatrix();b.mesh.setMatrixAt(i,o.matrix);
+    });b.mesh.instanceMatrix.needsUpdate=true});
+    lastFrame=-1;tick(0,0,0,false,true);
+  }
+  return {group,layout,tick,prewarm(){if(R.initTexture)far.forEach(b=>R.initTexture(b.tex))},
+    midCount:mid.length,farCount:far.reduce((n,b)=>n+b.people.length,0)};
+}
+function updateKidsCrowd(t,dt,bph,party){
+  const bp=((bph%1)+1)%1,hy=game.hype;
+  crowd.forEach((c,i)=>{
+    if(!c.visible)return;const u=c.userData,active=party||kidsCrowdActive(game.meter,(i*5)%crowd.length,crowd.length);
+    u.spin=0; // the audience never turns around to face the camera
+    const target=active?1:0,prev=u.crowdEnergy??target;
+    u.crowdEnergy=prev+(target-prev)*Math.min(1,dt*9);
+    const energy=u.crowdEnergy;
+    tickBlob(c,dt,t,energy);
+    u.inner.position.y+=Math.sin(Math.PI*bp)*(party?.35:.06+hy*.20)*energy;
+    u.inner.rotation.z+=Math.sin((bph+i*.37)*Math.PI*.5)*(.04+hy*.08)*energy;
+    if(u.hands)u.hands.forEach((h,k)=>{const sd=k?1:-1,
+      cheer=(party||hy>.5)?energy:0;
+      h.position.set(sd*1.1,.55+Math.sin(Math.PI*bp)*.12*energy+
+        cheer*(.75+(1-Math.cos(2*Math.PI*bp))*.28),.5+.1*cheer)});
+  });
+  kidsCrowdLOD?.tick(t,bph,game.meter,party);
+}
+
 const floor=new THREE.Mesh(new THREE.PlaneGeometry(70,80),new THREE.MeshStandardMaterial({color:0x2a1760,roughness:.9}));floor.rotation.x=-Math.PI/2;floor.position.set(0,-.02,-25);
 const starG=new THREE.BufferGeometry(),sp=[];for(let i=0;i<500;i++)sp.push((Math.random()-.5)*120,8+Math.random()*40,-20-Math.random()*60);
 starG.setAttribute('position',new THREE.Float32BufferAttribute(sp,3));
 const stars=new THREE.Points(starG,new THREE.PointsMaterial({color:0xffffff,size:.35,transparent:true,opacity:.8}));menuScene.add(stars.clone());
 
 /* ================= Miljöer runt notbanan ================= */
-const STAGE_H=.9; // notbanan står på en upphöjd catwalk, publiken på golvet nedanför
+const STAGE_H=1.15; // notbanan står på en upphöjd catwalk, publiken på golvet nedanför
 const ctex=(w,h,draw)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.anisotropy=4;return t};
 const M=(geo,mat,pos,rot,sc)=>{const m=new THREE.Mesh(geo,mat);if(pos)m.position.set(...pos);if(rot)m.rotation.set(...rot);if(sc)m.scale.set(...sc);return m};
 const basic=(c,o={})=>new THREE.MeshBasicMaterial(Object.assign({color:c},o));
@@ -2792,7 +3107,7 @@ function buildClub(){
     const sub=speaker(3.4,3,2.6,[[1.5,1.15]],0x3ee0d0,false);st.add(sub);const top=speaker(3,4.4,2.4,[[1.3,.9],[2.75,.9]],0xff5fa2);top.position.y=3.05;st.add(top);spk.push(sub,top)}
   spk.forEach(sp=>sp.userData.cones.forEach(c=>c.userData.z0=c.position.z));
   tick.push((t,bass)=>spk.forEach(sp=>{sp.userData.cones.forEach((c,i)=>c.position.z=c.userData.z0+bass*.12*(i%2?.7:1));sp.userData.strip.material.color.setHSL((t*.1)%1,.8,.45+bass*.3)}));
-  const sign=M(new THREE.PlaneGeometry(26,6.5),basic(0xffffff,{map:neon('BLOB CLUB','#ff5fa2'),transparent:true,fog:false}),[0,14.5,-47]);g.add(sign);
+  const sign=M(new THREE.PlaneGeometry(26,6.5),basic(0xffffff,{map:neon('CLUB BLOB','#ff5fa2'),transparent:true,fog:false}),[0,14.5,-47]);g.add(sign);
   // ljusrigg (truss) över catwalken med rörliga lampor
   const tm=new THREE.MeshStandardMaterial({color:0x9a96b0,metalness:.8,roughness:.3}),heads=[];
   for(const s of [-1,1]){g.add(M(box(.25,.25,36),tm,[s*5.5,11,-24]));g.add(M(box(.25,11,.25),tm,[s*5.5,5.5,-7]));g.add(M(box(.25,11,.25),tm,[s*5.5,5.5,-41.5]))}
@@ -3598,6 +3913,22 @@ function buildNeonWallSpots(roomSides,dz,root,clockCamera){
   layout();return {units,layout,animate};
 }
 
+let clubBlobSignTex=null;
+function clubBlobSign(width=5.8){
+  if(!clubBlobSignTex)clubBlobSignTex=ctex(1024,320,(x,W,H)=>{
+    x.clearRect(0,0,W,H);x.lineJoin='round';x.lineCap='round';
+    x.beginPath();x.moveTo(99,36);x.lineTo(W-99,36);x.quadraticCurveTo(W-32,36,W-32,103);
+    x.lineTo(W-32,H-103);x.quadraticCurveTo(W-32,H-36,W-99,H-36);x.lineTo(99,H-36);
+    x.quadraticCurveTo(32,H-36,32,H-103);x.lineTo(32,103);x.quadraticCurveTo(32,36,99,36);x.closePath();x.fillStyle='rgba(12,10,31,.91)';x.fill();
+    x.shadowColor='#b842ff';x.shadowBlur=26;x.strokeStyle='#b842ff';x.lineWidth=13;x.stroke();
+    x.shadowBlur=0;x.strokeStyle='#f8c5ff';x.lineWidth=3.5;x.stroke();
+    x.font='italic 800 125px system-ui, sans-serif';x.textAlign='center';x.textBaseline='middle';
+    x.shadowColor='#39f0ff';x.shadowBlur=25;x.strokeStyle='#39f0ff';x.lineWidth=8;x.strokeText('CLUB BLOB',W/2,H/2+5);
+    x.shadowBlur=0;x.fillStyle='#e7ffff';x.fillText('CLUB BLOB',W/2,H/2+5);
+  });
+  const sign=M(new THREE.PlaneGeometry(width,width*320/1024),basic(0xffffff,{map:clubBlobSignTex,transparent:true,depthWrite:false,fog:false}));
+  sign.name='club-blob-neon-sign';return sign;
+}
 function buildNeon(opt={}){const g=new THREE.Group(),tick=[],menu=!!opt.menu,dz=opt.djZ??-49,dy=opt.djY??3.2;
   const style=Object.hasOwn(ADULT_STYLES,opt.style)?opt.style:"neon",P=ADULT_STYLES[style],NEON=P.pal;
   // Golvet får en mjuk nivåskillnad bakom notbanan. Annars skär den
@@ -3632,6 +3963,10 @@ function buildNeon(opt={}){const g=new THREE.Group(),tick=[],menu=!!opt.menu,dz=
     if(style==='metal')decorateMetalWall(wall,s,dz,menu,tick);
     groundPlane(.5,16,addv(NEON.cy,.22),[s*4.2*sc,.03,dz+9]);
     groundPlane(2.6,11,addv(NEON.mg,.09),[s*2.6*sc,.025,dz+7])}
+  if(menu&&style==='neon'){
+    const sign=clubBlobSign(6.6);sign.position.set(-2.2,dy+4.85,dz-3.1);
+    const panel=M(box(8.1,2.7,.22),basic(0x17112e),[-2.2,dy+4.85,dz-3.27]);g.add(panel,sign);
+  }
   const wallSpots=style==='neon'&&!menu?buildNeonWallSpots(roomSides,dz,g,cam):null;
   if(wallSpots)tick.push(wallSpots.animate);
   // Väggen ska inte korsa kabinettens baksida eller deras små ljudvågor.
@@ -3958,10 +4293,12 @@ function setEnv(k){
   E.built.g.position.y=-(E.adult?ADULT_STAGE_H:STAGE_H);gameScene.add(E.built.g);E.built.audience?.reset();envNow=k;envBase.setHex(E.bg);
   gameScene.background=E.built.bgTex||new THREE.Color(E.bg);gameScene.fog.color.setHex(E.bg);gameScene.fog.near=E.fog[0];gameScene.fog.far=E.fog[1];
   crowd.forEach(c=>c.visible=E.crowd);
+  if(E.crowd&&!kidsCrowdLOD)kidsCrowdLOD=createKidsCrowdLOD();
+  if(kidsCrowdLOD){kidsCrowdLOD.group.visible=E.crowd;if(E.crowd)kidsCrowdLOD.layout(NL*LW/2+.6);}
 }
 
-const laneCol=l=>ADULT()?adultLaneColor(l):INS[NL===8?l:COL4[l]].col;
-const laneBlob=l=>(ADULT()?neonPads:gamePads)[NL===8?l:COL4[l]];
+const laneCol=l=>adultLaneColor(l);
+const laneBlob=l=>neonPads[l];
 const laneOf=ins=>NL===8?ins:GROUP4[ins];
 // Flera instrument kan ligga exakt samtidigt i samma grupp. En fysisk pad kan
 // bara slås en gång samtidigt: behåll en not utan att flytta den i tiden.
@@ -3982,7 +4319,7 @@ function buildHighway(n,mode=selectedTiming()){
     for(const s of [-1,1]){const d=M(new THREE.PlaneGeometry(.13,len),new THREE.MeshBasicMaterial({map:dashTex,transparent:true,color:adultStyle()==='metal'?0xd5d5d5:0xffffff}),[s*(W/2+.03),.02,cz],[-Math.PI/2,0,0]);hwGroup.add(d)}}
   else for(let i=0;i<=n;i++){const r=new THREE.Mesh(new THREE.BoxGeometry(.05,.06,len),new THREE.MeshBasicMaterial({color:i%n?0x6a4fb8:0xff5fa2}));r.position.set((i-n/2)*LW,.03,cz);hwGroup.add(r)}
   if(!pads){const hl=new THREE.Mesh(new THREE.BoxGeometry(W+.3,.06,.12),new THREE.MeshBasicMaterial({color:AD?0x3ef0ff:0xffffff}));hl.position.set(0,.04,track.hitZ);hl.name="timing-line";hwGroup.add(hl)}
-  gamePads.forEach(b=>b.visible=false);neonPads.forEach(b=>b.visible=false);
+  neonPads.forEach(b=>b.visible=false);
   // upphöjd catwalk under banan, med scenkant längst fram där trummisarna står
   const stageH=AD?ADULT_STAGE_H:STAGE_H,SW=W+1.2,SZ0=3.9,SZ1=-HLEN+2,SL=SZ0-SZ1,stM=new THREE.MeshStandardMaterial({color:AD?P.base:0x1a1030,roughness:.35,metalness:AD?.6:.3});
   hwGroup.add(M(box(SW,stageH,SL),stM,[0,-stageH/2-.025,(SZ0+SZ1)/2]));
@@ -3997,26 +4334,27 @@ function buildHighway(n,mode=selectedTiming()){
   const fr=M(box(SW,.08,.08),basic(0xffd23f),[0,-.03,SZ0]);hwGroup.add(fr);edge.push(fr);
   for(let i=0;i<10;i++){const p=M(box(SW/10*.8,STAGE_H*.6,.02),basic(PAL[i%8]),[-SW/2+SW/10*(i+.5),-STAGE_H/2,SZ0+.01]);hwGroup.add(p);edge.push(p)}
   hwGroup.userData.edge=edge;}
-  for(let l=0;l<n;l++){const b=laneBlob(l);b.visible=true;b.scale.set(LW*.84,1,LW*.84);b.userData.bs=LW*.84;b.position.set(LX(l),0,PAD_Z);b.userData.lane=l;if(AD){b.userData.col.setHex(adultLaneColor(l));b.userData.rim.material.color.copy(b.userData.col);b.userData.miss=b.userData.press=b.userData.flash=b.userData.near=0}}
-  crowd.forEach((b,i)=>{const side=i%2?1:-1,k=Math.floor(i/2);b.position.set(side*(W/2+1.9+(k%3)*1.4),-STAGE_H,-1-k*2.2);b.rotation.y=-side*.5});
+  for(let l=0;l<n;l++){const b=laneBlob(l);b.visible=true;b.scale.set(LW*.84,1,LW*.84);b.userData.bs=LW*.84;b.position.set(LX(l),0,PAD_Z);b.userData.lane=l;b.userData.col.setHex(laneCol(l));b.userData.rim.material.color.copy(b.userData.col);b.userData.miss=b.userData.press=b.userData.flash=b.userData.near=0}
+  crowd.forEach((b,i)=>{const side=i%2?1:-1,k=Math.floor(i/2);
+    // Whole animated body including hands and squash stays outside the catwalk.
+    const clearance=SW/2+1.23;
+    b.position.set(side*(clearance+(k%2)*1.56),-STAGE_H,1.5-Math.floor(k/2)*1.6);b.rotation.y=kidsCrowdYaw(b.position.x,b.position.z);
+    b.userData.y=b.userData.vy=b.userData.sq=b.userData.sqv=b.userData.spin=b.userData.mood=0;
+    b.userData.crowdEnergy=undefined;
+    b.userData.inner.position.y=0;b.userData.inner.rotation.set(0,0,0);b.userData.inner.scale.set(1,1,1);
+  });
   for(const g of pool)g.visible=false;
   $('keys').textContent=T(S.input==='keyboard'?'Spela med tangentbordet':S.input==='midi'?'Spela med dina MIDI-pads':'Tryck på padsen på skärmen');
 }
-// Noter: platt skiva, ring för öppen hat, diamant för crash
-const gemGeo={disc:new THREE.CylinderGeometry(.4,.4,.17,28),cap:new THREE.CylinderGeometry(.22,.22,.19,24),ring:new THREE.TorusGeometry(.3,.1,10,28),gem:new THREE.OctahedronGeometry(.42,0)};
-const gemMats=INS.map(x=>new THREE.MeshStandardMaterial({color:x.col,emissive:x.col,emissiveIntensity:.35,roughness:.3}));
-const capMat=new THREE.MeshStandardMaterial({color:0xffffff,emissive:0xffffff,emissiveIntensity:.3});
+// Shared low-profile notes in both themes; lane colors match the rings.
 const pool=[];
-function getGem(ins){const th=ADULT()?1:0;let g=pool.find(p=>!p.visible&&p.userData.ins===ins&&p.userData.th===th);
-  if(!g&&th){g=new THREE.Group();const body=new THREE.Mesh(adultNoteBodyGeo,adultNoteMats[laneOf(ins)]);body.name="adult-note-body";g.add(body);const cap=new THREE.Mesh(adultNoteCapGeo,adultNoteCapMat);cap.name="adult-note-cap";g.add(cap);
+function getGem(ins){
+  let g=pool.find(p=>!p.visible&&p.userData.ins===ins);
+  if(!g){g=new THREE.Group();const body=new THREE.Mesh(adultNoteBodyGeo,adultNoteMats[laneOf(ins)]);body.name="adult-note-body";g.add(body);
+    const cap=new THREE.Mesh(adultNoteCapGeo,adultNoteCapMat);cap.name="adult-note-cap";g.add(cap);
     g.userData.ins=ins;g.userData.th=1;gameScene.add(g);pool.push(g)}
-  if(!g){g=new THREE.Group();
-    if(ins===4){const r=new THREE.Mesh(gemGeo.ring,gemMats[ins]);r.rotation.x=Math.PI/2;g.add(r)}
-    else if(ins===7){const d=new THREE.Mesh(gemGeo.gem,gemMats[ins]);d.scale.set(1,.7,1);d.position.y=.15;g.add(d)}
-    else{g.add(new THREE.Mesh(gemGeo.disc,gemMats[ins]));g.add(new THREE.Mesh(gemGeo.cap,capMat))}
-    g.userData.ins=ins;g.userData.th=0;gameScene.add(g);pool.push(g)}
-  if(th)g.children[0].material=adultNoteMats[laneOf(ins)]; // pooled notes recolor when pad count changes
-  g.visible=true;return g}
+  g.children[0].material=adultNoteMats[laneOf(ins)];g.rotation.set(0,0,0);g.visible=true;return g;
+}
 const haloGeo=new THREE.TorusGeometry(.5,.05,8,32),haloMat=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.9,blending:THREE.AdditiveBlending,depthWrite:false});
 const LET={sv:['K','V','C','H','Ö','L','T','X'],en:['K','S','C','H','O','L','T','X']},letTex={};
 function letterTex(ch){return letTex[ch]||(letTex[ch]=ctex(64,64,(x,W,H)=>{x.fillStyle='#fff';x.beginPath();x.arc(32,32,30,0,7);x.fill();x.fillStyle='#2a1450';x.font='700 44px Fredoka, system-ui, sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(ch,32,35)}))}
@@ -4027,7 +4365,7 @@ function gemDeco(m,n,t){const u=m.userData;
     if(u.lch!==ch){u.lbl.material.map=letterTex(ch);u.lbl.material.needsUpdate=true;u.lch=ch}u.lbl.visible=true}else if(u.lbl)u.lbl.visible=false}
 const parts=[],rings=[],pGeo=new THREE.IcosahedronGeometry(.07,0);
 function burst(lane,col,n=16){
-  if(ADULT()){col=adultLaneColor(lane);n+=10}
+  col=laneCol(lane);if(ADULT())n+=10;
   for(let i=0;i<n;i++){let p=parts.find(q=>!q.visible);
     if(!p){p=new THREE.Mesh(pGeo,new THREE.MeshBasicMaterial({transparent:true}));gameScene.add(p);parts.push(p)}
     p.material.color.setHex(Math.random()<.3?0xffffff:col);p.material.opacity=1;p.visible=true;p.position.set(LX(lane),onPads()?padSurfaceY()+.14:.2,hitZ());
@@ -4181,7 +4519,7 @@ function placeLaneLabels(){placeSide();
     const x=(tmpV.x+1)/2*innerWidth,y=Math.min(innerHeight-(fs*2.6),(1-tmpV.y)/2*innerHeight);
     const lp=Math.abs(tmpV.x-lpx(l===0?1:l-1))/2*innerWidth,short=lp<(NL===8?78:70),tiny=lp<44;
     const SH={sv:['Kick','Virvel','Clap','Hat','Öppen','Låg','Hög','Crash'],en:['Kick','Snare','Clap','Hat','Open','Low','High','Crash']}[S.lang==='en'?'en':'sv'];
-    const name=tiny?LET[S.lang==='en'?'en':'sv'][NL===8?l:COL4[l]]:short?(NL===8?SH[l]:[SH[0],SH[1]+'\n+ '+SH[2],SH[3]+'\n+ '+SH[7],'Toms'][l]):T(NL===8?INS[l].name:COL4NAME[l]),col=ADULT()?"#"+adultLaneColor(l).toString(16).padStart(6,"0"):INS[NL===8?l:COL4[l]].css;
+    const name=tiny?LET[S.lang==='en'?'en':'sv'][NL===8?l:COL4[l]]:short?(NL===8?SH[l]:[SH[0],SH[1]+'\n+ '+SH[2],SH[3]+'\n+ '+SH[7],'Toms'][l]):T(NL===8?INS[l].name:COL4NAME[l]),col="#"+laneCol(l).toString(16).padStart(6,"0");
     return `<div class="ll" style="left:${x}px;top:${y}px;color:${col};font-size:${fs}px">${name.replace('\n','<br>')}<small>${keyCaption(l)}</small></div>`}).join('');
 }
 function placeGameCam(){cam.clearViewOffset();const a=cam.aspect,w=NL===8?1.3:1,k=(a<1?Math.min(2.2,1.05/a):1)*w;cam.fov=a<1?60:52;
@@ -4220,6 +4558,7 @@ const menuDeco=(()=>{const g=new THREE.Group();menuScene.add(g);const tick=[];
   const scrC=document.createElement('canvas');scrC.width=256;scrC.height=144;const sx=scrC.getContext('2d'),scrT=new THREE.CanvasTexture(scrC);
   g.add(M(box(5.6,3.3,.2),std(0x101018),[0,5.6,-9.85]));const scr=M(new THREE.PlaneGeometry(5.2,2.9),new THREE.MeshBasicMaterial({map:scrT}),[0,5.6,-9.72]);g.add(scr);
   glow(0xff5fa2,9,[0,5.6,-9.6],.25);
+  const clubSign=clubBlobSign(5.8);clubSign.position.set(-6.5,6.6,-9.65);g.add(clubSign);
   // skärmar på sidoväggarna
   const sideT=[];for(const s of [-1,1]){const c=document.createElement('canvas');c.width=128;c.height=96;const t=new THREE.CanvasTexture(c);sideT.push([c,t,s]);
     g.add(M(box(.2,2.9,4.2),std(0x101018),[s*13.85,5.2,-3.5]));g.add(M(new THREE.PlaneGeometry(3.9,2.6),new THREE.MeshBasicMaterial({map:t}),[s*13.72,5.2,-3.5],[0,-s*Math.PI/2,0]));glow(0xffa060,6,[s*13.4,5.2,-3.5],.25)}
@@ -4286,8 +4625,22 @@ addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('b
   const kind=/Back|Tillbaka|Avbryt|Klar$/.test(id+' '+txt)||/^(Back|Tillbaka|Avbryt)$/.test(txt)?'back':b.closest('.seg')?'toggle':/^(bLesGo|bSongGo|bRec|bAgain|stVirt|stKey|stMidi|bDemo|bFree)$/.test(id)?'go':'tap';uiSfx(kind)},true);
 const mbBtn=()=>{$('musB').classList.toggle('off',S.menuMusic===false)};
 $('musB').onclick=()=>{S.menuMusic=S.menuMusic===false;saveS();mbBtn();if(S.menuMusic)ensureCtx();mbTick()};mbBtn();
-addEventListener('pointerdown',()=>{if(S.menuMusic!==false&&!ctx)ensureCtx()},{once:true});
-addEventListener('keydown',()=>{if(S.menuMusic!==false&&!ctx)ensureCtx()},{once:true});
+let mbResumePending=false;
+function unlockMenuMusic(e){
+  if(e?.isTrusted===false||!mbWanted()||(!e&&mbResumePending))return;
+  try{
+    const audio=ensureCtx();
+    if(audio.state==='running'){mbTick();return}
+    mbResumePending=true;
+    // Touch pointerdown can occur before transient user activation. A later
+    // pointerup/click must be able to retry even if the earlier resume is pending.
+    let settled=false;const finish=()=>{if(settled)return;settled=true;mbResumePending=false;mbTick()};
+    setTimeout(finish,150);
+    Promise.resolve(audio.resume()).then(finish,finish);
+  }catch(err){mbResumePending=false}
+}
+for(const type of ['pointerdown','pointerup','click','keydown'])addEventListener(type,unlockMenuMusic,true);
+if(window.BBNative||navigator.userActivation?.hasBeenActive)unlockMenuMusic();
 function heardCtxTime(perf){
   const p=perf??performance.now();
   const fb=ctx.currentTime-(ctx.outputLatency||ctx.baseLatency||0)-(performance.now()-p)/1000;
@@ -4377,6 +4730,13 @@ function selectMenuTab(owner,key){
   scheduleMenuFit();
 }
 function initMenuViewport(){
+  // Move the existing button rather than duplicate it. Keep all original handlers.
+  for(const id of ['bStartBack','stBack','stContinue','bDemoBack','bLesBack','bLibBack','bBackupBack','bSongBack','ceBack','bExtraBack','bAchievementsBack','bStatsBack','bQuit','bMenu2','bSetBack','wizBack','keyWizBack','sampleBack','bCalBack']){
+    const b=$(id),screen=b?.closest('.scr');if(!screen)continue;
+    const former=b.parentElement;b.classList.add('menuBack');screen.appendChild(b);screen.classList.add('hasMenuBack');
+    if(former.classList.contains('row')&&!former.children.length)former.remove();
+  }
+
   for(const owner of ['song','set']){
     const screen=$(owner);for(const b of screen.querySelectorAll('[data-menu-tab]'))b.onclick=()=>selectMenuTab(owner,b.dataset.menuTab);
   }
@@ -4394,55 +4754,60 @@ function show(id){if(id!=='hud'&&id!=='pause'&&(game.on||game.src||game.srcs?.le
 
 // chart = [{t,ins}] ; startar uppspelning
 // Övningsbanor följer också svårighetsgraden: Lätt = kick + hi-hat på åttondelar, Mellan = utan clap/crash som egna ljud, Svår = allt
-function lessonChart(c,d=S.diff){return foldNotes(thinChart(c,d,game.beat0,game.beatDur),d)}
-// Aktiva notpassager: låt groove-boostern vila genom längre pauser i chartet.
-function buildGrooveWindows(notes,beat){
-  const half=Math.max(.18,Math.min(.9,(Number.isFinite(beat)&&beat>0?beat:.5)*.55)),out=[];
-  for(const n of notes){if(n.demo||!Number.isFinite(n.t))continue;
-    const a=Math.max(0,n.t-half),b=n.t+half,last=out[out.length-1];
-    if(last&&a<=last[1])last[1]=Math.max(last[1],b);else out.push([a,b]);
-  }return out;
+function lessonChart(c,d=S.diff){
+  const standard=foldNotes(thinChart(c,d==='veryeasy'?'easy':d,game.beat0,game.beatDur),d);
+  return d==='veryeasy'?singleNotes(standard.length?standard:foldNotes(c,d)):standard;
 }
-function grooveActivitySeconds(windows,st,dt){
-  if(!Number.isFinite(st)||!Number.isFinite(dt)||dt<=0||st<=0||!windows?.length)return 0;
-  const from=Math.max(0,st-dt);let lo=0,hi=windows.length;
-  while(lo<hi){const m=(lo+hi)>>1;if(windows[m][1]<=from)lo=m+1;else hi=m}
-  let active=0;for(let i=lo;i<windows.length&&windows[i][0]<st;i++)active+=Math.max(0,Math.min(st,windows[i][1])-Math.max(from,windows[i][0]));
-  return Math.min(dt,active);
+function selectedChart(d=S.diff){
+  if(game.chartTest)return game.custom||[];
+  if(game.lesson)return lessonChart(game.chart,d);
+  if(game.useCustom&&game.custom)return d==='veryeasy'&&!game.calRun?singleNotes(game.custom):game.custom;
+  return buildChart(game.raw,d);
 }
-function tickGrooveMeter(g,st,dt){
-  if(!g.groove||g.paused||g.failed)return false;
-  g.meter=Math.max(0,g.meter-grooveActivitySeconds(g.grooveWindows,st,dt)/6.5);
-  if(g.meter<=0){g.groove=false;return true}return false;
+// Compare final playable notes, not source hits: the selected section,
+// 4-pad instrument folding and simultaneous merged hits all matter.
+function runtimeNotes(chart,seg,lanes=S.lanes){
+  const notes=[],length=seg.b-seg.a,rate=seg.rate||1;
+  for(let k=0;k<seg.loops;k++)for(const n of chart){
+    if(n.t<seg.a||n.t>=seg.b)continue;
+    notes.push({t:((n.t-seg.a)+k*length)/rate,ins:n.ins,lane:lanes===8?n.ins:GROUP4[n.ins],acc:n.acc||0,demo:!!n.demo,st:0,mesh:null,star:0});
+  }
+  notes.sort((a,b)=>a.t-b.t);
+  return lanes===4?mergeFourLaneNotes(notes):notes;
+}
+function expertNeedsQuick(expert,hard){return expert.filter(n=>!n.demo).length<=hard.filter(n=>!n.demo).length}
+function runScrollSpeed(){
+  return S.speed*(game.lesson?1:DIFF[S.diff].spd)*(game.autoQuick||game.extraRun==='quick'?1.5:1);
 }
 function startGame(){try{return startGameRun()}catch(e){abortGame(e);return false}}
 function startGameRun(){
   stopRun();ensureCtx();
   const L=game.lesson,plain=game.free||game.rec;
-  game.extraRun=activeExtraMode(game);
-  let chart=plain?[]:L?lessonChart(game.chart):(game.useCustom&&game.custom?game.custom:buildChart(game.raw,S.diff));
+  const rule=songModeRules(game,S);game.extraRun=rule.extra;game.scoreFactor=rule.factor;
+  let chart=plain?[]:selectedChart();
   game.fold=(plain||game.useCustom)?FOLD.hard:FOLD[S.diff];
-  if(!chart.length&&!plain){alertBox(T('Hittade inga trumslag på den här svårighetsgraden. Prova Svår eller en annan låt.'));return}
+  if(!chart.length&&!plain){if(game.chartTest)return ceReturnTest(T('Inga noter i det valda avsnittet.'));alertBox(T('Hittade inga trumslag på den här svårighetsgraden. Prova Svår eller en annan låt.'));return}
   game.runId=(game.runId||0)+1;game.statsEndedEarly=false;game.statsLastResult=null;clearFx();
   resetStreakFeedback();initStreakBolts();game.timingTarget=selectedTiming();buildHighway(S.lanes,game.timingTarget);setEnv(selectedEnvironment());beginVisualBudget();prewarm();
   // del av låten, tempo och loop räknas om till "realtid" sedan start
   const seg=Object.assign({},(!L&&!game.free&&game.seg)||{a:0,b:game.buf?game.buf.duration:0,rate:1,loops:1});
   if(game.rec)seg.loops=1; // även vid Börja om under inspelning, aldrig flera överlagrade loopar
-  const Ls=seg.b-seg.a,notes=[];
-  for(let k=0;k<seg.loops;k++)for(const n of chart){if(n.t<seg.a||n.t>=seg.b)continue;
-    notes.push({t:((n.t-seg.a)+k*Ls)/seg.rate,ins:n.ins,lane:laneOf(n.ins),acc:n.acc||0,demo:!!n.demo,st:0,mesh:null,star:0})}
-  if(!plain&&!L&&!notes.length){game.on=false;stopSong();openSong();$('impInfo').textContent=T('Inga noter i den valda delen. Välj en annan del av låten.');return}
-  notes.sort((x,y)=>x.t-y.t);game.notes=NL===4?mergeFourLaneNotes(notes):notes;
+  const Ls=seg.b-seg.a;
+  game.notes=runtimeNotes(chart,seg,NL);
+  if(!plain&&!L&&!game.notes.length){if(game.chartTest)return ceReturnTest(T('Inga noter i det valda avsnittet.'));game.on=false;stopSong();openSong();$('impInfo').textContent=T('Inga noter i den valda delen. Välj en annan del av låten.');return}
+  game.autoQuick=!plain&&!game.calRun&&!game.chartTest&&S.diff==='hard'&&expertNeedsQuick(game.notes,runtimeNotes(selectedChart('adv'),seg,NL));
   if(game.extraRun==='human')humanizeRuntimeNotes(game.notes,Ls*seg.loops/seg.rate);
+  if(S.diff==='veryeasy'&&!game.calRun&&!plain&&!game.chartTest)game.notes=singleNotes(game.notes);
   game.rt={a:seg.a,rate:seg.rate,L:Ls};game.durReal=game.free?1e9:Ls*seg.loops/seg.rate;
-  game.beatR=game.beatDur/seg.rate;game.beat0R=(game.beat0-seg.a)/seg.rate;
+  const customGrid=!game.chartTest&&game.useCustom&&!plain&&!L?game.songRec?.chartGrid:null;
+  const runBeat=Number.isFinite(customGrid?.beat)&&customGrid.beat>=.15&&customGrid.beat<=2?customGrid.beat:game.beatDur,runOffset=Number.isFinite(customGrid?.offset)&&customGrid.offset>=0?customGrid.offset:game.beat0;
+  game.beatR=runBeat/seg.rate;game.beat0R=(runOffset-seg.a)/seg.rate;
   if(!Number.isFinite(game.beatR)||game.beatR<=0)game.beatR=.5;
   if(!Number.isFinite(game.beat0R))game.beat0R=0;
-  game.lastHoldEnd=game.extraRun==='hold'?assignHoldNotes(game.notes,game.beatR,game.durReal):0;
-  game.grooveWindows=buildGrooveWindows(game.notes,game.beatR);
+  game.lastHoldEnd=game.extraRun==='hold'?assignHoldNotes(game.notes,game.beatR,game.durReal,S.diff==='veryeasy'):0;
   game.graceT=(L||plain)?0:(((game.beat0R%game.beatR)+game.beatR)%game.beatR)+game.beatR*4;
   djFx.up=djFx.sad=0;Object.assign(game,{vClk:null,vNow:0,lastSt:0,pauseSt:null,pauseElapsed:null,counting:false,party:0,on:true,paused:false,next:0,nearI:0,ev:0,score:0,rawScore:0,combo:0,maxCombo:0,cnt:[0,0,0,0],hype:0,meter:0,groove:false,grooveN:0,mode:'game',
-    hits:[],dynOk:0,dynTot:0,life:.75,danger:false,failed:false,firstFrame:true,missRow:0,phr:{},recNotes:[],challenge:!!S.challenge&&!plain&&!game.calRun&&!['auto','nofail'].includes(game.extraRun)});
+    hits:[],dynOk:0,dynTot:0,life:.75,danger:false,failed:false,firstFrame:true,missRow:0,phr:{},recNotes:[],challenge:rule.challenge});
   markPhrases();initIntroCount();
   stopSong();releaseStemGains();musicGain.gain.cancelScheduledValues(0);musicGain.gain.value=1;
   game.playback=seg;game.sampleMode=!game.calRun&&selectedDrumSound()==='custom'?'custom':'samples';game.drumOn=!!(game.drumMode&&game.stems&&!L&&!plain);
@@ -4452,7 +4817,9 @@ function startGameRun(){
   const part=seg.a>.5||seg.b<(game.buf?game.buf.duration-.5:0);
   $('stepLbl').textContent=L?T(L.name):game.free?T('Fritt spel – slå på padsen'):game.rec?T('Spelar in: slå med i låten'):
     (part||seg.rate<1?T(game.song)+' · '+(part?mmss(seg.a)+'–'+mmss(seg.b):'')+(seg.rate<1?' · '+Math.round(seg.rate*100)+' %':'')+(seg.loops>1?' · loop':''):'');
-  if(game.extraRun!=='normal')$('stepLbl').textContent=extraModeName(game.extraRun)+($('stepLbl').textContent?' · '+$('stepLbl').textContent:'');
+  if(game.chartTest)$('stepLbl').textContent=T('Provkörning');
+  if(game.extraRun!=='normal')$('stepLbl').textContent=displayExtraRun(game.extraRun,game.challenge,runScoreFactor(game))+($('stepLbl').textContent?' · '+$('stepLbl').textContent:'');
+  if(game.autoQuick&&game.extraRun!=='quick')$('stepLbl').textContent=T('Automatiska Quick Notes')+($('stepLbl').textContent?' · '+$('stepLbl').textContent:'');
   document.body.classList.add('bb-gameplay');updateChallengeDanger();$('lifeW').hidden=!game.challenge;$('meterW').hidden=plain;$('prog').hidden=game.free;
   updHud();document.body.classList.toggle('keyboard-input',game.calRun?cal.src==='key':S.input==='keyboard');show('hud');placeGameCam();
   // Första riktiga renderingen och all UI-initiering måste lyckas innan ljudet startas.
@@ -4469,7 +4836,7 @@ function introFirstAppearance(g,speed,targetZ,videoMs=0){
   return first?first.t-(HLEN-4+targetZ)/speed-videoMs/1000:null;
 }
 function initIntroCount(){
-  const speed=S.speed*(game.lesson?1:DIFF[S.diff].spd)*extraScrollFactor(game.extraRun);
+  const speed=runScrollSpeed();
   const at=introFirstAppearance(game,speed,hitZ(),S.videoMs||0);
   game.introFirst=at!==null?game.notes.find(n=>!n.demo&&Number.isFinite(n.t)).t:null;
   game.introPending=at!==null&&at>.25;game.introLast=null;
@@ -4496,6 +4863,7 @@ function renderDemoCredit(g=game){
 function endGame(){try{return finishGame()}catch(e){abortGame(e)}}
 function finishGame(){
   if(!game.on||game.mode!=='game')return;
+  if(game.chartTest){const c=game.cnt;return ceReturnTest(T('Provkörning · {0} träffar, {1} missar.',c[0]+c[1]+c[2],c[3]))}
   stopRun();game.mode='res';safeClearRunFx();$('lifeW').hidden=true;renderDemoCredit(game);
   $('resAchievements').textContent='';$('bAutoPractice').hidden=true;$('autoPracticeInfo').textContent='';
   if(game.calRun)return calDemoFinish();
@@ -4508,8 +4876,9 @@ function finishGame(){
   if(!L&&!game.free){try{songResult=recordSongResult(game,S)}catch(e){console.warn('Song statistics:',e)}}
   $('bResStats').hidden=!!L||game.free;
   try{showAchievementResult(game);setPracticeResult(game)}catch(e){console.warn('Achievements or practice:',e)}
-  $('resSong').textContent=(L?T(L.name):T(game.song))+' · '+(L?'tempo '+Math.round(S.tempo*100)+' %':game.useCustom?T('egna noter'):T({easy:'Lätt',medium:'Mellan',adv:'Svår',hard:'Expert'}[S.diff]))+' · '+S.lanes+' pads'+(game.challenge?' · '+T('Utmaning'):'');
-  if(game.extraRun!=='normal')$('resSong').textContent+=' · '+extraModeName(game.extraRun)+' ('+extraBonusText(game.extraRun)+')';
+  $('resSong').textContent=(L?T(L.name):T(game.song))+' · '+(L?'tempo '+Math.round(S.tempo*100)+' %':game.useCustom?T('egna noter'):T({veryeasy:'Mycket lätt',easy:'Lätt',medium:'Mellan',adv:'Svår',hard:'Expert'}[S.diff]))+' · '+S.lanes+' pads'+(game.challenge?' · '+T('Utmaning'):'');
+  if(game.extraRun!=='normal')$('resSong').textContent+=' · '+displayExtraRun(game.extraRun,game.challenge,runScoreFactor(game));
+  if(game.autoQuick&&game.extraRun!=='quick')$('resSong').textContent+=' · '+T('Automatiska Quick Notes');
   $('grade').textContent=grade;$('resScore').textContent=game.score.toLocaleString(S.lang==='en'?'en-US':'sv-SE');
   if(L){
     $('resRec').textContent=failed?T('Publiken gick hem! Försök igen.'):game.score>best?T('Nytt rekord!'):best?T('Rekord: {0}',scoreNum(best)):'';
@@ -4634,8 +5003,8 @@ function cancelPauseTransition(){pauseToken++;game.counting=false}
 function cancelFailureTransition(){if(game.failTimer!=null){clearTimeout(game.failTimer);game.failTimer=null}hideFailureNotice()}
 function stopRun(){cancelPauseTransition();cancelFailureTransition();resetHolds();game.on=false;game.paused=false;stopSong();releaseStemGains();restoreBrakeGain();clearChallengeDanger()}
 function safeClearRunFx(){try{clearFx()}catch(e){console.warn('Clear effects',e)}try{resetStreakFeedback()}catch(e){console.warn('Clear streak',e)}}
-function abortGame(err){console.error('Game playback',err);stopRun();safeClearRunFx();if(game.calRun){const keep=cal.keep;game.calRun=false;if(keep)Object.assign(game,keep);cal.keep=null;game.on=false;game.paused=false}game.mode='menu';show('menu');$('songname').textContent=T('Spelet kunde inte starta eller fortsätta. Försök igen.')}
-function toMenu(){stopRun();safeClearRunFx();if(game.calRun){const keep=cal.keep;game.calRun=false;if(keep)Object.assign(game,keep);cal.keep=null;updateInputUI()}game.mode='menu';show('menu');refreshBest();if(ctx&&ctx.state==='suspended')ctx.resume().catch(()=>{})}
+function abortGame(err){console.error('Game playback',err);if(game.chartTest){ceReturnTest(T('Kunde inte starta provkörningen.'));return}stopRun();safeClearRunFx();if(game.calRun){const keep=cal.keep;game.calRun=false;if(keep)Object.assign(game,keep);cal.keep=null;game.on=false;game.paused=false}game.mode='menu';show('menu');$('songname').textContent=T('Spelet kunde inte starta eller fortsätta. Försök igen.')}
+function toMenu(){if(game.chartTest){ceReturnTest();return}stopRun();safeClearRunFx();if(game.calRun){const keep=cal.keep;game.calRun=false;if(keep)Object.assign(game,keep);cal.keep=null;updateInputUI()}game.mode='menu';show('menu');refreshBest();if(ctx&&ctx.state==='suspended')ctx.resume().catch(()=>{})}
 function clearFx(){
   clearSideFx();
   $('introCount').hidden=true;game.introLast=null;
@@ -4662,9 +5031,9 @@ function pauseGame(){
   game.paused=true;pauseHolds();stopSong();safeClearRunFx();if(ADULT())ENVS[envNow]?.built?.resetSpeakerPulse?.();
   // Inga källor eller speltimers fortsätter när pausmenyn visas.
   $('bRestart').textContent=T(game.rec?'Spela in på nytt':'Börja om');
-  $('bEndNow').textContent=T(game.rec?'Spara inspelning':'Avsluta och visa resultat');
-  $('bQuit').textContent=T(game.rec?'Spara och avsluta':'Till menyn');
-  $('bChangeDifficulty').hidden=!!(game.free||game.rec||game.calRun);$('bChangeDifficulty').setAttribute('aria-expanded','false');$('pauseDiffW').hidden=true;syncDifficultyUI();
+  $('bEndNow').textContent=T(game.chartTest?'Avsluta provkörning':game.rec?'Spara inspelning':'Avsluta och visa resultat');
+  $('bQuit').textContent=T(game.chartTest?'Tillbaka till editorn':game.rec?'Spara och avsluta':'Till menyn');
+  $('bChangeDifficulty').hidden=!!(game.free||game.rec||game.calRun||game.chartTest);$('bChangeDifficulty').setAttribute('aria-expanded','false');$('pauseDiffW').hidden=true;syncDifficultyUI();
   pauseMessage();show('pause');
 }
 // Endast vid extern ljudinterruption kan AudioContext vara stoppad. Begär resume
@@ -4706,8 +5075,8 @@ function resumeGame(){
   step();
 }
 function canChangeDifficulty(d){
-  if(!Object.hasOwn(DIFF,d)||game.free||game.rec||game.calRun)return false;
-  const chart=game.lesson?lessonChart(game.chart,d):game.useCustom&&game.custom?game.custom:buildChart(game.raw,d);
+  if(!Object.hasOwn(DIFF,d)||game.free||game.rec||game.calRun||game.chartTest)return false;
+  const chart=selectedChart(d);
   if(!chart.length)return false;
   return game.lesson||!game.seg||chart.some(n=>n.t>=game.seg.a&&n.t<game.seg.b)
 }
@@ -4725,12 +5094,12 @@ function leavePaused(toResults){
   cancelPauseTransition();game.paused=false;
   if(toResults||game.rec){if(game.free)toMenu();else{game.statsEndedEarly=true;endGame()}}else toMenu();
 }
-window.__bbPause=()=>{MB.nativePaused=true;mbStop(true);pauseGame()};
-window.__bbResume=()=>{MB.nativePaused=false;mbTick()};
+window.__bbPause=()=>{MB.nativePaused=true;mbStop(true);if(game.mode==='chartedit')ceStop();pauseGame()};
+window.__bbResume=()=>{MB.nativePaused=false;unlockMenuMusic();mbTick()};
 addEventListener('blur',()=>{if(game.on&&holdActive.size&&!game.paused)pauseGame()});
-document.addEventListener('visibilitychange',()=>{if(document.hidden){mbStop(true);pauseGame()}else{refreshDaily();mbTick()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){mbStop(true);pauseGame()}else{refreshDaily();unlockMenuMusic();mbTick()}});
 
-function startParty(){djCheer(2,4.5);game.party=performance.now()/1000+4.5;crowd.forEach((c,i)=>runLater(()=>{jump(c,7);c.userData.spin=1},i*40));
+function startParty(){djCheer(2,4.5);game.party=performance.now()/1000+4.5;crowd.forEach((c,i)=>{if(c.visible)runLater(()=>jump(c,4),i*40)});
   for(let k=0;k<60;k++)runLater(()=>{const c=crowd[Math.floor(Math.random()*crowd.length)];if(c&&c.visible)confetti(c.position.x,c.position.y+1.5,c.position.z,10)},k*60);
   hostReact('happy');sfx(7)}
 function confetti(x,y,z,n){for(let i=0;i<n;i++){let p=parts.find(q=>!q.visible);
@@ -4751,14 +5120,14 @@ function failGame(){
 }
 const mult=()=>Math.min(4,1+Math.floor(game.combo/10))*(game.groove?2:1);
 const pick=a=>a[Math.floor(Math.random()*a.length)];
-// Groove-mätaren: fylls av träffar, töms av missar. Full = groove-läge med dubbla poäng tills den runnit ut.
+// Groove-mätaren: fylls av träffar, töms av missar. Full = groove-läge med dubbla poäng tills missar tömmer mätaren.
 function addMeter(v){
-  if(game.groove){game.meter=Math.max(0,Math.min(1,game.meter+v*.3));return}
+  if(game.groove){game.meter=Math.max(0,Math.min(1,game.meter+v*(v<0?1:.3)));if(game.meter<=0)game.groove=false;return}
   game.meter=Math.max(0,Math.min(1,game.meter+v));
   if(game.meter>=1)startGroove();
 }
 function startGroove(){game.groove=true;game.grooveN++;hostReact('happy');bigText(T('GROOVE-LÄGE!'),T('dubbla poäng'));sfx(7);
-  for(let l=0;l<NL;l++)burst(l,laneCol(l),14);crowd.forEach((c,i)=>runLater(()=>{jump(c,6);c.userData.spin=1},i*25));updHud()}
+  for(let l=0;l<NL;l++)burst(l,laneCol(l),14);crowd.forEach((c,i)=>{if(c.visible)runLater(()=>jump(c,3.8),i*25)});updHud()}
 const MILE={10:'På gång!',50:'Blobtastiskt!',100:'Legendariskt!'};
 function judge(ins,t,vel,inputId=null,src=null,laneOverride=null){
   if(game.mode==='cal'){if(cal.src!=='touch')calTap(t);return}
@@ -4795,14 +5164,14 @@ function awardNote(best,t,vel,bd,lane,b){
   if(game.challenge){game.life=Math.min(1,game.life+(ci===0?.03:ci===1?.02:.01));updateChallengeDanger()}
   if(best.star){const ph=game.phr[best.star];if(ph&&!ph.broken&&--ph.left===0){bigText(T('FRAS KLAR!'),T('+ groove'));addMeter(.3);sfx(7)}}
   game.cnt[ci]++;game.combo++;game.maxCombo=Math.max(game.maxCombo,game.combo);
-  game.rawScore=(game.rawScore||0)+pts*mult();game.score=Math.round(game.rawScore*extraScoreFactor(game.extraRun));addMeter(gain);
+  game.rawScore=(game.rawScore||0)+pts*mult();game.score=Math.round(game.rawScore*runScoreFactor(game));addMeter(gain);
   bonk(b,1.2);burst(lane,INS[best.ins].col,ci===0?20:12);judgeText(txt,bd<=.025?'pp':ci===0?'p':ci===1?'g':'a',best.holdEnd?T('Hållnot klar!'):game.extraRun==='timing'?timingFeedback(best.errorMs):sub?(early?'◀ ':'')+sub+(early?'':' ▶'):'');
   const ms=MILE[game.combo]||(game.combo%50===0||game.combo===25?'{0} i rad!':null);
   game.missRow=0;
   streakFeedback(game.combo);
   if(game.combo%100===0)startParty();
   if(game.combo%10===0||ms){const big=game.combo%50===0;djCheer(big?2:1,big?3.5:2)}
-  if(ms){bigText(T(ms,game.combo));hostReact('happy');crowd.forEach((c,i)=>runLater(()=>jump(c,5),i*30))}
+  if(ms){bigText(T(ms,game.combo));hostReact('happy');crowd.forEach((c,i)=>{if(c.visible)runLater(()=>jump(c,3.2),i*30)})}
   updHud();
 }
 function miss(n){if(game.failed)return;hideHoldVisual(n);n.st=2;game.cnt[3]++;if(game.drumOn)drumGroupGain(n.ins,false);
@@ -4810,7 +5179,7 @@ function miss(n){if(game.failed)return;hideHoldVisual(n);n.st=2;game.cnt[3]++;if
   if(n.star&&game.phr[n.star])game.phr[n.star].broken=true;
   if(game.challenge){game.life-=.06;if(game.life<=0){failGame();return}updateChallengeDanger()}
   game.missRow=(game.missRow||0)+1;hostReact(game.combo>=10||game.missRow>=3?'sad':'oops');if(game.combo>=10)djSad();if(game.combo>=10)bigText(T('Oj!'));game.combo=0;addMeter(-.08);padMiss(laneBlob(n.lane));judgeText('MISS','m','');updHud()}
-function updHud(){$('score').textContent=game.score.toLocaleString(S.lang==='en'?'en-US':'sv-SE');const cn=$('comboN'),mu=$('mult'),mt='x'+Math.round(mult()*extraScoreFactor(game.extraRun)*100)/100;
+function updHud(){$('score').textContent=game.score.toLocaleString(S.lang==='en'?'en-US':'sv-SE');const cn=$('comboN'),mu=$('mult'),mt='x'+Math.round(mult()*runScoreFactor(game)*100)/100;
   if(cn.textContent!=String(game.combo)){cn.textContent=game.combo;if(game.combo){cn.classList.remove('bump');void cn.offsetWidth;cn.classList.add('bump')}}
   if(mu.textContent!==mt){mu.textContent=mt;mu.classList.remove('bump');void mu.offsetWidth;mu.classList.add('bump')}$('mult').classList.toggle('gr',!!game.groove);
   if(ADULT()&&ENVS[envNow]?.adult)ENVS[envNow].built?.setScore(game.score,mt);
@@ -4845,7 +5214,7 @@ function sourceAllowed(src){return src===activeInputSource()}
 function hit(ins,perf,src,vel,id=null,laneOverride=null){
   if(!ctx||(game.on&&(game.paused||game.failed))||!sourceAllowed(src))return;
   if(game.extraRun==='hold'&&holdInputs.has(holdInputId(src,id)))return;
-  if(!game.drumOn){
+  if(!game.drumOn&&!(game.chartTest&&selectedDrumSound()==='song')){
     if(game.mode==='game'&&game.sampleMode==='custom'){if(S.snd!=='never')playKitSound(ins,perf)}
     else if(S.snd==='always'||(S.snd==='auto'&&src!=='midi'))sfx(ins,perf)
   }
@@ -4919,7 +5288,7 @@ canvas.addEventListener('pointerdown',e=>{
   if(!sourceAllowed('touch')||e.clientY<innerHeight*.4)return;
   const st=inTime(e.timeStamp,'touch'),best=touchLaneAt(e.clientX,e.clientY,st);
   if(game.extraRun==='hold')try{canvas.setPointerCapture(e.pointerId)}catch(err){}
-  hit(instrumentForLane(best,st),e.timeStamp,'touch',null,e.pointerId);
+  hit(instrumentForLane(best,st),e.timeStamp,'touch',null,e.pointerId,best);
 });
 function releaseTouchHold(e){releaseHoldInput(holdInputId('touch',e.pointerId),e.timeStamp||performance.now(),'touch')}
 addEventListener('pointerup',releaseTouchHold);addEventListener('pointercancel',releaseTouchHold);canvas.addEventListener('lostpointercapture',releaseTouchHold);
@@ -4950,11 +5319,11 @@ function onMidi(e){
   if(game.mode==='game'&&game.on&&NL===4){
     const lane=midiPadSlot(ch,n);
     if(lane<0||lane>=4){$('lastMidi').textContent+=T(' – endast pad 1–4 används i 4-padsläge');return}
-    ensureCtx();hit(instrumentForLane(lane,inTime(perf,'midi')),perf,'midi',v,midiId);return;
+    ensureCtx();hit(instrumentForLane(lane,inTime(perf,'midi')),perf,'midi',v,midiId,lane);return;
   }
   const ins=insFor(ch,n);
   if(ins==null){$('lastMidi').textContent+=T(' – inget ljud kopplat, använd Lär in');return}
-  ensureCtx();hit(ins,perf,'midi',v,midiId);
+  ensureCtx();hit(ins,perf,'midi',v,midiId,game.mode==='game'&&NL===8?ins:null);
 }
 // Android-appen: WebView saknar Web MIDI, så appen tar emot MIDI med Androids eget MIDI-stöd (BBNative) och här görs det om till Web MIDI.
 // Tidsstämplarna kommer från Android (System.nanoTime) och räknas om till performance.now() så att träffbedömningen blir exakt.
@@ -5018,7 +5387,7 @@ function updTimingChoice(){const mode=selectedTiming();for(const id of TIMING_SE
   $('timingHint').textContent=T(mode==='pads'?'Slå när noten når padden.':'Slå när noten passerar linjen.')}
 for(const id of TIMING_SEGS)$(id).onclick=e=>{const mode=e.target.dataset.hit;if(mode!=='line'&&mode!=='pads')return;S.timingTarget=mode;saveS();updTimingChoice()};updTimingChoice();
 function syncDifficultyUI(){
-  const own=!game.lesson&&game.useCustom&&game.custom?.length;const hint=own?'Mina noter behålls exakt; svårigheten ändrar noternas hastighet.':DIFF[S.diff].hint;
+  const own=!game.lesson&&game.useCustom&&game.custom?.length;const hint=own?(S.diff==='veryeasy'?'Mina noter förenklas till ett slag i taget på Mycket lätt.':'Mina noter behålls exakt; svårigheten ändrar noternas hastighet.'):DIFF[S.diff].hint;
   for(const id of ['diffSeg','songDiffSeg','pauseDiffSeg']){segSel(id,'d',S.diff);for(const b of $(id).children){b.setAttribute('aria-pressed',String(b.dataset.d===S.diff));if(id==='pauseDiffSeg')b.disabled=b.dataset.d===S.diff}}
   $('diffHint').textContent=T(DIFF[S.diff].hint);$('songDiffHint').textContent=T(hint);
   $('pauseDiffHint').textContent=T('Välj en ny nivå för att starta om låten.')+(own?' '+T(hint):'')
@@ -5031,7 +5400,7 @@ $('bChangeDifficulty').onclick=()=>{if(!game.on||!game.paused||game.counting||ga
 $('pauseDiffSeg').onclick=e=>{const d=e.target.dataset.d;if(d&&!e.target.disabled&&game.on&&game.paused&&!$('pauseDiffW').hidden)restartGame(d)};
 $('laneSeg').onclick=e=>{const n=e.target.dataset.n;if(!n)return;S.lanes=+n;saveS();segSel('laneSeg','n',n);buildHighway(S.lanes);refreshBest()};
 segSel('laneSeg','n',S.lanes);setDiff(S.diff);
-function refreshBest(){let text='';if(game.song&&!game.lesson&&!game.free&&!game.calRun){const id=currentScoreIdentity(),r=songBestSummary(id.id,{diff:S.diff,pads:S.lanes,mode:S.challenge?'challenge':'practice',chart:game.useCustom?'mine':'auto'});if(r)text=displayScoreName(id)+' · '+r}$('best').textContent=text}
+function refreshBest(){let text='';if(game.song&&!game.lesson&&!game.free&&!game.calRun){const id=currentScoreIdentity(),r=songBestSummary(id.id,plannedScoreFilter());if(r)text=displayScoreName(id)+' · '+r}$('best').textContent=text}
 const P=x=>$('loadBar').style.width=Math.round(x*100)+'%';
 // Ladda en låt: avkoda, analysera (eller använd sparad analys) och visa låtskärmen
 async function loadSong(getBuf,name,opts={}){
@@ -5041,7 +5410,7 @@ async function loadSong(getBuf,name,opts={}){
     const buf=await getBuf();if(opts.demoToken!=null&&(opts.demoToken!==demoLoadToken||game.mode!=='load'))return;P(.1);
     // Re-importing archived songs preserves their ID, charts and score identity.
     let reused=null;if(opts.save&&!opts.id){reused=await findArchivedSong(name,buf.duration);
-      if(reused){opts.id=reused.id;opts.custom=reused.custom;opts.raw=reused.ana===ANA_VER&&reused.eng===(S.engine==='classic'?'cl':'ai')?reused.onsets:null;opts.weak=reused.weak}}
+      if(reused){opts.id=reused.id;opts.custom=reused.custom;opts.chartGrid=reused.chartGrid;opts.raw=reused.ana===ANA_VER&&reused.eng===(S.engine==='classic'?'cl':'ai')?reused.onsets:null;opts.weak=reused.weak}}
 
     let raw=opts.raw,eng='cl';
     if(raw){delete raw._cc;delete raw._cl;delete raw._st;for(const o of raw)delete o._ride} // rester från äldre versioner som sparat cachen i låtbiblioteket
@@ -5058,9 +5427,9 @@ async function loadSong(getBuf,name,opts={}){
     if(opts.chart&&opts.chart.notes&&opts.chart.notes.length>=16){custom=prepChart(opts.chart,{},buf.duration);useC=true;game.chartNote=T('Notarket från paketet används ({0} noter).',custom.length)}
     else if(opts.matchLib){$('loadS').textContent=T('Letar efter låten i notbiblioteket…');const m=await matchChartLib(name,raw,buf.duration);if(m){custom=m.notes;useC=true;game.chartNote=T('Hittade låten i ditt notbibliotek: {0} ({1} % av kick/virvel stämmer).',m.from,Math.round(m.score*100))}}
     Object.assign(game,{raw,buf,song:name,dur:buf.duration,beat0:bt.ph,beatDur:bt.P,custom,useCustom:useC,
-      songRec:{id:opts.id||null,demo:!!opts.demo,demoKey:opts.demoKey||null,name,custom},events:[],stems:null,seg:{a:0,b:buf.duration,rate:1,loops:1}});
+      songRec:{id:opts.id||null,demo:!!opts.demo,demoKey:opts.demoKey||null,name,custom,chartGrid:opts.chartGrid||null},events:[],stems:null,seg:{a:0,b:buf.duration,rate:1,loops:1}});
     if(opts.save){$('loadS').textContent=T('Sparar i Mina låtar…');
-      const id=reused?.id||'s'+Date.now();try{await lib.put({id,name,added:Date.now(),dur:buf.duration,data:opts.save,parts:opts.parts||null,onsets:raw,weak:raw.weak||null,ana:ANA_VER,eng:opts.raw&&reused?reused.eng:eng,custom:opts.chart?custom:(useC?custom:null),chart:!!opts.chart||!!reused?.chart,chartMeta:opts.chartMeta||reused?.chartMeta||null,archived:false,missingAudio:false});game.songRec.id=id;game.songRec.custom=custom}catch(e){console.warn('kunde inte spara',e)}}
+      const id=reused?.id||'s'+Date.now();try{await lib.put({id,name,added:Date.now(),dur:buf.duration,data:opts.save,parts:opts.parts||null,onsets:raw,weak:raw.weak||null,ana:ANA_VER,eng:opts.raw&&reused?reused.eng:eng,custom:opts.chart?custom:(useC?custom:null),chartGrid:opts.chartGrid||null,chart:!!opts.chart||!!reused?.chart,chartMeta:opts.chartMeta||reused?.chartMeta||null,archived:false,missingAudio:false});game.songRec.id=id;game.songRec.custom=custom}catch(e){console.warn('kunde inte spara',e)}}
     P(1);$('impInfo').textContent='';openSong();if(game.chartNote){$('impInfo').textContent=game.chartNote;segSel('chartSeg','c','mine');$('chartSeg').children[1].disabled=false;renderSong()}
   }catch(err){console.error(err);const msg=T('Kunde inte läsa filen: {0}',err.message||err);if(opts.demoToken!=null){if(opts.demoToken===demoLoadToken&&game.mode==='load'){openDemoMenu();$('demoMsg').textContent=msg}}else alertBox(msg)}
 }
@@ -5101,8 +5470,9 @@ function renderSong(){
   syncDifficultyUI();renderExtraChoice();
   const g=game.seg,minPart=Math.min(2,game.dur),a=Math.max(0,Math.min(+$('segA').value,game.dur-minPart)),b=Math.max(minPart,Math.min(+$('segB').value,game.dur));g.a=Math.max(0,Math.min(a,b-minPart));g.b=Math.min(game.dur,Math.max(b,g.a+minPart));
   $('segAV').textContent=mmss(g.a);$('segBV').textContent=mmss(g.b);
-  const n=(game.useCustom&&game.custom?game.custom:buildChart(game.raw,S.diff)).filter(x=>x.t>=g.a&&x.t<g.b).length;
-  $('songInfo').textContent=mmss(game.dur)+' · '+T('{0} noter i den valda delen',n)+(game.useCustom?' ('+T('egna noter')+')':' ('+T({easy:'Lätt',medium:'Mellan',adv:'Svår',hard:'Expert'}[S.diff])+')');
+  const preview=runtimeNotes(selectedChart(),{...g,loops:1},S.lanes),n=(S.diff==='veryeasy'?singleNotes(preview):preview).length;
+  $('songInfo').textContent=mmss(game.dur)+' · '+T('{0} noter i den valda delen',n)+(game.useCustom?' ('+T('egna noter')+')':' ('+T({veryeasy:'Mycket lätt',easy:'Lätt',medium:'Mellan',adv:'Svår',hard:'Expert'}[S.diff])+')');
+  if(S.diff==='hard'&&expertNeedsQuick(preview,runtimeNotes(selectedChart('adv'),{...g,loops:1},S.lanes)))$('songInfo').textContent+=' · '+T('Automatiska Quick Notes');
   updateSongStatsSummary();$('bSongGo').disabled=!n||songStarting;
   const cv=$('segCv');if(cv.clientWidth<1||cv.clientHeight<1)return;const W=cv.width=cv.clientWidth*devicePixelRatio,H=cv.height=cv.clientHeight*devicePixelRatio,x=cv.getContext('2d');
   const bins=new Float32Array(Math.max(1,Math.floor(W/(3*devicePixelRatio))));for(const o of game.raw)bins[Math.min(bins.length-1,Math.floor(o.t/game.dur*bins.length))]++;
@@ -5183,17 +5553,321 @@ async function cdbInfo(){const own=(await allCharts()).filter(c=>c.own).length;$
 $('bCdb').onclick=()=>$('cdbFile').click();$('bCdbDir').onclick=()=>$('cdbDir').click();
 for(const id of ['cdbFile','cdbDir'])$(id).onchange=async e=>{const fl=[...e.target.files];e.target.value='';if(!fl.length)return;$('cdbInfo').textContent=T('Läser notark…');
   try{const r=await importChartLib(fl);await cdbInfo();$('cdbInfo').textContent=T('{0} notark importerade, {1} hoppades över.',r.ok,r.skip)+' '+$('cdbInfo').textContent}catch(err){$('cdbInfo').textContent=T('Kunde inte läsa filen: {0}',err.message||err)}};
-$('impFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f||!game.raw)return;
-  try{let notes;if(/\.chart$/i.test(f.name))notes=parseChartText(await f.text());
-    else{const m=readMidi(await f.arrayBuffer()),tempos=m.tracks.flatMap(t=>t.ev.filter(e=>e.tempo)),tt=tickTimer(tempos,m.div),rb=m.tracks.find(t=>/PART DRUMS$/i.test(t.name.trim()));
-      notes=rb?rbDrums(rb,tt):gmDrums(m.tracks,tt)}
-    notes=(notes||[]).sort((a,b)=>a.t-b.t);if(notes.length<16)throw new Error(T('hittade inga trumnoter i filen'));
-    const al=alignChart(notes,game.raw);const out=[];for(const n of notes){const t=n.t+al.off;if(t<0||t>game.dur)continue;
-      if(out.length&&out[out.length-1].ins===n.ins&&t-out[out.length-1].t<.02)continue;out.push({t,ins:n.ins,s:1,acc:n.vel>=110?1:n.vel&&n.vel<=45?-1:0})}
+// Beat Blobs note-only chart exchange and local editor. Absolute seconds preserve
+// timing, including non-quantized hits; difficulty and speed modifiers are not baked twice.
+const BBCHART_VERSION=1,CHART_LIMIT=100000,CHART_MIDI_TRACK='Beat Blobs Drum Chart';
+const CHART_GM=[36,38,39,42,46,45,50,49];
+function chartClean(notes,dur,strict=false){
+  if(!Array.isArray(notes)||notes.length>CHART_LIMIT)throw Error(T('Ogiltig notfil'));
+  const out=[];
+  for(const n of notes){
+    if(!n||!Number.isFinite(n.t)||!Number.isInteger(n.ins)||n.ins<0||n.ins>7||n.t<0||n.t>=dur){
+      if(strict)throw Error(T('Ogiltig notfil'));continue
+    }
+    out.push({t:n.t,ins:n.ins,acc:n.acc>0?1:n.acc<0?-1:0,s:1})
+  }
+  out.sort((a,b)=>a.t-b.t||a.ins-b.ins);
+  return out.filter((n,i)=>!i||n.ins!==out[i-1].ins||Math.abs(n.t-out[i-1].t)>1e-7)
+}
+function chartSource(g){return g.useCustom&&g.custom?.length?g.custom:buildChart(g.raw,S.diff)}
+function chartDocument(notes,g,grid=null){
+  grid=grid||(g.useCustom?g.songRec?.chartGrid:null);return {format:'BeatBlobsChart',version:BBCHART_VERSION,song:String(g.song||''),duration:g.dur,
+    bpm:60/(grid?.beat||g.beatDur||.5),beatOffset:grid?.offset??g.beat0??0,difficulty:S.diff,notes:chartClean(notes,g.dur).map(({t,ins,acc})=>({t,ins,acc}))}
+}
+function chartReadDocument(text,dur){
+  const d=JSON.parse(text);
+  if(!d||d.format!=='BeatBlobsChart'||d.version!==BBCHART_VERSION||!Number.isFinite(d.duration)||d.duration<=0)throw Error(T('Ogiltig notfil'));
+  if(Math.abs(d.duration-dur)>.75)throw Error(T('Notfilen har en annan låtlängd. Kontrollera att du valt rätt ljudfil.'));
+  const notes=chartClean(chartClean(d.notes,d.duration,true),dur);
+  const grid=Number.isFinite(d.bpm)&&d.bpm>=30&&d.bpm<=400&&Number.isFinite(d.beatOffset)&&d.beatOffset>=0&&d.beatOffset<=dur?{beat:60/d.bpm,offset:d.beatOffset}:null;
+  return {notes,grid}
+}
+function chartMidiBytes(notes,dur,beat){
+  const ppq=1920,tempo=Math.max(150000,Math.min(2000000,Math.round((beat||.5)*1e6))),tick=t=>Math.round(t*ppq*1e6/tempo);
+  const bytes=[],events=[],vlq=n=>{const out=[n&127];while((n=Math.floor(n/128))>0)out.unshift((n&127)|128);return out};
+  const name=Array.from(CHART_MIDI_TRACK,c=>c.charCodeAt(0));
+  bytes.push(0,255,3,name.length,...name,0,255,81,3,(tempo>>16)&255,(tempo>>8)&255,tempo&255);
+  for(const n of chartClean(notes,dur)){
+    const k=CHART_GM[n.ins],on=tick(n.t),off=Math.max(on+1,tick(n.t+.022));
+    events.push({t:on,order:1,data:[0x99,k,n.acc>0?120:n.acc<0?38:85]},{t:off,order:0,data:[0x89,k,0]})
+  }
+  events.sort((a,b)=>a.t-b.t||a.order-b.order);let last=0;
+  for(const e of events){bytes.push(...vlq(e.t-last),...e.data);last=e.t}
+  bytes.push(0,255,47,0);
+  const h=[77,84,104,100,0,0,0,6,0,0,0,1,ppq>>8,ppq&255,77,84,114,107,(bytes.length>>>24)&255,(bytes.length>>>16)&255,(bytes.length>>>8)&255,bytes.length&255];
+  const result=new Uint8Array(h.length+bytes.length);result.set(h);result.set(bytes,h.length);return result
+}
+let chartFileBusy=false;
+async function chartExport(notes,midi=false,grid=null,statusId='impInfo'){
+  if(chartFileBusy)return;chartFileBusy=true;
+  const status=msg=>$(statusId).textContent=msg;let writer;
+  try{
+    if(!notes.length)throw Error(T('Inga noter att exportera.'));
+    const suffix=midi?'mid':'bbchart',label=String(game.song||'Chart').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9_-]+/g,'-').replace(/^-+|-+$/g,'').slice(0,70)||'Chart';
+    const name='BeatBlobs-'+label+'-'+S.diff+'.'+suffix;
+    const bytes=midi?chartMidiBytes(notes,game.dur,grid?.beat||(game.useCustom?game.songRec?.chartGrid?.beat:0)||game.beatDur):new TextEncoder().encode(JSON.stringify(chartDocument(notes,game,grid),null,2));
+    status(T('Välj var notfilen ska sparas…'));
+    writer=await bbWriter(name,midi?'MIDI drum chart':'Beat Blobs chart',midi?'audio/midi':'application/json');await writer.write(bytes);await writer.close();
+    status(T(writer.download?'Nedladdning startad: {0}. Kontrollera att filen har sparats.':'Notfil sparad: {0}',name))
+  }catch(e){if(writer)try{await writer.abort()}catch(_){}status(e.name==='AbortError'?T('Avbrutet.'):T('Kunde inte spara notfilen: {0}',e.message||e))}
+  finally{chartFileBusy=false;ceSync()}
+}
+function chartReplace(notes,replacement,a,b,dur){
+  return chartClean([...notes.filter(n=>n.t<a||n.t>=b),...replacement.filter(n=>n.t>=a&&n.t<b)],dur)
+}
+function chartPaste(notes,copy,at,dur){
+  return chartReplace(notes,copy.notes.map(n=>({...n,t:n.t+at})),at,Math.min(dur,at+copy.length),dur)
+}
+function chartSnap(t,step,offset,dur){
+  const x=step?offset+Math.round((t-offset)/step)*step:t;
+  return Math.max(0,Math.min(Math.max(0,dur-.000001),x))
+}
+const ce={page:'notes',laneView:'all',panMode:false,notes:[],undo:[],redo:[],copy:null,dirty:false,busy:false,start:0,cursor:0,span:4,beat:.5,offset:0,a:0,b:0,src:null,bus:null,playStart:0,playEnd:0,playClock:0,loop:false,lastDraw:0,drag:null,geom:null,status:'',record:null};
+function ceLaneRange(view){return view==='low'?{first:0,count:4}:view==='high'?{first:4,count:4}:{first:0,count:8}}
+function ceShowPage(page,stop=true){
+  if(!['notes','grid','range','actions'].includes(page)||ce.busy)return;
+  if(stop&&page!==ce.page&&ce.src)ceStop();
+  ce.drag=null;ce.page=page;$('chartedit').dataset.ceActive=page;
+  for(const b of $('chartedit').querySelectorAll('[data-ce-tab]')){const active=b.dataset.ceTab===page;b.classList.toggle('sel',active);b.setAttribute('aria-pressed',String(active))}
+  if(game.mode==='chartedit'){ceSync();scheduleMenuFit();requestAnimationFrame(ceDraw)}
+}
+function ceSetLaneView(value){ce.drag=null;ce.laneView=['low','high'].includes(value)?value:'all';$('ceLaneView').value=ce.laneView;ceDraw()}
+function ceSetPan(value){ce.drag=null;ce.panMode=!!value;$('cePanMode').setAttribute('aria-pressed',String(ce.panMode));$('ceGrid').style.cursor=ce.panMode?'grab':'crosshair';ceDraw()}
+function ceText(id,value){const e=$(id);if(e.textContent!==value)e.textContent=value}
+function ceMessage(msg){ce.status=msg;ceText('ceStatus',msg)}
+function chartLowerBound(notes,t){let a=0,b=notes.length;while(a<b){const m=(a+b)>>1;if(notes[m].t<t)a=m+1;else b=m}return a}
+function ceStep(){const n=+$('ceSnap').value;return n?ce.beat*4/n:0}
+function ceViewSpan(){return Math.min(game.dur,Math.max(.05,ce.beat*4*(+$('ceZoom').value||2)))}
+function ceBoundStart(t){return Math.max(0,Math.min(Math.max(0,game.dur-ce.span),t))}
+function ceSetRange(a,b){
+  ce.a=Math.max(0,Math.min(game.dur,Number(a)||0));ce.b=Math.max(ce.a,Math.min(game.dur,Number(b)||0));
+  $('ceA').value=ce.a.toFixed(3);$('ceB').value=ce.b.toFixed(3)
+}
+function ceSync(){
+  if(game.mode!=='chartedit')return;
+  $('ceUndo').disabled=ce.busy||!ce.undo.length;$('ceRedo').disabled=ce.busy||!ce.redo.length;
+  $('cePaste').disabled=ce.busy||!ce.copy;$('ceSave').disabled=ce.busy||chartFileBusy||!ce.notes.length;
+  for(const id of ['ceExport','ceMidi','ceTestRange','ceTestAll'])$(id).disabled=ce.busy||chartFileBusy||!ce.notes.length;
+  $('ceBack').disabled=ce.busy||chartFileBusy;
+  for(const id of ['ceLaneView','cePanMode','ceA','ceB','ceBpm','ceOffset','ceZoom','ceSnap','ceDiff','ceWindow','ceAll','ceCopy','ceDelete','ceQuantize','ceRestore','cePrev','ceNext','cePlay','ceSeek','ceLoop'])$(id).disabled=ce.busy;
+  ceText('cePanMode',T(ce.panMode?'Redigera vy':'Flytta vy'));
+  $('cePanMode').setAttribute('aria-pressed',String(ce.panMode));
+  ceText('cePlay',T(ce.src?'Stoppa':'Spela upp'));$('ceSeek').value=String(ce.start);
+  ceText('ceClock',mmss(ce.cursor)+' / '+mmss(game.dur));
+  ceText('ceSong',T(game.song)+' · '+ce.notes.length+' '+T('noter')+(ce.dirty?' *':''))
+}
+function ceCommit(next){
+  if(ce.busy)return;
+  let clean;try{clean=chartClean(next,game.dur)}catch(e){ceMessage(e.message);return}ce.undo.push(ce.notes);if(ce.undo.length>25)ce.undo.shift();
+  ce.notes=clean;ce.redo=[];ce.dirty=true;ceMessage('');ceSync();ceDraw()
+}
+function ceUndo(redo=false){
+  const src=redo?ce.redo:ce.undo,dst=redo?ce.undo:ce.redo;if(!src.length||ce.busy)return;
+  dst.push(ce.notes);ce.notes=src.pop();ce.dirty=true;ceMessage('');ceSync();ceDraw()
+}
+function ceStop(){
+  const src=ce.src,bus=ce.bus;ce.src=ce.bus=null;
+  if(src){src.onended=null;try{src.stop()}catch(_){}try{src.disconnect();bus?.disconnect()}catch(_){}}
+  ceSync()
+}
+function ceGo(t,moveView=true){
+  ceStop();ce.cursor=Math.max(0,Math.min(game.dur,t));if(moveView)ce.start=ceBoundStart(ce.cursor);
+  ceSync();ceDraw()
+}
+function cePan(delta){
+  if(ce.busy)return;
+  ceStop();ce.start=ceBoundStart(ce.start+delta);ce.cursor=ce.start;ceSync();ceDraw()
+}
+function cePlay(){
+  if(ce.src){ceStop();ceDraw();return}
+  if(!game.buf||ce.busy)return;
+  const loop=$('ceLoop').checked&&ce.b>ce.a+.01,a=loop?ce.a:ce.cursor,b=loop?ce.b:game.dur;
+  if(b-a<.02)return;
+  try{
+    ensureCtx();mbStop(true);const src=ctx.createBufferSource(),bus=ctx.createGain();bus.gain.value=(S.mix?.music??.8);
+    src.buffer=game.buf;src.connect(bus);bus.connect(ctx.destination);
+    ce.src=src;ce.bus=bus;ce.playStart=a;ce.playEnd=b;ce.playClock=ctx.currentTime;ce.loop=loop;
+    src.onended=()=>{try{src.disconnect();bus.disconnect()}catch(_){}if(ce.src===src){ce.src=ce.bus=null;ce.cursor=b;ceSync();ceDraw()}};
+    if(loop){src.loop=true;src.loopStart=a;src.loopEnd=b;src.start(0,a)}else src.start(0,a,b-a);
+    ceSync()
+  }catch(e){ceStop();ceMessage(T('Kunde inte spela upp låten.'))}
+}
+function chartEditorTick(now){
+  if(!ce.src||now-ce.lastDraw<33)return;ce.lastDraw=now;
+  let t=ce.playStart+Math.max(0,ctx.currentTime-ce.playClock);
+  if(ce.loop)t=ce.playStart+(t-ce.playStart)%(ce.playEnd-ce.playStart);
+  ce.cursor=Math.min(ce.playEnd,t);
+  if(ce.cursor<ce.start||ce.cursor>ce.start+ce.span)ce.start=ceBoundStart(ce.cursor);
+  const clock=mmss(ce.cursor)+' / '+mmss(game.dur);if($('ceClock').textContent!==clock)$('ceClock').textContent=clock;$('ceSeek').value=String(ce.start);ceDraw()
+}
+// Flat overhead version of the game's eight lanes, with time flowing from bottom to top.
+function ceDraw(){
+  if(game.mode!=='chartedit')return;
+  const cv=$('ceGrid');if(!cv.clientWidth||!cv.clientHeight){ce.geom=null;return}
+  const W=Math.max(100,Math.round(cv.clientWidth)),H=Math.max(85,Math.round(cv.clientHeight)),dpr=Math.min(devicePixelRatio||1,1.5);
+  if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
+  const x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,H);
+  const {first,count}=ceLaneRange(ce.laneView),left=W<400?38:58,top=H<140?19:24,bottom=H-(H<140?16:21),lh=bottom-top,lw=(W-left-6)/count,end=ce.start+ce.span;
+  const tx=t=>bottom-(t-ce.start)/ce.span*lh,at=y=>ce.start+(bottom-y)/lh*ce.span;
+  ce.geom={W,H,left,top,bottom,lw,lh,tx,at,first,count};
+  x.fillStyle='#0a0e1c';x.fillRect(0,0,W,H);x.font=(W<400?'9':'11')+'px system-ui';x.textAlign='center';
+  const names=S.lang==='sv'?['Kick','Virvel','Clap','Hat','Öppen','Låg','Hög','Crash']:['Kick','Snare','Clap','Hat','Open','Low','High','Crash'];
+  for(let i=0;i<count;i++){const ins=first+i,c='#'+ADULT_LANE_COLORS[ins].toString(16).padStart(6,'0');
+    x.fillStyle=i%2?'#151d2b':'#101725';x.fillRect(left+i*lw,top,lw,lh);x.fillStyle=c;x.fillText(names[ins],left+(i+.5)*lw,15,lw-2);
+    x.fillStyle='#384052';x.fillRect(left+i*lw,top,1,lh)
+  }
+  x.save();x.beginPath();x.rect(left,top,W-left,lh);x.clip();
+  const a=Math.max(ce.start,ce.a),b=Math.min(end,ce.b);if(b>a){x.fillStyle='rgba(53,211,228,.10)';x.fillRect(left,tx(b),W-left,tx(a)-tx(b))}
+  const step=ceStep()||ce.beat/4,visStep=Math.max(step,ce.beat/8);
+  let k=Math.ceil((ce.start-ce.offset)/visStep-1e-6),last=Math.floor((end-ce.offset)/visStep+1e-6);
+  for(;k<=last&&k<1000000;k++){
+    const t=ce.offset+k*visStep,beat=(t-ce.offset)/ce.beat,whole=Math.abs(beat-Math.round(beat))<1e-5,bar=whole&&Math.round(beat)%4===0,y=tx(t);
+    x.fillStyle=bar?'rgba(181,226,255,.75)':whole?'rgba(175,193,215,.48)':'rgba(175,193,215,.17)';x.fillRect(left,y,W-left,bar?2:1)
+  }
+  for(let i=chartLowerBound(ce.notes,ce.start-.02);i<ce.notes.length;i++){const n=ce.notes[i];if(n.t>end+.02)break;
+    if(n.ins<first||n.ins>=first+count||ce.drag?.note===n&&ce.drag.moved)continue;
+    const y=tx(n.t),c='#'+ADULT_LANE_COLORS[n.ins].toString(16).padStart(6,'0'),w=Math.max(5,lw*.69),h=Math.max(4,Math.min(10,lh*step/ce.span*.58));
+    x.fillStyle=c;x.fillRect(left+(n.ins-first+.5)*lw-w/2,y-h/2,w,h);x.fillStyle=n.acc>0?'#fff':n.acc<0?'#718095':'#222937';x.fillRect(left+(n.ins-first+.5)*lw-2,y-1,4,2)
+  }
+  if(ce.drag?.note&&ce.drag.moved&&ce.drag.preview){const n=ce.drag.preview;x.fillStyle='#fff';x.fillRect(left+(n.ins-first+.15)*lw,tx(n.t)-4,lw*.7,8)}
+  if(ce.cursor>=ce.start&&ce.cursor<=end){x.fillStyle='#fff';x.fillRect(left,tx(ce.cursor),W-left,2)}
+  x.restore();x.textAlign='right';x.fillStyle='#d5dce7';x.font=(W<400?'9':'10')+'px system-ui';
+  for(let j=Math.ceil((ce.start-ce.offset)/ce.beat);ce.offset+j*ce.beat<end+.0001;j++){
+    const t=ce.offset+j*ce.beat,b=Math.floor(j/4)+1,y=tx(t);if(y<top-1||y>bottom+1)continue;
+    if((j%4+4)%4===0)x.fillText(b>0?'B'+b:mmss(t),left-5,y+3);
+    else if(lh*ce.beat/ce.span>17)x.fillText(String((j%4+4)%4+1),left-5,y+3)
+  }
+  x.textAlign='left';x.fillStyle='#a6bdc9';x.fillText(mmss(ce.start)+' – '+mmss(end),left,bottom+15);x.textAlign='right';x.fillText(T('Tid ↑'),W-7,bottom+15)
+}
+function cePoint(e){
+  const r=$('ceGrid').getBoundingClientRect(),g=ce.geom;
+  return {x:(e.clientX-r.left)*g.W/r.width,y:(e.clientY-r.top)*g.H/r.height}
+}
+function ceAt(p){const g=ce.geom;if(p.y<g.top||p.y>g.bottom||p.x<g.left||p.x>=g.left+g.lw*g.count)return null;
+  return {t:chartSnap(g.at(p.y),ceStep(),ce.offset,game.dur),ins:g.first+Math.max(0,Math.min(g.count-1,Math.floor((p.x-g.left)/g.lw))),acc:0,s:1}
+}
+$('ceGrid').addEventListener('pointerdown',e=>{
+  if(ce.busy||ce.drag||!ce.geom||e.button>0)return;e.preventDefault();ceStop();const p=cePoint(e),g=ce.geom,cell=ceAt(p);
+  // A tap must not delete an adjacent snapped note on a short phone viewport.
+  const touch=e.pointerType==='touch',baseTol=ce.span/Math.max(1,g.lh)*(touch?10:7),snap=ceStep();
+  const tol=Math.max(.004,Math.min(baseTol,snap?snap*.46:Infinity));
+  let note=null,dist=Infinity;if(cell)for(let i=chartLowerBound(ce.notes,g.at(p.y)-tol);i<ce.notes.length;i++){const n=ce.notes[i],d=Math.abs(n.t-g.at(p.y));if(n.t>g.at(p.y)+tol)break;if(n.ins===cell.ins&&d<dist&&d<=tol){dist=d;note=n}}
+  ce.drag={id:e.pointerId,p,cell,note,pan:ce.panMode||p.x<g.left,start:ce.start,moved:false,preview:null};try{$('ceGrid').setPointerCapture(e.pointerId)}catch(_){}
+});
+$('ceGrid').addEventListener('pointermove',e=>{
+  const d=ce.drag;if(!d||d.id!==e.pointerId||!ce.geom)return;const p=cePoint(e),g=ce.geom;
+  if(Math.hypot(p.x-d.p.x,p.y-d.p.y)>4)d.moved=true;
+  if(!d.moved)return;
+  if(d.pan){ce.start=ceBoundStart(d.start+(p.y-d.p.y)/g.lh*ce.span);ce.cursor=ce.start;ceSync()}
+  else if(d.note){const cell=ceAt({x:Math.max(g.left+.01,Math.min(g.left+g.lw*g.count-.01,p.x)),y:Math.max(g.top,Math.min(g.bottom,p.y))});if(cell)d.preview={...d.note,t:cell.t,ins:cell.ins}}
+  ceDraw()
+});
+$('ceGrid').addEventListener('pointerup',e=>{
+  const d=ce.drag;if(!d||d.id!==e.pointerId)return;if(!ce.geom){ce.drag=null;return}ce.drag=null;
+  if(d.pan){if(!d.moved){ce.cursor=Math.max(0,Math.min(game.dur,ce.geom.at(d.p.y)));ceSync()}ceDraw();return}
+  if(d.note&&d.moved&&d.preview)ceCommit([...ce.notes.filter(n=>n!==d.note),d.preview]);
+  else if(d.note&&!d.moved)ceCommit(ce.notes.filter(n=>n!==d.note));
+  else if(d.cell&&!d.moved)ceCommit([...ce.notes,d.cell]);else ceDraw()
+});
+$('ceGrid').addEventListener('pointercancel',e=>{if(ce.drag?.id===e.pointerId){ce.drag=null;ceDraw()}});
+$('ceGrid').addEventListener('wheel',e=>{if(game.mode!=='chartedit')return;e.preventDefault();cePan((e.deltaY<0?1:-1)*Math.max(ce.beat,ce.span/4))},{passive:false});
+function ceOpen(){
+  if(game.mode!=='song'||songStarting||chartFileBusy||!game.buf)return;
+  ce.notes=chartClean(chartSource(game),game.dur);ce.undo=[];ce.redo=[];ce.copy=null;ce.dirty=false;ce.busy=false;ce.drag=null;ce.record=game.songRec;
+  const grid=game.useCustom?game.songRec?.chartGrid:null;ce.beat=Number.isFinite(grid?.beat)&&grid.beat>=.15&&grid.beat<=2?grid.beat:Number.isFinite(game.beatDur)&&game.beatDur>0?game.beatDur:.5;ce.offset=Number.isFinite(grid?.offset)?grid.offset:game.beat0||0;$('ceBpm').value=(60/ce.beat).toFixed(2);$('ceOffset').value=ce.offset.toFixed(3);$('ceDiff').value=S.diff;
+  $('ceZoom').value=matchMedia('(orientation:landscape) and (max-height:490px)').matches?'1':'2';
+  ceSetLaneView('all');ceSetPan(false);ceShowPage('notes',false);
+  ce.span=ceViewSpan();ce.start=ceBoundStart(game.seg?.a||0);ce.cursor=ce.start;
+  const full=(game.seg?.a||0)<.01&&(game.seg?.b??game.dur)>game.dur-.01;ceSetRange(full?ce.start:game.seg.a,full?ce.start+ce.span:game.seg.b);
+  $('ceSeek').max=Math.max(0,game.dur-ce.span);game.mode='chartedit';mbStop(true);show('chartedit');ceMessage('');ceSync();ceDraw();requestAnimationFrame(ceDraw)
+}
+function ceClose(){
+  if(ce.busy||chartFileBusy)return;
+  if(ce.dirty&&typeof confirm==='function'&&!confirm(T('Lämna editorn utan att spara ändringarna?')))return;
+  ceStop();ce.drag=null;ce.notes=[];ce.undo=[];ce.redo=[];ce.copy=null;ce.geom=null;ce.record=null;ce.dirty=false;
+  game.mode='song';show('song');selectMenuTab('song','notes');renderSong()
+}
+async function ceSave(){
+  if(ce.busy||!ce.notes.length)return;
+  const record=ce.record,notes=ce.notes;ceStop();ce.busy=true;ceSync();
+  try{
+    await saveCustomNotes(notes,record,{beat:ce.beat,offset:ce.offset});game.custom=notes;game.useCustom=true;ce.dirty=false;
+    $('chartSeg').children[1].disabled=false;segSel('chartSeg','c','mine');
+    ceMessage(T('{0} egna noter sparade!',notes.length));
+  }catch(e){ceMessage(T('Noterna kunde inte sparas. Exportera notfilen för att behålla ändringarna.'))}
+  finally{ce.busy=false;ceSync()}
+}
+for(const b of $('chartedit').querySelectorAll('[data-ce-tab]'))b.onclick=()=>ceShowPage(b.dataset.ceTab);
+$('ceLaneView').onchange=e=>ceSetLaneView(e.target.value);
+$('cePanMode').onclick=()=>ceSetPan(!ce.panMode);
+$('bChartEdit').onclick=ceOpen;$('ceBack').onclick=ceClose;$('ceSave').onclick=ceSave;
+$('ceUndo').onclick=()=>ceUndo();$('ceRedo').onclick=()=>ceUndo(true);
+$('cePlay').onclick=cePlay;$('cePrev').onclick=()=>cePan(-ce.span);$('ceNext').onclick=()=>cePan(ce.span);
+$('ceSeek').oninput=e=>ceGo(+e.target.value);
+$('ceSnap').onchange=ceDraw;
+$('ceZoom').onchange=()=>{ce.span=ceViewSpan();ce.start=ceBoundStart(ce.start);$('ceSeek').max=Math.max(0,game.dur-ce.span);ceSync();ceDraw()};
+$('ceBpm').onchange=e=>{const bpm=Math.min(400,Math.max(30,+e.target.value||120));ce.beat=60/bpm;ce.dirty=true;e.target.value=bpm.toFixed(2);$('ceZoom').onchange()};
+$('ceOffset').onchange=e=>{ce.offset=Math.max(0,Math.min(game.dur,+e.target.value||0));ce.dirty=true;e.target.value=ce.offset.toFixed(3);ceSync();ceDraw()};
+for(const id of ['ceA','ceB'])$(id).onchange=()=>{ceSetRange(+$('ceA').value,+$('ceB').value);ceDraw()};
+$('ceWindow').onclick=()=>{ceSetRange(ce.start,ce.start+ce.span);ceDraw()};$('ceAll').onclick=()=>{ceSetRange(0,game.dur);ceDraw()};
+$('ceCopy').onclick=()=>{if(ce.b<=ce.a)return;ce.copy={length:ce.b-ce.a,notes:ce.notes.filter(n=>n.t>=ce.a&&n.t<ce.b).map(n=>({...n,t:n.t-ce.a}))};ceMessage(T('{0} noter kopierade.',ce.copy.notes.length));ceSync()};
+$('cePaste').onclick=()=>{if(ce.copy)ceCommit(chartPaste(ce.notes,ce.copy,ce.cursor,game.dur))};
+$('ceDelete').onclick=()=>ceCommit(chartReplace(ce.notes,[],ce.a,ce.b,game.dur));
+$('ceRestore').onclick=()=>{try{ceCommit(chartReplace(ce.notes,buildChart(game.raw,$('ceDiff').value),ce.a,ce.b,game.dur))}catch(e){ceMessage(T('Kunde inte bygga om avsnittet.'))}};
+$('ceQuantize').onclick=()=>{const step=ceStep();if(!step)return;ceCommit(ce.notes.map(n=>n.t>=ce.a&&n.t<ce.b?{...n,t:Math.max(ce.a,Math.min(ce.b-.000001,chartSnap(n.t,step,ce.offset,game.dur)))}:n))};
+$('ceExport').onclick=()=>{ceStop();chartExport(ce.notes,false,ce,'ceStatus')};$('ceMidi').onclick=()=>{ceStop();chartExport(ce.notes,true,ce,'ceStatus')};
+$('bChartExport').onclick=()=>{if(!songStarting&&game.mode==='song')chartExport(chartSource(game))};
+$('bChartMidi').onclick=()=>{if(!songStarting&&game.mode==='song')chartExport(chartSource(game),true)};
+addEventListener('keydown',e=>{if(game.mode!=='chartedit'||ce.busy||/INPUT|SELECT|TEXTAREA/.test(e.target?.tagName||''))return;
+  if(e.code==='Space'){e.preventDefault();cePlay()}else if((e.ctrlKey||e.metaKey)&&e.code==='KeyZ'){e.preventDefault();ceUndo(e.shiftKey)}else if((e.ctrlKey||e.metaKey)&&e.code==='KeyY'){e.preventDefault();ceUndo(true)}
+  else if(e.code==='ArrowUp'||e.code==='ArrowDown'){e.preventDefault();cePan((e.code==='ArrowUp'?1:-1)*ce.beat)}
+});
+addEventListener('resize',()=>{if(game.mode==='chartedit'){ce.drag=null;requestAnimationFrame(ceDraw)}});
+if(typeof ResizeObserver==='function'){const ceResize=new ResizeObserver(()=>{if(game.mode==='chartedit'){ce.drag=null;requestAnimationFrame(ceDraw)}});ceResize.observe($('ceGrid'))}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&game.mode==='chartedit')ceStop()});
+
+function ceTest(all=false){
+  if(game.mode!=='chartedit'||ce.busy||chartFileBusy)return;
+  const a=all?0:ce.a,b=all?game.dur:ce.b;
+  if(b-a<.02||!ce.notes.some(n=>n.t>=a&&n.t<b)){ceMessage(T('Inga noter i det valda avsnittet.'));return}
+  ceStop();ce.test={custom:game.custom,useCustom:game.useCustom,seg:game.seg,extraChoice:game.extraChoice,beat0:game.beat0,beatDur:game.beatDur,drumMode:game.drumMode};
+  Object.assign(game,{chartTest:true,custom:ce.notes,useCustom:true,seg:{a,b,rate:1,loops:1},extraChoice:'normal',drumMode:false,beat0:ce.offset,beatDur:ce.beat});
+  try{if(!startGame()&&game.chartTest)ceReturnTest(T('Kunde inte starta provkörningen.'))}catch(e){ceReturnTest(T('Kunde inte starta provkörningen.'))}
+}
+function ceReturnTest(msg=''){
+  if(!game.chartTest)return false;
+  stopRun();safeClearRunFx();const saved=ce.test;ce.test=null;game.chartTest=false;
+  if(saved)Object.assign(game,saved);
+  game.mode='chartedit';show('chartedit');ceMessage(msg);ceSync();ceDraw();requestAnimationFrame(ceDraw);return true
+}
+$('ceTestRange').onclick=()=>ceTest(false);$('ceTestAll').onclick=()=>ceTest(true);
+
+$('impFile').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f||!game.raw||game.mode!=='song'||songStarting||chartFileBusy)return;
+  const rec=game.songRec,dur=game.dur,raw=game.raw;
+  if(game.custom?.length&&typeof confirm==='function'&&!confirm(T('Vill du ersätta dina befintliga egna noter?')))return;
+  try{
+    if(f.size>16*1024*1024)throw Error(T('Notfilen är för stor.'));
+    let notes,exact=false,grid=null,out,al={off:0,score:1};
+    if(/\.bbchart$/i.test(f.name)){const d=chartReadDocument(await f.text(),dur);out=d.notes;grid=d.grid;exact=true}
+    else{
+      if(/\.chart$/i.test(f.name))notes=parseChartText(await f.text());
+      else{const m=readMidi(await f.arrayBuffer()),tempos=m.tracks.flatMap(t=>t.ev.filter(e=>e.tempo)),tt=tickTimer(tempos,m.div),rb=m.tracks.find(t=>/PART DRUMS$/i.test(t.name.trim()));
+        exact=m.tracks.some(t=>t.name===CHART_MIDI_TRACK);notes=rb?rbDrums(rb,tt):gmDrums(m.tracks,tt)}
+      notes=(notes||[]).sort((a,b)=>a.t-b.t);
+      if(!notes.length||!exact&&notes.length<16)throw Error(T('hittade inga trumnoter i filen'));
+      if(!exact)al=alignChart(notes,raw);
+      out=chartClean(notes.map(n=>({t:n.t+al.off,ins:n.ins,acc:n.vel>=110?1:n.vel&&n.vel<=45?-1:0})),dur)
+    }
+    if(!out.length)throw Error(T('hittade inga trumnoter i filen'));
+    if(game.songRec!==rec||game.mode!=='song')return;
+    let saveWarning='';try{await saveCustomNotes(out,rec,grid)}catch(e){saveWarning=' '+T('Kunde inte spara noterna. De kan spelas nu, men försvinner om du byter låt eller stänger spelet.')}
+    if(game.songRec!==rec||game.mode!=='song')return;
     game.custom=out;game.useCustom=true;segSel('chartSeg','c','mine');$('chartSeg').children[1].disabled=false;
-    let saveWarning='';try{await saveCustomNotes(out)}catch(e){saveWarning=' '+T('Kunde inte spara noterna. De kan spelas nu, men försvinner om du byter låt eller stänger spelet.')}
-    $('impInfo').textContent=T('{0} noter importerade, förskjutning {1} ms, {2} % av kick/virvel stämmer med ljudet.',out.length,Math.round(al.off*1000),Math.round(al.score*100))+(al.score<.5?' '+T('Låg träff – är det samma version av låten?'):'')+saveWarning;
-    renderSong()}catch(err){$('impInfo').textContent=T('Kunde inte läsa filen: {0}',err.message||err)}};
+    $('impInfo').textContent=(exact?T('{0} noter importerade utan tidsförskjutning.',out.length):T('{0} noter importerade, förskjutning {1} ms, {2} % av kick/virvel stämmer med ljudet.',out.length,Math.round(al.off*1000),Math.round(al.score*100))+(al.score<.5?' '+T('Låg träff – är det samma version av låten?'):''))+saveWarning;
+    renderSong()
+  }catch(err){if(game.songRec===rec)$('impInfo').textContent=T('Kunde inte läsa filen: {0}',err.message||err)}
+};
 const CMHINT={accurate:'Accurate: så nära inspelningen som möjligt. Varje slag ligger där AI:n hörde det.',arcade:'Arcade: spelkänsla. Slagen läggs exakt i takten, upprepade delar blir lika, spökslag rensas och vanliga grooves fyller i slag som hörs svagt.'};
 function updCmode(){const k=S.cmode||'arcade';segSel('cmodeSeg','k',k);$('cmodeHint').textContent=T(CMHINT[k])}
 $('cmodeSeg').onclick=e=>{const k=e.target.dataset.k;if(!k)return;S.cmode=k;saveS();updCmode();renderSong()};
@@ -5204,7 +5878,7 @@ function syncDrumUI(){const mode=selectedDrumSound();for(const id of ['drumSeg',
 function setDrumSound(v){if(!['song','samples','custom'].includes(v))return;S.drumSound=v;S.drumMode=v==='song';game.drumMode=S.drumMode;saveS();syncDrumUI()}
 for(const id of ['drumSeg','setDrumSeg'])$(id).onclick=e=>setDrumSound(e.target.dataset.v);
 let songStarting=false;
-async function beginSong(record=false){if(songStarting)return;songStarting=true;
+async function beginSong(record=false){if(songStarting||chartFileBusy)return;songStarting=true;
   const go=$('bSongGo'),rec=$('bRec');go.disabled=rec.disabled=$('bSongExtra').disabled=true;
   try{game.rec=record;game.drumMode=selectedDrumSound()==='song';if(!await prepareSelectedSamples()||game.mode!=='song')return;
     if(game.drumMode&&!record){try{await prepareDrums()}catch(e){console.warn(e);game.drumMode=false;openSong();$('impInfo').textContent=T('Trumläget kunde inte startas: {0}',e.message||e);return}}
@@ -5213,7 +5887,7 @@ async function beginSong(record=false){if(songStarting)return;songStarting=true;
 }
 $('bSongGo').onclick=()=>beginSong(false);
 $('bRec').onclick=()=>beginSong(true);
-$('bSongBack').onclick=()=>{if(game.songRec?.demo){openDemoMenu();return}game.mode=game.songRec&&game.songRec.id?'lib':'menu';show(game.mode);if(game.mode==='lib')renderLib()};
+$('bSongBack').onclick=()=>{if(chartFileBusy)return;if(game.songRec?.demo){openDemoMenu();return}game.mode=game.songRec&&game.songRec.id?'lib':'menu';show(game.mode);if(game.mode==='lib')renderLib()};
 // Mina låtar
 $('bFile').onclick=()=>{ensureCtx();game.mode='lib';show('lib');renderLib()};
 $('bAdd').onclick=()=>{ensureCtx();$('file').click()};
@@ -5222,7 +5896,7 @@ $('libList').onclick=async e=>{const p=e.target.dataset.play,d=e.target.dataset.
   if(relink){bbRelinkId=relink;$('backupRelinkFile').click();return}
   if(d){if(e.target.dataset.sure){try{await lib.patch(d,{data:null,parts:null,archived:true,missingAudio:true});renderLib()}catch(err){alertBox(T('Kunde inte spara ljudet: {0}',err.message||err))}}else{e.target.dataset.sure=1;e.target.textContent=T('Arkivera?')}return}
   if(!p)return;const r=await lib.get(p).catch(()=>null);if(!r)return;
-  loadSong(()=>r.parts&&r.parts.length>1?mixParts(r.parts):ctx.decodeAudioData(r.data.slice(0)),r.name,{id:r.id,raw:r.ana===ANA_VER&&r.eng===(S.engine==='classic'?'cl':'ai')?r.onsets:null,weak:r.weak||null,custom:r.custom})};
+  loadSong(()=>r.parts&&r.parts.length>1?mixParts(r.parts):ctx.decodeAudioData(r.data.slice(0)),r.name,{id:r.id,raw:r.ana===ANA_VER&&r.eng===(S.engine==='classic'?'cl':'ai')?r.onsets:null,weak:r.weak||null,custom:r.custom,chartGrid:r.chartGrid})};
 // ---- Clone Hero/Rock Band-låtar: zip, .sng eller flera lösa filer (notes.chart/notes.mid + song.ogg/opus och stammar) ----
 async function inflateRaw(u8){const ds=new DecompressionStream('deflate-raw');const w=ds.writable.getWriter();w.write(u8);w.close();return new Uint8Array(await new Response(ds.readable).arrayBuffer())}
 async function readZip(buf){const d=new DataView(buf),u=new Uint8Array(buf);let e=buf.byteLength-22;while(e>=0&&d.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw new Error(T('trasig zip'));
@@ -5332,16 +6006,14 @@ async function loadDemo(key){
   const getBuf=key==='short'?async()=>(await renderSeq(demoSpec())).buf:async()=>{
     const r=await fetch(d.audio);if(!r.ok)throw new Error(T('Kunde inte läsa filen: {0}',d.audio));return ctx.decodeAudioData(await r.arrayBuffer())
   };
-  return loadSong(getBuf,d.name,{demo:true,demoKey:key,demoToken:token,custom:rec?.custom,raw:prepared?.raw,weak:prepared?.weak})
+  return loadSong(getBuf,d.name,{demo:true,demoKey:key,demoToken:token,custom:rec?.custom,chartGrid:rec?.chartGrid,raw:prepared?.raw,weak:prepared?.weak})
 }
 $('bDemo').onclick=()=>{ensureCtx();openDemoMenu()};
 $('demoList').onclick=e=>{const b=e.target.closest('[data-demo]');if(b)return loadDemo(b.dataset.demo)};
 $('bDemoBack').onclick=()=>{demoLoadToken++;game.mode='menu';show('menu')};
 // Fritt spel
 $('bFree').onclick=async()=>{ensureCtx();if(!await prepareSelectedSamples()||game.mode!=='menu')return;Object.assign(game,{free:true,rec:false,lesson:null,events:[],beat0:0,beatDur:.5,song:'Fritt spel',lead:.3});startGame()};
-// Öva / Utmaning
-$('modeSeg').onclick=e=>{const m=e.target.dataset.m;if(m==null)return;S.challenge=m==='1';saveS();segSel('modeSeg','m',S.challenge?1:0);refreshBest()};
-segSel('modeSeg','m',S.challenge?1:0);
+// No Fail / Challenge lives on the song and Extra modes pages.
 $('pauseB').onclick=pauseGame;$('bRes').onclick=resumeGame;
 $('bRestart').onclick=restartGame;
 $('bQuit').onclick=()=>leavePaused(false);
@@ -5444,7 +6116,7 @@ function wizRender(){
   $('wizSkip').disabled=done;$('wizUndo').disabled=wiz.step===0;
   $('wizDev').textContent=$('devList').textContent;
 }
-function wizStart(){ensureCtx();S.input='midi';saveS();updateInputUI();$('wizSaved').hidden=!Object.keys(S.map8||{}).length;wiz.on=true;wiz.step=0;wiz.keys=[];wiz.backup=Object.assign({},S.map8);wiz.backupOrder=S.padOrder.slice();$('wizMsg').textContent='';game.mode='wiz';show('wiz');wizRender()}
+function wizStart(){wiz.from=game.mode;ensureCtx();S.input='midi';saveS();updateInputUI();$('wizSaved').hidden=!Object.keys(S.map8||{}).length;wiz.on=true;wiz.step=0;wiz.keys=[];wiz.backup=Object.assign({},S.map8);wiz.backupOrder=S.padOrder.slice();$('wizMsg').textContent='';game.mode='wiz';show('wiz');wizRender()}
 function wizSave(){S.map8={};wiz.keys.forEach((k,i)=>{if(k)S.map8[k]=i});S.padOrder=normalizePadOrder(wiz.keys);saveS()}
 function wizHit(ch,n){
   const key=ch+':'+n;
@@ -5458,13 +6130,18 @@ function wizHit(ch,n){
 }
 $('bWiz').onclick=()=>{requestMidiAccess().then(a=>{if(a&&game.mode==='set'&&S.input==='midi')wizStart()})};
 // ---- Startval: virtuellt eller MIDI. MIDI kräver att padsen kopplas (annars vet spelet inte vilka noter padsen skickar) ----
-const stDone=()=>{updateInputUI();$('stContinue').hidden=true;game.mode='menu';show('menu')};
+const stDone=()=>{updateInputUI();$('stContinue').hidden=true;updateStartBack();game.mode='menu';show('menu')};
 function updateInputUI(){const mode=S.input;
   document.body.classList.toggle('keyboard-input',mode==='keyboard');
-  $('inputChip').textContent=T('Styrning: {0}',T(mode==='keyboard'?'Tangentbord':mode==='midi'?'MIDI':'Virtuellt'));
+  $('inputChip').textContent=T('Styrning: {0}',T(mode==='keyboard'?'Tangentbord/Gamepad':mode==='midi'?'MIDI':'Virtuellt'));
   $('midiChip').hidden=mode!=='midi';$('midiSettings').hidden=mode!=='midi';$('midiFeedback').hidden=mode!=='midi';$('bKeyWiz').hidden=mode!=='keyboard'}
-function stopMidiWait(){clearInterval(stWait);stWait=null;$('stMidiRow').hidden=true;$('stMsg').textContent=''}
-function showStartSelection(){learning=null;stopMidiWait();$('stContinue').hidden=false;game.mode='start';show('start')}
+function updateStartBack(){
+  const waiting=!$('stMidiRow').hidden;
+  $('stBack').hidden=!waiting;$('start').classList.toggle('waitingMidi',waiting);
+  $('start').classList.toggle('startBackVisible',waiting||!$('stContinue').hidden);
+}
+function stopMidiWait(){clearInterval(stWait);stWait=null;$('stMidiRow').hidden=true;$('stMsg').textContent='';updateStartBack()}
+function showStartSelection(){learning=null;stopMidiWait();$('stContinue').hidden=false;updateStartBack();game.mode='start';show('start')}
 $('inputChip').onclick=showStartSelection;
 $('bStartBack').onclick=showStartSelection;
 $('stContinue').onclick=()=>{ensureCtx();stopMidiWait();if(S.input==='midi')requestMidiAccess();stDone()};
@@ -5481,7 +6158,7 @@ let stWait=null;
 function stTryMidi(){if(game.mode!=='start'||$('stMidiRow').hidden)return false;const n=midiAcc?midiAcc.inputs.size:0;
   if(n){clearInterval(stWait);stWait=null;S.input='midi';saveS();updateInputUI();wizStart();return true}
   $('stMsg').textContent=midiErr?T(midiErr)+(midiDetail?' ('+midiDetail+')':''):T('Väntar på padsen… anslut dem med USB-C och tillåt MIDI i Chrome.');return false}
-$('stMidi').onclick=()=>{ensureCtx();const has=Object.keys(S.map8||{}).length;$('stMidiRow').hidden=false;$('stSaved').hidden=!has;
+$('stMidi').onclick=()=>{ensureCtx();const has=Object.keys(S.map8||{}).length;$('stMidiRow').hidden=false;$('stSaved').hidden=!has;updateStartBack();
   requestMidiAccess().then(()=>{if(game.mode==='start'&&!$('stMidiRow').hidden)stTryMidi()});
   if(!stTryMidi()&&!stWait)stWait=setInterval(stTryMidi,700)};
 $('stSaved').onclick=()=>{clearInterval(stWait);stWait=null;S.input='midi';requestMidiAccess();saveS();stDone();$('songname').textContent=T('{0} pads kopplade.',Object.keys(S.map8).length)};
@@ -5489,6 +6166,7 @@ $('stBack').onclick=stopMidiWait;
 $('midiChip').onclick=()=>{requestMidiAccess().then(a=>{if(game.mode!=='menu'||S.input!=='midi')return;if(a&&a.inputs.size)wizStart();else{$('songname').textContent=T(midiErr||'Anslut padsen med USB-C och öppna sidan i Chrome. Sedan kan du koppla dem här.')}})};
 $('wizSkip').onclick=()=>{wiz.keys[wiz.step]=null;wiz.step++;wizSave();wizRender()};
 $('wizUndo').onclick=()=>{if(!wiz.step)return;wiz.step--;wiz.keys.length=wiz.step;wizSave();wizRender()};
+$('wizBack').onclick=()=>{if(!wiz.on)return;S.map8=wiz.backup;S.padOrder=wiz.backupOrder.slice();saveS();wiz.on=false;stopMidiWait();game.mode=wiz.from==='start'?'start':wiz.from==='set'?'set':'menu';show(game.mode);if(game.mode==='set')updSet()};
 $('wizRedo').onclick=()=>{wiz.step=0;wiz.keys=[];wizRender()};
 $('wizSaved').onclick=()=>{S.map8=wiz.backup;S.padOrder=wiz.backupOrder.slice();saveS();wiz.on=false;game.mode='menu';show('menu');$('songname').textContent=T('{0} pads kopplade.',Object.keys(S.map8).length)};
 $('wizDone').onclick=()=>{if(!wiz.keys.some(Boolean)){S.map8=wiz.backup;S.padOrder=wiz.backupOrder.slice()}else wizSave();saveS();wiz.on=false;game.mode='menu';show('menu');
@@ -5607,7 +6285,7 @@ $('logoTxt').innerHTML=[...'BEAT BLOBS'].map((c,i)=>c===' '?' ':`<span style="an
 // Språkväljare
 function toggleLanguage(){S.lang=S.lang==='en'?'sv':'en';saveS();applyLang();refreshDaily();
   $('songname').textContent='';setDiff(S.diff);if(midiAcc)refreshMidi();else if(midiErr)$('midiTxt').textContent=T(midiErr);else $('midiTxt').textContent=T(midiPending?'Ansluter MIDI…':'MIDI: tryck för att ansluta');
-  renderLanes();renderLessons();renderMixer();updTimingChoice();updCmode();updateInputUI();syncDrumUI();if(game.mode==='keywiz')keyWizRender();if(game.mode==='samples')renderSampleEditor();if(wiz.on)wizRender();if(game.mode==='game'){placeLaneLabels();updHud()}else{const E=ENVS[envNow]?.built;if(E?.setScore)E.setScore(game.score,'x'+Math.round(mult()*extraScoreFactor(game.extraRun)*100)/100)}}
+  renderLanes();renderLessons();renderMixer();updTimingChoice();updCmode();updateInputUI();syncDrumUI();renderExtraChoice();if(game.mode==='keywiz')keyWizRender();if(game.mode==='samples')renderSampleEditor();if(wiz.on)wizRender();if(game.mode==='game'){placeLaneLabels();updHud()}else{const E=ENVS[envNow]?.built;if(E?.setScore)E.setScore(game.score,'x'+Math.round(mult()*runScoreFactor(game)*100)/100)}}
 $('langB').onclick=$('startLangB').onclick=toggleLanguage;
 applyLang();refreshDaily();initMenuViewport();
 
@@ -5621,6 +6299,7 @@ function frame(now){
   try{if(game.mode!=='game'&&(game.on||game.src||game.srcs?.length))stopRun();renderFrame(now)}catch(e){if(game.on||game.src||game.srcs?.length||game.mode==='game')abortGame(e);else if(!game.menuRenderError){game.menuRenderError=true;console.warn('Menu render',e)}}
 }
 function renderFrame(now){
+  if(game.mode==='chartedit'){chartEditorTick(now);lastT=now;return}
   if(S.perf)perfTick(now);
   const dt=Math.min(.05,(now-lastT)/1000);lastT=now;const t=now/1000;
   let bass=0;if(analyser&&game.on){analyser.getByteFrequencyData(anaData);bass=(anaData[1]+anaData[2]+anaData[3])/765}
@@ -5633,7 +6312,7 @@ function renderFrame(now){
     // och hela första raden noter inte kunna räknas som missade på en gång.
     if(game.firstFrame){game.firstFrame=false;if(!game.free&&st>.1){playFromElapsed(-game.lead);game.lastSt=songTime();game.vClk=null;game.vNow=0;readyMessage();return}}
     game.lastSt=st;
-    const spdU=S.speed*(game.lesson?1:DIFF[S.diff].spd)*extraScrollFactor(game.extraRun),pads=onPads(),targetZ=hitZ(),ahead=(HLEN-4+targetZ)/spdU,missT=missAfter(st);
+    const spdU=runScrollSpeed(),pads=onPads(),targetZ=hitZ(),ahead=(HLEN-4+targetZ)/spdU,missT=missAfter(st);
     // taktstreck: en textur = 4 slag, ljust streck på ettan
     // Visuell klocka: går jämnt med bildfrekvensen och dras mjukt mot ljudklockan (som på Android uppdateras i ryck).
     // Bedömningen av träffar använder fortfarande den exakta ljudklockan.
@@ -5651,13 +6330,13 @@ function renderFrame(now){
       if(!n.demo&&n.t<missT){if(n.mesh){n.mesh.visible=false;n.mesh=null}miss(n);if(game.failed)return;continue}
       if(blindHidesNote(game.extraRun,n,sv)){if(n.mesh){n.mesh.visible=false;n.mesh=null}continue}
       if(!n.mesh)n.mesh=getGem(n.ins);
-      const z=noteWorldZ(n.t,sv,spdU,targetZ,pads),rel=z-targetZ,sc=(NL===8?.75:1)*(n.acc>0?1.3:n.acc<0?.62:1)*(n.demo?.8:1)*((pads&&ADULT())?1:rel>-1.5?1+Math.max(0,(1.5+rel)*.12):1);
-      n.mesh.position.set(LX(n.lane),noteWorldY(z,sc,pads,ADULT()),z);n.mesh.scale.setScalar(sc);if(n.ins===7&&!ADULT())n.mesh.rotation.y=t*3;
+      const z=noteWorldZ(n.t,sv,spdU,targetZ,pads),rel=z-targetZ,sc=(NL===8?.75:1)*(n.acc>0?1.3:n.acc<0?.62:1)*(n.demo?.8:1)*(pads?1:rel>-1.5?1+Math.max(0,(1.5+rel)*.12):1);
+      n.mesh.position.set(LX(n.lane),noteWorldY(z,sc,pads),z);n.mesh.scale.setScalar(sc);
       gemDeco(n.mesh,n,t);if(n.holdEnd)drawHold(n,sv,spdU,targetZ,pads);
     }
     {const l=Math.max(0,Math.ceil(game.durReal-Math.max(0,st))),tx=game.free?'':String(l/60|0).padStart(2,'0')+':'+String(l%60).padStart(2,'0');if($('timeL').textContent!==tx)$('timeL').textContent=tx}
     $('progI').style.width=Math.min(100,Math.max(0,st/game.durReal*100))+'%';
-    if(!game.free&&!game.paused){const lastN=Math.max(game.lastHoldEnd||0,game.notes.length?game.notes[game.notes.length-1].t:0),endT=game.rec?game.durReal+.3:Math.max(lastN+1.5,Math.min(game.durReal,lastN+4));if(st>endT){endGame();return}}
+    if(!game.free&&!game.paused){const lastN=Math.max(game.lastHoldEnd||0,game.notes.length?game.notes[game.notes.length-1].t:0),endT=(game.rec||game.chartTest)?game.durReal+.3:Math.max(lastN+1.5,Math.min(game.durReal,lastN+4));if(st>endT){endGame();return}}
     if(game.challenge){$('lifeI').style.width=(game.life*100).toFixed(1)+'%';$('lifeW').className=game.danger?'low':''}
     laneMats.forEach((m,i)=>{laneFlash[i]*=.88;m.opacity=ADULT()?.055+laneFlash[i]*.19:.1+laneFlash[i]*.35});
     targets.forEach((r,i)=>r.scale.setScalar(1+laneFlash[i]*.35));
@@ -5665,21 +6344,12 @@ function renderFrame(now){
       const N=game.notes,near=new Array(NL).fill(0);let i=game.nearI||0;if(i>N.length||(i>0&&N[i-1].t>st))i=0;while(i<N.length&&N[i].t<st-.15)i++;game.nearI=i;
       for(let j=i;j<N.length&&N[j].t<st+.6;j++){const n=N[j];if(game.extraRun!=='blind'&&!n.st&&n.lane<NL)near[n.lane]=Math.max(near[n.lane],1-Math.max(0,n.t-st)/.6)}
       for(let l=0;l<NL;l++){const p=laneBlob(l);p.userData.near+=(near[l]-p.userData.near)*Math.min(1,dt*18);padTick(p,dt,t)}}
-    if(tickGrooveMeter(game,st,dt))updHud();
     game.hype=game.groove?1:game.meter*.8;
     {const bm=ENVS[envNow].built.meter;$('meterW').hidden=game.free||game.rec||!!bm;
       if(bm)bm.set(game.meter,game.groove,game.meter>.8,t);else{$('meterI').style.width=(game.meter*100).toFixed(1)+'%';$('meter').className=game.groove?'on':game.meter>.8?'near':''}}
     if(game.groove)laneMats.forEach((m,i)=>m.opacity=Math.max(m.opacity,ADULT()?.10+.04*Math.sin(t*8+i):.2+.12*Math.sin(t*8+i)));
     const bph=(sv-game.beat0R)/game.beatR,bp=((bph%1)+1)%1,party=game.party&&t<game.party;
-    crowd.forEach((c,i)=>{if(!c.visible)return;tickBlob(c,dt,t,1);const u=c.userData,hy=game.hype;
-      u.inner.position.y+=Math.sin(Math.PI*bp)*(party?.45:.06+hy*.24);                     // studsar på slaget
-      u.inner.rotation.z+=Math.sin((bph+i*.37)*Math.PI*.5)*(.04+hy*.1);                      // vaggar i takt
-      if(u.hands)u.hands.forEach((h,k)=>{const sd=k?1:-1;
-        if(party)h.position.set(sd*(1.1+Math.sin(t*12+i+k*2)*.25),2.05+Math.sin(t*12+i+k*3)*.2,.6);
-        else if(hy>.5)h.position.set(sd*1.1,1.35+(1-Math.cos(2*Math.PI*bp))*.35,.6);         // händerna upp och pumpar
-        else h.position.set(sd*(1.1+Math.sin((bph+k)*Math.PI*.5)*.08),.55+Math.sin(Math.PI*bp)*.12,.5)});
-      if(party){u.eyes.forEach(e=>e.scale.y=.28);u.mouth.scale.setScalar(1.9);if(bp<.1&&u.y===0)jump(c,4)}else u.mouth.scale.setScalar(1+hy*.4);
-      if(!game.paused&&!party&&Math.random()<dt*hy*1.1)jump(c,2+hy*2)});
+    updateKidsCrowd(t,dt,bph,party);
     if(hwGroup.userData.neon){const NEON=adultPalette(),ed=hwGroup.userData.edge,pl=Math.pow(1-bp,2);ed.forEach((e,i)=>{const c=(i<6?(i<3?NEON.mg:NEON.cy):NEON.cy);
       if(e.material.blending===THREE.AdditiveBlending)e.material.opacity=.12+pl*.3+(game.groove?.15:0)+bass*.2;else if(party||game.groove)e.material.color.setHex([NEON.cy,NEON.mg,NEON.pk][(i+Math.floor(bph))%3]);else e.material.color.setHex(c)})}
     else{const ed=hwGroup.userData.edge;if(ed)ed.forEach((e,i)=>{const on=party||game.groove;e.material.color.setHex(on?PAL[(i+Math.floor(bph))%8]:i<4?(i%2?0x3ee0d0:0xff5fa2):i===4?0xffd23f:PAL[i%8]);
@@ -5726,6 +6396,7 @@ function prewarm(){const key=envNow+'|'+NL+'|'+(S.letters?1:0)+'|'+hwGroup.userD
   const vis=[...parts.slice(0,4),...rings.slice(0,2)];vis.forEach(o=>{o.visible=true;o.position.set(0,.3,-4)});
   const lightning=initStreakBolts();lightning.meshes.forEach(m=>{m.visible=true;m.geometry.setDrawRange(0,0)});
   if(R.initTexture)for(const b of ENVS[envNow]?.built?.audience?.bands||[])R.initTexture(b.tex);
+  if(kidsCrowdLOD?.group.visible)kidsCrowdLOD.prewarm();
   R.compile(gameScene,cam);const old=R.getRenderTarget();R.setRenderTarget(warmRT);R.render(gameScene,cam);R.setRenderTarget(old);
   tmp.forEach(g=>{g.visible=false;if(g.userData.halo)g.userData.halo.visible=false});vis.forEach(o=>o.visible=false);lightning.meshes.forEach(m=>m.visible=false);
   warmed.add(key);game.warmMs=Math.round(performance.now()-t0)}
@@ -5735,7 +6406,7 @@ function warmAll(){const ks=Object.keys(ENVS).filter(k=>!ENVS[k].adult||k===adul
     const E=ENVS[k];if(!E.built)E.built=E.build();const had=gameScene.children.includes(E.built.g);if(!had)gameScene.add(E.built.g);R.compile(gameScene,cam);if(!had)gameScene.remove(E.built.g);idle(step)};
   idle(step)}
 setTimeout(warmAll,1200);if(S.perf)$('perfO').hidden=false;
-window.__bb={startLesson,fineBeat,thinChart,grooveSets,matchChartLib,lib,readMidi,rbDrums,tickTimer,parseChartText,classify,TH,estimateBeat,R,getShots,PRE,mixG,gameScene,menuScene,ENVS,LAT,PRE,sfx,drum,startParty,prepareDrums,fbSent,aiTranscribe,toMono44k,hostReact,songTime,setEnv,onMidi,game,analyze,buildChart,classify,TH,renderSeq,demoSpec,lessonSpec,LESSONS,S}; // för test
+window.__bb={singleNotes,expertNeedsQuick,runtimeNotes,runScrollSpeed,blindHidesNote,addMeter,selectedChart,buildHighway,laneBlob,laneCol,getGem,MB,ctx:()=>ctx,ensureNeonMenu,crowd,startGame, startLesson,fineBeat,thinChart,grooveSets,matchChartLib,lib,readMidi,rbDrums,tickTimer,parseChartText,classify,TH,estimateBeat,R,getShots,PRE,mixG,gameScene,menuScene,ENVS,LAT,PRE,sfx,drum,startParty,prepareDrums,fbSent,aiTranscribe,toMono44k,hostReact,songTime,setEnv,onMidi,game,analyze,buildChart,classify,TH,renderSeq,demoSpec,lessonSpec,LESSONS,S}; // för test
 }
 </script>
 </body>

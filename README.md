@@ -4,10 +4,10 @@
 
 **Turn your own music into a rhythm game.** Play drum parts to your favourite
 songs, build streaks and chase a high score with a touchscreen, computer
-keyboard or connected MIDI controller.
+keyboard, a gamepad mapped to keyboard keys, or connected MIDI controller.
 
 Beat Blobs is available as an Android app and a browser/PWA game. This public
-source edition is based on version **1.1.36** and contains no third-party
+source edition is based on version **1.1.42** and contains no third-party
 commercial song chart collections.
 
 ## [▶ Play Beat Blobs online](https://quadpunk.github.io/Beatblobs-public/)
@@ -20,34 +20,89 @@ account. On supported browsers, Beat Blobs can also be installed as a PWA.
 [Android builds (CI)](https://github.com/quadpunk/Beatblobs-public/actions) ·
 [Run locally](#run-the-web-version) ·
 [Game features](#game-features) ·
+[Chart editor](#chart-editor) ·
+[Share charts](#share-charts) ·
 [Licensing](#licensing)
 
-## Two ways to play
+## Environments
 
-| Adult | Kids |
+### Adult
+
+| Neon | Ibiza | Metal |
+| :---: | :---: | :---: |
+| ![Neon DJ stage with a raised catwalk, crowd and eight pads](docs/images/adult-gameplay.png) | ![Ibiza sunset festival with palm trees, boats and four pads](docs/images/ibiza-gameplay.png) | ![Metal stage with guitars, torches, pentagrams and eight pads](docs/images/metal-gameplay.png) |
+| The original neon nightclub. | A sunset beach party. | A heavy metal-inspired stage. |
+
+### Kids
+
+| Club | Beach |
 | :---: | :---: |
-| ![Adult neon DJ stage with four touch pads](docs/images/adult-gameplay.png) | ![Kids disco stage with colourful dancing Blobs](docs/images/kids-gameplay.png) |
-| Neon, Ibiza and Metal environments, a BPM-reactive DJ and speakers. | A colourful disco with animated characters. |
+| ![Club Blob with a colourful audience on either side of the eight-pad catwalk](docs/images/kids-gameplay.png) | ![Kids beach stage with Blobs watching the four-pad catwalk](docs/images/kids-beach-gameplay.png) |
 
-*Gameplay previews rendered from the current game scene; the HUD was reconstructed
-for these stills.*
+*Offline scene previews rendered from v1.1.42 using the actual game geometry and
+a generated demo chart. In-game HUD overlays are not included.*
+
+## Chart editor
+
+![Desktop chart editor showing the note grid, transport, timing and section tools](docs/images/chart-editor-desktop.png)
+
+Edit notes with beat snapping, move them between lanes, rebuild selected
+sections from the analysis, and playtest any section without losing your edits.
+
+![Chart editor on a phone in portrait and landscape, showing the touch-friendly layout](docs/images/chart-editor-mobile.png)
+
+*Editor previews illustrate the desktop and mobile layouts with the game's actual
+rendered note grid; the surrounding interface is reconstructed for these images.*
+
+## Share charts
+
+1. **Export:** open a song's **Notes → Open chart editor**, then choose
+   **Export .bbchart** (recommended for Beat Blobs) or **Export MIDI**.
+2. **Import:** on the receiving device, open the same version of the recording
+   and finish its analysis. In **Notes**, select **Import chart (Beat Blobs,
+   MIDI or .chart)** and choose the shared file.
+3. **Play or edit:** the imported chart becomes **My notes**. Any existing custom
+   chart is replaced only after confirmation; the original automatic analysis
+   remains available.
+
+The `.bbchart` format keeps the exact note timestamps and editor beat grid.
+Supported third-party drum MIDI and compatible drum `.chart` files are
+automatically aligned to the song when possible; check the alignment before
+playing and adjust it in the editor if needed. Use the same audio recording
+and version, since different edits or intros can change the timing.
+
+Only note data is shared: **no audio is included in chart exports**. Songs,
+imported charts and edits remain on the device unless you explicitly share them.
 
 ## Game features
 
 - **Your music:** import local songs, analyse drum parts with the classic detector
   or optional ADTOF AI, import MIDI drum tracks and chart files, or record your
   own notes.
+- **Chart editor and note export:** after analysis, open the Notes tab and the
+  editor. Edit all eight instrument lanes with a beat grid, zoom, snap
+  (1/2–1/32 or free timing), drag notes between times and instruments, undo/redo,
+  listen or playtest the selected range/the full song, copy and replace sections,
+  quantize a range, or rebuild a range using the automatic chart from any
+  difficulty. The original analysis is preserved; Save stores a separate
+  custom chart. Playtests retain the unsaved editor and do not write high scores.
+  On smaller screens the editor switches to dedicated Notes, Grid, Section and Test & save pages. In portrait and landscape, focus on all eight lanes or just lanes 1–4 / 5–8 for wider touch targets; Pan lets you drag the entire grid to navigate, and 1-beat / half-bar zoom helps with precise placement. Rotation preserves your draft and selection.
+  Export the entire selected chart to a note-only `.bbchart` JSON file (exact
+  timestamps, accents and editor grid) or standard channel-10 drum MIDI. Import
+  `.bbchart` into the matching song without automatic alignment. The exports contain no audio.
 - **Your controls:** four or eight pads, touchscreen play, assignable keyboard
-  keys or MIDI controls.
+  keys (including controllers mapped to keyboard keys) or MIDI controls.
 - **Your timing:** choose On Line or On Pads, adjust note speed and calibrate
   input timing.
-- **Your difficulty:** Easy, Medium, Hard and Expert, with Practice and Challenge
-  modes. Change difficulty before playing or from the pause menu.
+- **Your difficulty:** Very Easy (one hit at a time), Easy, Medium, Hard and Expert,
+  with synchronized No Fail and Challenge selectors on the song and Extra modes pages. Practice tracks always use No Fail. Expert automatically uses 50% faster note
+  scroll if there are no more playable notes than Hard in the selected section.
+  Change difficulty before playing or from the pause menu.
 - **Your sounds:** play the song's drums, use built-in drum samples or load
   your own samples.
 - **Rhythm and feedback:** scores, multipliers, streak effects and haptics
-  on supported platforms. The Groove boost countdown pauses through gaps
-  without playable notes.
+  on supported platforms. Groove increases on hits and only decreases on missed notes,
+  even while the boost is active.
 - **Ready to play:** Demo menu: Short Demo and four tracks by Tricks & Traps (Glory Days, Flying Temple, Vessel of Eternity and Starting Over)
   and practice tracks. New installations default to the song's drums, On Pads
   timing and a metronome for practice tracks; saved selections are respected.
@@ -68,28 +123,28 @@ for these stills.*
   in both backup types.
 - **Extra modes:** Auto Practice suggests the hardest eight-bar passage
   (three repeats at 85% tempo), Timing Trainer displays live signed timing
-  feedback, Blind Mode hides notes shortly before the hit target, No Fail
-  uses the existing Practice rules, and Humanize varies runtime note targets
+  feedback, Blind Mode leaves notes visible until the last ~338 ms before the hit target, and Humanize varies runtime note targets
   by up to 12 ms without altering the audio or saved chart. Extra training
   results have their own records rather than standard records. Hold Notes (experimental) adds
   sustained notes in clear gaps: press at the head and keep the pad down
   until the tail reaches the target. MIDI pads must send Note Off on release;
   MIDI feedback is disabled in this mode to avoid echoed release messages.
   Quick Notes increases visual scroll speed by 50% without changing hit timing.
-  Extra modes add 10% or 20% to scores; the No Fail extra mode subtracts 20%.
+  Extra modes add 10% or 20% to scores. No Fail is a shared play-mode selector and multiplies scores by 0.8, also when another extra mode is selected. Auto Practice always has No Fail and retains its separate training bonus (+10%). Combined score factors have separate high-score records, preserving earlier records.
   Full-song records are tracked separately for each extra mode.
 - **MIDI permission:** requested only after choosing MIDI controls or MIDI
   calibration, not during startup or touchscreen/keyboard play.
 - **Challenge warnings:** visual grayscale when the crowd meter falls to 25%, with color restored at 40%. A failed song ends with a short vinyl-style slowdown, animated crowd message and automatic audio cleanup. Practice and No Fail are unaffected.
-- **Live audience:** Neon, Ibiza and Metal feature a dense, opaque crowd whose beat-synced movement progressively follows the groove meter. EQ bars sit along the raised highway edges. Kids scenes are unchanged.
+- **Live audience:** Neon, Ibiza and Metal feature a dense, opaque crowd whose beat-synced movement progressively follows the groove meter. Kids Club and Beach have a colorful crowd of 350 Blobs facing the far end of the catwalk, with three levels of detail. About 25% dance at the start; more bounce and cheer as Groove increases. The simpler distant Blobs have no arms. EQ bars sit along the raised highway edges.
 - **Adult scenery:** Metal features guitar mounts, pentagram medallions and flickering wall torches; Ibiza has distant islands and boats silhouetted against the sunset horizon.
-- **Performance:** Adult audience animations use prewarmed sprite atlases (no per-frame texture uploads), batched wall ornaments, and a graphics-only adaptive render scale after sustained slow frames. Input judgment and song time are unchanged.
-- **Adult notes:** low-profile colored tokens with a small gray cap, matching open-ring pads, subtle beat lines, and consistent four/eight-lane colors. Chest-height Adult catwalk with full-body spectator clearance; Ibiza has a denser audience with forward/backward caps in its prewarmed crowd atlases.
-- **Menu soundtrack:** the supplied FutureAmbient_3 MP3 plays in a continuous loop across the menus and fades out for gameplay or calibration.
+- **Performance:** Adult audience animations use prewarmed sprite atlases (no per-frame texture uploads), batched wall ornaments, and a graphics-only adaptive render scale after sustained slow frames. Kids uses the same adaptive render scale in crowd scenes: simplified middle-distance 3D Blobs are instanced and updated at 15 Hz, and the distant crowd uses pre-baked beat-synchronised sprite poses. Input judgment and song time are unchanged.
+- **Notes in both Kids and Adult:** low-profile colored tokens with a small gray cap, matching open-ring pads, subtle beat lines, and consistent four/eight-lane colors. Raised catwalk with full-body spectator clearance in both modes; Ibiza has a denser audience with forward/backward caps in its prewarmed crowd atlases.
+- **Menu soundtrack:** the supplied FutureAmbient_3 MP3 plays in a continuous loop across the menus and fades out for gameplay or calibration. Android attempts playback at startup;
+  browsers that block autoplay start the loop after the first permitted interaction.
 - **Fretboard icon:** four color-coded notes and pads on the game highway, shared by browser tabs, installed web apps and Android launchers.
 - **Keyboard mappings:** saving the wizard activates its selected pad count. Unless configured independently, four-pad play uses the first four learned eight-pad keys. Physical keys always control their displayed lane.
 - **Adult crowd:** about 25% dance gently from the start, with more people joining as the groove meter rises.
-- **Responsive menus:** landscape start and main menus use columns, song and settings use tabs, and primary controls fit without scrolling the whole panel. Only item collections such as song lists and statistics have their own bounded scroll area.
+- **Responsive menus:** landscape start and main menus use columns, song and settings use tabs, and primary controls fit without scrolling the whole panel. Return buttons stay in the lower-right corner. Only item collections such as song lists and statistics have their own bounded scroll area.
 - **Adult themes:** Neon (default), Ibiza (sunset beach party and palms), and Metal (industrial rock stage with guitars and road cases). Select on the first screen or in Settings. Adult is preselected for new installs; existing style choices are preserved. Themes only change the visual environment.
 - **Languages:** English and Swedish, with a language switch on both the first screen and main menu. Use Back from the main menu to return to the Kids/Adult selector without remapping your controls.
 
@@ -177,10 +232,16 @@ Build a debug APK from Android Studio or use:
 
 On Windows use `gradlew.bat assembleDebug`. The output is in
 `app/build/outputs/apk/debug/`. The GitHub Actions workflow also builds
-the installable debug APK on pushes; retrieve it from the
+a debug test APK on forks and non-default branches. The publisher's default
+branch builds a verified, consistently signed **Release APK** once signing is
+configured. Download the `BeatBlobs-Public-release` artifact from the
 [Actions tab](https://github.com/quadpunk/Beatblobs-public/actions).
-Production release signing and distribution are the publisher's responsibility;
-no signing key is included.
+
+**Publisher:** [One-time Android signing setup](docs/ANDROID-SIGNING.md)
+explains how to create and back up your own signing key and configure GitHub
+Actions secrets with `tools/setup-signing.ps1`. No signing keys are included.
+Save an in-game backup before migrating from the old debug APK to the first
+signed release. Future signed releases can be installed as normal updates.
 
 The public Android app has its own ID (`se.beatblobs.app.community`),
 so it can coexist with the original private edition. Existing private app
