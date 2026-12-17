@@ -1,4 +1,4 @@
-name: Deploy Beat Blobs to Pages
+name: Deploy Beat Blobs to GitHub Pages
 
 on:
   push:
@@ -23,15 +23,17 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
 
     steps:
-      - uses: actions/checkout@v7.0.1
+      - name: Checkout
+        uses: actions/checkout@v6
 
-      - uses: actions/configure-pages@v6.0.0
+      - name: Setup Pages
+        uses: actions/configure-pages@v6
 
-      - uses: actions/upload-pages-artifact@v5.0.0
+      - name: Upload web files
+        uses: actions/upload-pages-artifact@v5
         with:
           path: app/src/main/assets/www
 
-      - uses: actions/deploy-pages@v5.0.1
-        id: deployment
+      - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
