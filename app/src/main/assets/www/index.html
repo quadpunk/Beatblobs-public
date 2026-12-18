@@ -4307,6 +4307,21 @@ function decorateNeonGameWalls(walls,dz,tick){
   });
 }
 
+// Forward audience lighting rig; shares the audience's exact interpolated rim color.
+function buildAudienceTruss(g,dz,dy,style,audience,tick){
+  const root=new THREE.Group();root.name='audience-overhead-truss';g.add(root);
+  const y=dy+10.2,z=dz+17,half=17.5,metal=basic(style==='metal'?0x777b80:style==='ibiza'?0x81716a:0x45405e),dark=basic(0x17151e);
+  const up=new THREE.Vector3(0,1,0),dir=new THREE.Vector3(),right=new THREE.Vector3(),normal=new THREE.Vector3(),view=new THREE.Vector3(),down=new THREE.Vector3(),basis=new THREE.Matrix4();
+  function rod(a,b,r){const v=new THREE.Vector3(...a),d=new THREE.Vector3(...b).sub(v),m=M(new THREE.CylinderGeometry(r,r,d.length(),6),metal);m.position.copy(v).addScaledVector(d,.5);m.quaternion.setFromUnitVectors(up,d.normalize());root.add(m)}
+  for(const yy of [y,y+.85])for(const zz of [z-.45,z+.45])rod([-half,yy,zz],[half,yy,zz],.09);
+  for(let x=-half;x<half;x+=1.75)for(const zz of [z-.45,z+.45])rod([x,y,zz],[Math.min(half,x+1.75),y+.85,zz],.045);
+  for(const x of [-half,half]){rod([x,y,z-.45],[x,y+.85,z+.45],.06);if(style==='ibiza')rod([x,0,z],[x,y+.85,z],.13);else rod([x,y+.85,z],[x,dy+20,z],.045)}
+  const tex=ctex(64,128,(c,w,h)=>{for(let j=0;j<h;j++){const u=j/(h-1),a=w*(.04+.45*u),gr=c.createLinearGradient(w/2-a,0,w/2+a,0);gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(.5,`rgba(255,255,255,${.65*(1-u*.85)})`);gr.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=gr;c.fillRect(w/2-a,j,a*2,1)}});
+  const spots=[],reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
+  for(const x of [-14,-9,-4,4,9,14]){const head=new THREE.Group();head.position.set(x,y-.35,z);root.add(head);head.add(M(new THREE.CylinderGeometry(.28,.42,.8,12),dark,[0,.15,0]));const lens=M(new THREE.CylinderGeometry(.35,.35,.05,12),basic(0xffffff),[0,.57,0]);head.add(lens);const beam=M(new THREE.PlaneGeometry(1,1),basic(0xffffff,{map:tex,transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending}));root.add(beam);spots.push({head,lens,beam,x})}
+  tick.push((t,bass)=>{const ph=Math.max(0,neonPhase(t)),col=audience.uniforms.uRim.value;for(const u of spots){const side=Math.sign(u.x),tx=side*Math.max(NL*LW/2+2,Math.abs(u.x)+(reduced.matches?0:Math.sin(ph*.16+Math.abs(u.x)) *1.8)),tz=z+5+(reduced.matches?0:Math.cos(ph*.12+Math.abs(u.x))*2);dir.set(tx-u.x,1-u.head.position.y,tz-z);const len=dir.length();dir.normalize();u.head.quaternion.setFromUnitVectors(up,dir);u.beam.position.copy(u.head.position).addScaledVector(dir,(len+.6)/2);view.copy(cam.position).sub(u.beam.position);right.crossVectors(dir,view).normalize();normal.crossVectors(right,dir).normalize();basis.makeBasis(right,down.copy(dir).negate(),normal.negate());u.beam.quaternion.setFromRotationMatrix(basis);u.beam.scale.set(4.5,len-.6,1);u.lens.material.color.copy(col);u.beam.material.color.copy(col);u.beam.material.opacity=(style==='ibiza'?.12:.20)+Math.min(.10,Math.max(0,bass||0)*.10)}});
+}
+
 function buildNeon(opt={}){const g=new THREE.Group(),tick=[],menu=!!opt.menu,dz=opt.djZ??-49,dy=opt.djY??3.2;
   const style=Object.hasOwn(ADULT_STYLES,opt.style)?opt.style:"neon",P=ADULT_STYLES[style],NEON=P.pal;
   // Golvet får en mjuk nivåskillnad bakom notbanan. Annars skär den
@@ -4607,6 +4622,7 @@ function buildNeon(opt={}){const g=new THREE.Group(),tick=[],menu=!!opt.menu,dz=
       eq.instanceMatrix.needsUpdate=true;if(eq.instanceColor)eq.instanceColor.needsUpdate=true}});
   const scenery=addAdultScenery(style,g,st,dy,menu,tick,P.pal);
   const audience=buildAdultAudience(style,g,tick,z=>{if(menu)return 0;const u=Math.max(0,Math.min(1,(dz+35-z)/30));return groundLevel*u*u*(3-2*u)},menu);
+  if(!menu)buildAudienceTruss(g,dz,dy,style,audience,tick);
   return {g,tick,dj,style,scenery,audience,wallSpots,stage:st,stageDeckY:deskY,stageHeadY:dy+3.43,stageFloorY:dy,bench,rig,setScore,setGroundLevel,setRoomWidth,resetSpeakerPulse:()=>setSpeakerPulse(0)}}
 // Skala scenens bredd/höjd efter den AKTUELLA spelkameran, inte tvärtom.
 // Scenen är hela tiden bakom notbanans bortre kant (-44). Z-djupet hålls
