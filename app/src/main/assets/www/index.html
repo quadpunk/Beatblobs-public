@@ -3426,7 +3426,9 @@ function adultBackdrop(style,st,dy){
       x.strokeStyle='rgba(8,9,10,.35)';x.lineWidth=2;for(let i=64;i<W;i+=64){x.beginPath();x.moveTo(i,0);x.lineTo(i,H);x.stroke()}
     }
   });
-  const bg=M(new THREE.PlaneGeometry(38,12),basic(0xffffff,{map:tex,fog:false}),[0,dy+3.4,-5.1]);bg.name=style+'-backdrop';st.add(bg);
+  const backdropGeo=new THREE.PlaneGeometry(sunset?240:38,sunset?100:12);
+  if(sunset){const uv=backdropGeo.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,.5+(uv.getX(i)-.5)*240/38,.5+(uv.getY(i)-.5)*100/12);uv.needsUpdate=true;tex.wrapS=tex.wrapT=THREE.ClampToEdgeWrapping;}
+  const bg=M(backdropGeo,basic(0xffffff,{map:tex,fog:false}),[0,dy+3.4,-5.1]);bg.name=style+'-backdrop';st.add(bg);
 }
 function makePalm(side,scale=1){
   const p=new THREE.Group();p.name='ibiza-palm';p.scale.setScalar(scale);
@@ -3477,16 +3479,41 @@ function metalGuitar(){
   for(let i=0;i<3;i++)g.add(M(new THREE.CylinderGeometry(.043,.043,.033,10),silver,[.22,.39+i*.12,.16],[Math.PI/2,0,0]));
   return g;
 }
+// Distant sunset traffic and soft clouds, in backdrop coordinates.
+function addIbizaSky(st,dy,tick){
+  const cloudTex=ctex(256,96,(c,w,h)=>{for(const [x,y,rx,ry] of [[.23,.57,.23,.23],[.43,.43,.27,.32],[.65,.53,.28,.25],[.80,.62,.18,.17]]){c.save();c.translate(x*w,y*h);c.scale(rx*w,ry*h);const gr=c.createRadialGradient(0,0,0,0,0,1);gr.addColorStop(0,'rgba(255,208,190,.25)');gr.addColorStop(.55,'rgba(220,175,187,.14)');gr.addColorStop(1,'rgba(220,175,187,0)');c.fillStyle=gr;c.fillRect(-1,-1,2,2);c.restore()}});
+  const clouds=[];for(let i=0;i<4;i++){const m=M(new THREE.PlaneGeometry(7+i%2*3,1.3),basic(0xffffff,{map:cloudTex,transparent:true,depthWrite:false,fog:false}),[0,dy+5.9+i%2*1.1,-5.04]);st.add(m);clouds.push(m)}
+  const planeTex=ctex(128,64,(c,w,h)=>{c.fillStyle='#59465d';c.beginPath();c.moveTo(5,30);c.lineTo(22,28);c.lineTo(13,13);c.lineTo(23,13);c.lineTo(39,28);c.lineTo(62,27);c.lineTo(47,8);c.lineTo(58,8);c.lineTo(83,27);c.lineTo(110,27);c.quadraticCurveTo(127,30,119,35);c.lineTo(82,36);c.lineTo(56,53);c.lineTo(45,53);c.lineTo(62,36);c.lineTo(24,35);c.closePath();c.fill()});
+  const aircraft=M(new THREE.PlaneGeometry(.95,.475),basic(0xffffff,{map:planeTex,transparent:true,depthWrite:false,fog:false,opacity:.76}),[0,dy+6.4,-5.02]);aircraft.name='ibiza-distant-aircraft';st.add(aircraft);aircraft.visible=false;
+  let elapsed=0;tick.push((t,bass,dt)=>{elapsed+=Math.min(.1,Math.max(0,dt||0));for(let i=0;i<clouds.length;i++)clouds[i].position.x=-18+i*12+Math.sin(elapsed*.025+i)*2.5;const cycle=Math.floor(elapsed/55),phase=elapsed%55,u=(phase-8)/24;aircraft.visible=u>=0&&u<=1;const dir=cycle%2?-1:1;aircraft.position.x=dir*(-28+56*u);aircraft.scale.x=dir;aircraft.position.y=dy+6.4+.35*Math.sin(Math.PI*u)});
+}
+// Soft upper-room haze, with additive light scatter rather than expensive volumetrics.
+function addNeonCeilingHaze(g,dz,dy,menu,tick,palette){
+  const tex=ctex(256,96,(c,w,h)=>{for(let i=0;i<7;i++){c.save();c.translate(w*(.12+i*.125),h*(.45+.12*Math.sin(i*2)));c.scale(w*.24,h*.43);const gr=c.createRadialGradient(0,0,0,0,0,1);gr.addColorStop(0,'rgba(255,255,255,.24)');gr.addColorStop(.45,'rgba(255,255,255,.10)');gr.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=gr;c.fillRect(-1,-1,2,2);c.restore()}});
+  const layers=[];for(let i=0;i<3;i++){const mat=basic(i%2?palette.mg:palette.cy,{map:tex,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,opacity:.19,fog:false});const m=M(new THREE.PlaneGeometry(menu?25:44,menu?3.5:5.5),mat,[0,dy+(menu?6.6:11.2)+i*.55,dz+3+i*8]);m.name='neon-ceiling-haze';g.add(m);layers.push(m)}
+  tick.push((t,bass)=>{for(let i=0;i<layers.length;i++){const m=layers[i];m.position.x=Math.sin(t*.09+i)*1.6;m.material.opacity=.16+.045*Math.sin(t*.25+i)+Math.min(.09,Math.max(0,bass||0)*.06)}});
+}
+
 function addAdultScenery(style,g,st,dy,menu,tick,palette){
   if(style==='neon')return;
   adultBackdrop(style,st,dy);
   const scenic=new THREE.Group();scenic.name=style+'-scenery';st.add(scenic);
   if(style==='ibiza'){
+    addIbizaSky(st,dy,tick);
     const crowns=[];
     for(const s of [-1,1]){
       const palm=makePalm(s,1.02);palm.p.position.set(s*3.00,dy,-2.05);scenic.add(palm.p);crowns.push(palm.crown);
       const second=makePalm(-s,.84);second.p.position.set(s*4.38,dy-.08,-2.8);second.p.rotation.y=s*.8;scenic.add(second.p);crowns.push(second.crown);
       scenic.add(M(new THREE.CylinderGeometry(.35,.25,.22,10),basic(0x5c433d),[s*4.38,dy-.18,-2.8]));
+    }
+    // Matching inward-curving palms in low planters outside the stage edges.
+    for(const side of [-1,1]){
+      const planter=new THREE.Group();planter.name='ibiza-side-planter';planter.position.set(side*(menu?8.65:5.45),0,-.8);scenic.add(planter);
+      const pot=basic(0x98604b),rim=basic(0xc58b6a),soil=basic(0x40332b);
+      planter.add(M(new THREE.CylinderGeometry(.76,.57,.48,16),pot,[0,.24,0]));
+      planter.add(M(new THREE.CylinderGeometry(.80,.80,.10,16),rim,[0,.46,0]));
+      planter.add(M(new THREE.CylinderGeometry(.70,.70,.025,16),soil,[0,.52,0]));
+      const palm=makePalm(side,menu?1.38:1.13);palm.p.position.y=.53;palm.p.rotation.z=side*.16;planter.add(palm.p);crowns.push(palm.crown);
     }
     // Festoon light string hung across the back of the stage, behind the palms.
     const wire=basic(0x67454a),wirePts=[];for(let i=0;i<=24;i++){const u=i/24;wirePts.push(new THREE.Vector3((u-.5)*8,dy+4.0-.45*Math.sin(Math.PI*u),-3.85))}
@@ -4368,6 +4395,7 @@ function buildNeon(opt={}){const g=new THREE.Group(),tick=[],menu=!!opt.menu,dz=
   function setRoomWidth(halfWidth){if(menu)return;for(const wall of roomSides)wall.position.x=Math.sign(wall.position.x)*Math.max(19,halfWidth);wallSpots?.layout();}
 
   if(menu&&style==='neon')decorateNeonMenu(g,roomSides,dz,dy,tick);
+  if(style==='neon')addNeonCeilingHaze(g,dz,dy,menu,tick,NEON);
   if(style==='neon'&&!menu){const ty=dy+9*sc,tz=dz-3,tm=new THREE.MeshBasicMaterial({color:P.truss});
     for(const y of [0,.8])g.add(M(box(30,.12,.12),tm,[0,ty+y,tz]));
     for(let i=-14;i<15;i++)g.add(M(box(.08,1.1,.08),tm,[i,ty+.4,tz],[0,0,i%2?.8:-.8]))}
