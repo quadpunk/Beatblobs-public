@@ -330,7 +330,7 @@ body.adult .extraChoices button.sel{background:rgba(62,240,255,.16);outline:2px 
     <div class="small">Välj ett extra läge. Rekord sparas separat.</div><div class="playModeGroup"><div class="lbl">Spelläge</div><div class="seg" id="extraModeSeg" role="group" aria-label="Spelläge"><button type="button" data-m="0">No Fail</button><button type="button" data-m="1">Utmaning</button></div><div class="small playModeHint" id="extraModeHint"></div></div>
     <div class="extraChoices" id="extraChoices">
       <button class="alt" data-extra="normal"><b>Standard</b><span>Använd spelets vanliga inställningar.</span></button>
-      <button class="alt" data-extra="auto"><b>Auto Practice</b><span class="extraBonus">+10 %</span><span>Hitta svåraste passagen och öva den i tre loopar på 85 % tempo.</span></button>
+      <button class="alt" data-extra="auto"><b>Auto Practice</b><span class="extraBonus">0 %</span><span>Hitta svåraste passagen och öva den i tre loopar på 85 % tempo.</span></button>
       <button class="alt" data-extra="timing"><b>Timing Trainer</b><span class="extraBonus">+10 %</span><span>Få direkt feedback i millisekunder efter varje träff.</span></button>
       <button class="alt" data-extra="blind"><b>Blind Mode</b><span class="extraBonus">+20 %</span><span>Noterna syns längre och försvinner först strax innan träffytan.</span></button>
       <button class="alt" data-extra="human"><b>Humanize</b><span class="extraBonus">+10 %</span><span>Små timingvariationer i noterna (±12 ms), utan att ändra ljudet eller dina sparade noter.</span></button>
@@ -1932,7 +1932,7 @@ Object.assign(EN,{
 });
 Object.assign(EN,{'Quick Notes':'Quick Notes','Noterna rör sig 50 % snabbare, men låtens tempo och träfftiming är oförändrade.':'Notes travel 50% faster; song tempo and hit timing stay unchanged.','Extra mode':'Extra mode'});
 const EXTRA_NAMES={normal:'Standard',auto:'Auto Practice',timing:'Timing Trainer',blind:'Blind Mode',nofail:'No Fail',human:'Humanize',hold:'Hold Notes (experimentell)',quick:'Quick Notes'};
-const EXTRA_FACTORS={normal:1,auto:1.10,timing:1.10,blind:1.20,nofail:.80,human:1.10,hold:1.20,quick:1.20};
+const EXTRA_FACTORS={normal:1,auto:1,timing:1.10,blind:1.20,nofail:.80,human:1.10,hold:1.20,quick:1.20};
 function extraScoreFactor(mode){return EXTRA_FACTORS[mode]||1}
 function extraScrollFactor(mode){return mode==='quick'?1.5:1}
 function extraBonusText(mode){const pct=Math.round((extraScoreFactor(mode)-1)*100);return (pct>0?'+':pct<0?'−':'')+Math.abs(pct)+' %'}
@@ -2295,6 +2295,21 @@ function menuAudienceBeat(){
   let lo=0,hi=menuBassHits.length;while(lo<hi){const m=(lo+hi)>>1;if(menuBassHits[m]<=t)lo=m+1;else hi=m}
   const i=Math.max(0,lo-1),a=menuBassHits[i],b=menuBassHits[i+1]??MB.buf.duration+menuBassHits[0];
   return Math.floor(elapsed/MB.buf.duration)*menuBassHits.length+i+Math.max(0,Math.min(1,(t-a)/(b-a)));
+}
+// Menu crowd: fixed-duration jumps, triggered by bass attacks, never stretched to the next attack.
+const menuCrowdJumpDuration=.40,menuCrowdDelay=.055,menuCrowdLanding=.075;
+function menuCrowdJump(){
+  if(!MB.on||!MB.buf||!ctx)return {age:10,phase:0};
+  const duration=MB.buf.duration,elapsed=Math.max(0,ctx.currentTime-MB.t0),loop=Math.floor(elapsed/duration),local=elapsed%duration;
+  const gap=menuCrowdJumpDuration+menuCrowdDelay+menuCrowdLanding;
+  let hits=[],last=-Infinity;
+  for(const hit of menuBassHits){if(hit>=duration)break;if(hit-last>=gap){hits.push(hit);last=hit}}
+  if(hits.length>1&&duration+hits[0]-hits[hits.length-1]<gap)hits.pop();
+  let i=hits.length-1;while(i>=0&&hits[i]>local)i--;
+  if(i<0&&loop===0)return {age:10,phase:0};
+  const n=i<0?hits.length-1:i,cycle=i<0?loop-1:loop;
+  const age=elapsed-(cycle*duration+hits[n]);
+  return {age,phase:cycle*hits.length+n+Math.min(1,Math.max(0,age/menuCrowdJumpDuration))};
 }
 function mbPhase(t){return ctx&&MB.on?(ctx.currentTime-MB.t0)/MB.P:t/MB.P}
 function click(c,dest,t,acc){const o=c.createOscillator();o.frequency.value=acc?1600:1000;o.connect(env(c,dest,t,.45,.05));o.start(t);o.stop(t+.06)}
@@ -3962,13 +3977,13 @@ function buildAdultAudience(style,g,tick,groundAt,menu=false){
   }
   const tex=makeAudienceAtlas(style),mat=new THREE.MeshBasicMaterial({map:tex,color:0xffffff,side:THREE.DoubleSide,transparent:false,depthWrite:true});
   const palette=({metal:[0xd95d70,0xb075e3,0xe3aa55,0xd66a7f],ibiza:[0xf2a355,0xff7c9c,0x6fdddd,0xf4ca75],neon:[0xa684f6,0xff7da7,0x75d9f9,0xc0a1f4]})[style];
-  const colors=palette.map(c=>new THREE.Color(c)),uniforms={uA2C:{value:0},uBeat:{value:0},uEnergy:{value:0},uMotion:{value:1},uRim:{value:colors[0].clone()},uInk:{value:new THREE.Color(style==='ibiza'?0x141015:0x101018)}};
+  const colors=palette.map(c=>new THREE.Color(c)),uniforms={uA2C:{value:0},uBeat:{value:0},uJumpAge:{value:10},uEnergy:{value:0},uMotion:{value:1},uRim:{value:colors[0].clone()},uInk:{value:new THREE.Color(style==='ibiza'?0x141015:0x101018)}};
   const data=new Float32Array(people.length*3);people.forEach((p,i)=>data.set([p.variant,p.phase,p.rank],i*3));
   geometry.setAttribute('aCrowd',new THREE.InstancedBufferAttribute(data,3));
   // r128 WebGL1 and WebGL2 compatible: three.js supplies the instanced matrix.
   mat.onBeforeCompile=shader=>{
     Object.assign(shader.uniforms,uniforms);
-    shader.vertexShader='uniform float uBeat; uniform float uEnergy; uniform float uMotion; attribute vec3 aCrowd; varying float vLY; varying float vDepth;\n'+shader.vertexShader;
+    shader.vertexShader='uniform float uBeat; uniform float uJumpAge; uniform float uEnergy; uniform float uMotion; attribute vec3 aCrowd; varying float vLY; varying float vDepth;\n'+shader.vertexShader;
     shader.vertexShader=shader.vertexShader.replace('#include <uv_vertex>',`
       #include <uv_vertex>
       float engagement = smoothstep(aCrowd.z-.045,aCrowd.z+.045,.25+.75*uEnergy);
@@ -3987,8 +4002,14 @@ function buildAdultAudience(style,g,tick,groundAt,menu=false){
     `).replace('#include <begin_vertex>',`
       #include <begin_vertex>
       float hop=abs(sin((uBeat+aCrowd.y*.15)*3.14159265));
+      float compression=0.0;
+      ${menu?`float age=uJumpAge-aCrowd.y*.055;
+      float p=clamp(age/.40,0.0,1.0);
+      hop=4.0*p*(1.0-p);
+      float landing=clamp((age-.40)/.075,0.0,1.0);
+      compression=sin(landing*3.14159265)*.065;`:''}
       float motion=energy*uMotion;
-      transformed.y*=1.0+motion*(-.06+.10*hop);
+      transformed.y*=1.0+motion*(-.06+.10*hop-compression);
       transformed.y+=hop*.21*motion;
       transformed.x+=sin(uBeat*1.5707963+aCrowd.y*6.2831853)*.052*transformed.y*motion;
     `);
@@ -4013,7 +4034,7 @@ function buildAdultAudience(style,g,tick,groundAt,menu=false){
       #endif
     `);
   };
-  mat.customProgramCacheKey=()=> 'beatblobs-crowd-gpu-v2';
+  mat.customProgramCacheKey=()=> 'beatblobs-crowd-gpu-v3-'+(menu?'menu':'game');
   const mesh=new THREE.InstancedMesh(geometry,mat,people.length);mesh.name='audience-gpu-instances';
   // Alpha-to-coverage turns the shader's one-pixel edge into smooth MSAA edges. Only if the canvas really has MSAA.
   let a2c=null;
@@ -4033,13 +4054,15 @@ mesh.instanceMatrix.setUsage(THREE.StaticDrawUsage);mesh.frustumCulled=false;gro
   }
   const reduced=typeof matchMedia==='function'?matchMedia('(prefers-reduced-motion: reduce)'):null;
   function reset(){
-    group.visible=true;uniforms.uBeat.value=0;uniforms.uEnergy.value=0;uniforms.uMotion.value=0;uniforms.uRim.value.copy(colors[0]);activeCount=Math.round(people.length*.25);layout();
+    group.visible=true;uniforms.uBeat.value=0;uniforms.uJumpAge.value=10;uniforms.uEnergy.value=0;uniforms.uMotion.value=0;uniforms.uRim.value.copy(colors[0]);activeCount=Math.round(people.length*.25);layout();
   }
   function animate(t,bass,dt){
     layout();if(!menu&&(!game.on||game.paused||game.failed))return;
     const playing=menu?MB.on&&S.menuMusic!==false&&ctx?.state==='running':game.lastSt>=0&&!game.free&&!game.rec&&!game.calRun,ph=menu?(playing?menuAudienceBeat():0):Math.max(0,neonPhase(t));
     const energy=playing?(menu?.36:Math.max(0,Math.min(1,game.meter||0))):0;
-    uniforms.uBeat.value=ph;
+    const jump=menu&&playing?menuCrowdJump():null;
+    uniforms.uJumpAge.value=jump?jump.age:10;
+    uniforms.uBeat.value=jump?jump.phase:ph;
     uniforms.uEnergy.value+=(energy-uniforms.uEnergy.value)*Math.min(1,Math.max(0,dt||.016)*5);
     uniforms.uMotion.value=playing&&!reduced?.matches?1:0;
     activeCount=Math.round(people.length*(.25+.75*uniforms.uEnergy.value));
@@ -4255,6 +4278,31 @@ function decorateNeonMenu(g, walls, dz, dy, tick){
   });
 }
 
+// Mirrored gameplay wall equalizers, using the menu's segmented neon style.
+function decorateNeonGameWalls(walls,dz,tick){
+  const colors=[0x3ef0ff,0xd05bff,0xff3fb4], dark=basic(0x121124), ghost=new THREE.Color(0x292340);
+  const live=colors.map(c=>new THREE.Color(c).multiplyScalar(.72));
+  const geo=box(.32,.23,.06), mat=basic(0xffffff), panels=[];
+  const o=new THREE.Object3D();
+  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
+  for(const wall of walls){const side=Math.sign(wall.position.x);
+    for(let k=0;k<5;k++){
+      const p=new THREE.Group();p.name='neon-game-equalizer';p.position.set(-side*.36,6.75,dz-4+k*11);p.rotation.y=-side*Math.PI/2;wall.add(p);
+      p.add(M(box(10.2,8,.13),dark));
+      for(const y of [-3.8,3.8]){p.add(M(box(9.9,.07,.07),basic(colors[0]),[0,y,.10]));p.add(M(box(9.9,.22,.12),addv(colors[0],.10),[0,y,.10]));}
+      for(const x of [-4.95,4.95]){p.add(M(box(.07,7.6,.07),basic(colors[1]),[x,0,.10]));p.add(M(box(.22,7.6,.12),addv(colors[1],.10),[x,0,.10]));}
+      const mesh=new THREE.InstancedMesh(geo,mat,24*12);p.add(mesh);
+      for(let i=0;i<24;i++)for(let j=0;j<12;j++){const n=i*12+j;o.position.set(side*(i-11.5)*.39,-3.3+j*.56,.13);o.scale.set(1,1.8,1);o.updateMatrix();mesh.setMatrixAt(n,o.matrix);mesh.setColorAt(n,ghost);}
+      mesh.instanceColor.setUsage(THREE.DynamicDrawUsage);panels.push({mesh,k});
+    }
+  }
+  let last=-1;
+  tick.push((t,bass)=>{if(game.paused||game.failed)return;const ph=neonPhase(t),frame=Math.floor(ph*8);if(frame===last)return;last=frame;
+    const pulse=Math.pow(1-((ph%1+1)%1),3),level=Math.max(0,Math.min(1,Number(bass)||0));
+    for(const {mesh,k} of panels){for(let i=0;i<24;i++){const n=reduced.matches?5:Math.max(1,Math.min(12,Math.round(4+3*Math.sin(ph*2+i*.8+k*.7)+3*pulse+2*level)));for(let j=0;j<12;j++)mesh.setColorAt(i*12+j,j<n?live[i%3]:ghost);}mesh.instanceColor.needsUpdate=true;}
+  });
+}
+
 function buildNeon(opt={}){const g=new THREE.Group(),tick=[],menu=!!opt.menu,dz=opt.djZ??-49,dy=opt.djY??3.2;
   const style=Object.hasOwn(ADULT_STYLES,opt.style)?opt.style:"neon",P=ADULT_STYLES[style],NEON=P.pal;
   // Golvet får en mjuk nivåskillnad bakom notbanan. Annars skär den
@@ -4285,8 +4333,8 @@ function buildNeon(opt={}){const g=new THREE.Group(),tick=[],menu=!!opt.menu,dz=
     if(style==='ibiza')continue;
     const wall=new THREE.Group(),under=menu?0:6;wall.name='neon-sidewall';wall.position.x=s*(menu?11.5:19);g.add(wall);roomSides.push(wall);
     wall.add(M(box(.5,16*sc+under,70),wallM,[0,8*sc-under/2,dz+22]));
-    if(!(menu&&style==='neon'))for(let k=0;k<6;k++)wall.add(M(box(.6,5*sc,4.5),panM,[-s*.1,4.5*sc,dz-4+k*9]));
-    if(s===1&&style==='neon'&&!menu){const sign=wallMessageSign(menu?3.2:5.7);sign.rotation.y=-Math.PI/2;sign.position.set(-.43,4.5*sc,dz+(menu?4.4:23));wall.add(sign)}
+    if(style!=='neon')for(let k=0;k<6;k++)wall.add(M(box(.6,5*sc,4.5),panM,[-s*.1,4.5*sc,dz-4+k*9]));
+
     if(style==='metal')decorateMetalWall(wall,s,dz,menu,tick);
     groundPlane(.5,16,addv(NEON.cy,.22),[s*4.2*sc,.03,dz+9]);
     groundPlane(2.6,11,addv(NEON.mg,.09),[s*2.6*sc,.025,dz+7])}
@@ -4294,6 +4342,7 @@ function buildNeon(opt={}){const g=new THREE.Group(),tick=[],menu=!!opt.menu,dz=
     const sign=clubBlobSign(6.6);sign.position.set(-2.2,dy+4.85,dz-3.1);
     const panel=M(box(8.1,2.7,.22),basic(0x17112e),[-2.2,dy+4.85,dz-3.27]);g.add(panel,sign);
   }
+  if(style==='neon'&&!menu)decorateNeonGameWalls(roomSides,dz,tick);
   const wallSpots=style==='neon'&&!menu?buildNeonWallSpots(roomSides,dz,g,cam):null;
   if(wallSpots)tick.push(wallSpots.animate);
   // Väggen ska inte korsa kabinettens baksida eller deras små ljudvågor.
@@ -5019,9 +5068,9 @@ const songTime=perf=>game.on&&game.paused&&Number.isFinite(game.pauseSt)?game.pa
 // AudioBufferSource är ett engångsobjekt. Paus stoppar källorna (aldrig själva
 // AudioContext); vid fortsättning skapas nya från samma råa ljudposition.
 // Det gör både Android WebView och webbläsaren oberoende av suspend/resume-race.
-function playFromElapsed(elapsed){
+function playFromElapsed(elapsed,delay=0){
   stopSong();
-  const now=ctx.currentTime;
+  const now=ctx.currentTime+delay;
   game.startAt=now-elapsed;
   if(game.free)return;
   const seg=game.playback,Ls=seg.b-seg.a,rate=seg.rate,when=Math.max(now,game.startAt),
@@ -5399,8 +5448,8 @@ function restoreBrakeGain(){
   try{const p=musicGain?.gain;if(p){p.cancelScheduledValues(ctx?.currentTime||0);p.value=level}}catch(e){console.warn('Vinyl gain reset',e)}
 }
 
-let pauseToken=0;
-function cancelPauseTransition(){pauseToken++;game.counting=false}
+let pauseToken=0,resumeWarm=null;
+function cancelPauseTransition(){pauseToken++;game.counting=false;resumeWarm=null}
 function cancelFailureTransition(){if(game.failTimer!=null){clearTimeout(game.failTimer);game.failTimer=null}hideFailureNotice()}
 function stopRun(){cancelPauseTransition();cancelFailureTransition();resetHolds();game.on=false;game.paused=false;stopSong();releaseStemGains();restoreBrakeGain();clearChallengeDanger()}
 function safeClearRunFx(){try{clearFx()}catch(e){console.warn('Clear effects',e)}try{resetStreakFeedback()}catch(e){console.warn('Clear streak',e)}}
@@ -5459,22 +5508,38 @@ function pauseTransitionFailed(token,err){
 function resumeGame(){
   if(!game.on||!game.paused||game.counting||game.failed)return;
   const token=++pauseToken;game.counting=true;pauseMessage();
-  const ready=audioReady(); // startas direkt från trycket
-  show('hud');let n=3;
-  const step=async()=>{
-    if(token!==pauseToken||!game.on||!game.paused)return;
-    if(n>0){bigText(String(n--),'',1);setTimeout(step,650);return}
-    const ok=await ready;
-    if(token!==pauseToken||!game.on||!game.paused)return;
-    if(!ok||document.hidden){pauseTransitionFailed(token);return}
-    try{
-      playFromElapsed(game.pauseElapsed);
-      game.paused=false;game.counting=false;game.firstFrame=false;game.pauseSt=null;game.pauseElapsed=null;
-      game.lastSt=songTime();game.vClk=null;game.vNow=0;clearFx();resumeHolds(game.lastSt);
-    }catch(e){pauseTransitionFailed(token,e)}
-  };
-  step();
+  const w=resumeWarm={token,start:performance.now(),last:0,stable:0,ready:false,scheduled:false,label:null};
+  audioReady().then(ok=>{if(resumeWarm!==w)return;if(!ok){pauseTransitionFailed(token);return}w.ready=true});
+  show('hud');bigText('3','',1);w.label='3';
 }
+function tickResumeWarm(now,t,dt,bass){
+  const w=resumeWarm;if(!w||w.token!==pauseToken)return;
+  const gap=w.last?now-w.last:0;w.last=now;
+  if(gap>65)w.stable=0;else if(gap>0)w.stable+=gap;
+  const elapsed=now-w.start;
+  const st=game.pauseSt||0,bph=(st-game.beat0R)/game.beatR;
+  updateKidsCrowd(t,dt,bph,false);
+  ENVS[envNow].built.tick.forEach(f=>f(t,bass,dt));
+  for(let l=0;l<NL;l++)padTick(laneBlob(l),dt,t);
+  if(document.hidden){pauseTransitionFailed(w.token);return}
+  if(!w.scheduled){
+    const label=elapsed<3000?String(Math.max(1,Math.ceil((3000-elapsed)/1000))):T('Synkroniserar…');
+    if(label!==w.label){bigText(label,'',true);w.label=label}
+    if(elapsed>10000){pauseTransitionFailed(w.token);return}
+    if(w.ready&&elapsed>=2750&&w.stable>=350&&ctx.state==='running'){
+      try{playFromElapsed(game.pauseElapsed,Math.max(.25,(3000-elapsed)/1000));w.scheduled=true;w.deadline=now+2500}catch(e){pauseTransitionFailed(w.token,e)}
+    }
+  }else{
+    if(ctx.state!=='running'||now>w.deadline){pauseTransitionFailed(w.token);return}
+    const st=heardCtxTime(now)-game.startAt-S.offsetMs/1000;
+    if(st>=game.pauseSt){
+      if(gap>65){stopSong();w.scheduled=false;w.stable=0;return}
+      game.paused=false;game.counting=false;game.firstFrame=false;game.pauseSt=null;game.pauseElapsed=null;resumeWarm=null;
+      game.lastSt=st;game.vClk=st;game.vNow=now;lastT=now;resetVisualBudgetWindow();clearFx();resumeHolds(st);
+    }
+  }
+}
+Object.assign(EN,{'Synkroniserar…':'Synchronizing…'});
 function canChangeDifficulty(d){
   if(!Object.hasOwn(DIFF,d)||game.free||game.rec||game.calRun||game.chartTest)return false;
   const chart=selectedChart(d);
@@ -5590,7 +5655,7 @@ function miss(n){if(game.failed)return;if(n.bomb){avoidBomb(n);return}hideHoldVi
   if(n.t<(game.graceT||0)){game.combo=0;updHud();return} // första takten: inget MISS, inget avdrag (intro, brus och falska slag före första takten)
   if(n.star&&game.phr[n.star])game.phr[n.star].broken=true;
   if(game.challenge){game.life-=.06;if(game.life<=0){failGame();return}updateChallengeDanger()}
-  game.missRow=(game.missRow||0)+1;hostReact(game.combo>=10||game.missRow>=3?'sad':'oops');if(game.combo>=10)djSad();if(game.combo>=10)bigText(T('Oj!'));game.combo=0;addMeter(-.08);padMiss(laneBlob(n.lane));judgeText('MISS','m','');updHud()}
+  game.missRow=(game.missRow||0)+1;hostReact(game.combo>=10||game.missRow>=3?'sad':'oops');if(game.combo>=10)djSad();if(game.combo>=10)bigText(T('Oj!'));game.combo=0;addMeter(S.diff==='hard' ? -.16 : S.diff==='adv' ? -.12 : -.08);padMiss(laneBlob(n.lane));judgeText('MISS','m','');updHud()}
 function updHud(){$('score').textContent=game.score.toLocaleString(S.lang==='en'?'en-US':'sv-SE');const cn=$('comboN'),mu=$('mult'),mt='x'+Math.round(mult()*runScoreFactor(game)*100)/100;
   if(cn.textContent!=String(game.combo)){cn.textContent=game.combo;if(game.combo){cn.classList.remove('bump');void cn.offsetWidth;cn.classList.add('bump')}}
   if(mu.textContent!==mt){mu.textContent=mt;mu.classList.remove('bump');void mu.offsetWidth;mu.classList.add('bump')}$('mult').classList.toggle('gr',!!game.groove);
@@ -6957,7 +7022,7 @@ function renderFrame(now){
   let bass=0;if(analyser&&game.on){analyser.getByteFrequencyData(anaData);bass=(anaData[1]+anaData[2]+anaData[3])/765}
   if(game.mode==='game'&&game.on){
     updateChallengeDanger();tickVisualBudget(now);
-    if(game.paused||game.failed){R.render(gameScene,cam);return}
+    if(game.paused||game.failed){if(game.counting&&resumeWarm&&!game.failed)tickResumeWarm(now,t,dt,bass);R.render(gameScene,cam);return}
     const audioSt=songTime(now),st=Number.isFinite(audioSt)?audioSt:game.lastSt;
     if(!Number.isFinite(st)){game.vClk=null;R.render(gameScene,cam);return}
     // Vid en ovanligt lång första WebView-bild ska nedräkningen inte försvinna
