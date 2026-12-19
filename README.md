@@ -125,7 +125,7 @@ editor code as the game. After editing those functions in index.html, run
    chart is replaced only after confirmation; the original automatic analysis
    remains available.
 
-The `.bbchart` format keeps the exact note timestamps and editor beat grid.
+The `.bbchart` format keeps the exact note timestamps and editor beat grid. Charts with a tempo map are saved as version 3 (`tempos` plus section `markers`); `bpm` and `beatOffset` still describe the first segment. Tempo changes and section markers are used by Chart Studio, not by the game yet. The game opens these files and uses the first segment.
 Supported third-party drum MIDI and compatible drum `.chart` files are
 automatically aligned to the song when possible; check the alignment before
 playing and adjust it in the editor if needed. Use the same audio recording

@@ -418,7 +418,7 @@ function readMidi(buf){const d=new DataView(buf);let p=0;const str=n=>{let r='';
   if(str(4)!=='MThd')throw new Error(T('ingen MIDI-fil'));const hl=u32(),fmt=u16(),nt=u16(),div=u16();p=8+hl;const tracks=[];
   for(let t=0;t<nt&&p<d.byteLength;t++){if(str(4)!=='MTrk')break;const len=u32(),end=p+len;let tick=0,run=0,name='';const ev=[];
     while(p<end){tick+=vlq();let st=d.getUint8(p);if(st<128)st=run;else{p++;if(st<240)run=st}
-      if(st===255){const ty=d.getUint8(p++),l=vlq();if(ty===3||ty===1){let x='';for(let i=0;i<l;i++)x+=String.fromCharCode(d.getUint8(p+i));if(ty===3)name=x;else ev.push({tick,text:x})}if(ty===81)ev.push({tick,tempo:(d.getUint8(p)<<16)|(d.getUint8(p+1)<<8)|d.getUint8(p+2)});p+=l}
+      if(st===255){const ty=d.getUint8(p++),l=vlq();if(ty===6){let x='';try{x=new TextDecoder('utf-8').decode(new Uint8Array(d.buffer,d.byteOffset+p,l))}catch(_){}ev.push({tick,marker:x})}if(ty===3||ty===1){let x='';for(let i=0;i<l;i++)x+=String.fromCharCode(d.getUint8(p+i));if(ty===3)name=x;else ev.push({tick,text:x})}if(ty===81)ev.push({tick,tempo:(d.getUint8(p)<<16)|(d.getUint8(p+1)<<8)|d.getUint8(p+2)});if(ty===88&&l>=2)ev.push({tick,num:d.getUint8(p),den:2**d.getUint8(p+1)});p+=l}
       else if(st===240||st===247){p+=vlq()}
       else{const c=st&240,ch=st&15,a=d.getUint8(p),b=(c===192||c===208)?0:d.getUint8(p+1);p+=(c===192||c===208)?1:2;
         if(c===144&&b>0)ev.push({tick,on:a,ch,vel:b});else if(c===128||(c===144&&b===0))ev.push({tick,off:a,ch})}}
@@ -495,7 +495,7 @@ function chartDocument(notes,g,grid=null){
 }
 function chartReadDocument(text,dur){
   const d=JSON.parse(text);
-  if(!d||d.format!=='BeatBlobsChart'||![1,BBCHART_VERSION].includes(d.version)||!Number.isFinite(d.duration)||d.duration<=0)throw Error(T('Ogiltig notfil'));
+  if(!d||d.format!=='BeatBlobsChart'||![1,BBCHART_VERSION,3].includes(d.version)||!Number.isFinite(d.duration)||d.duration<=0)throw Error(T('Ogiltig notfil'));
   if(Math.abs(d.duration-dur)>.75)throw Error(T('Notfilen har en annan låtlängd. Kontrollera att du valt rätt ljudfil.'));
   const decode=n=>chartClean(chartClean(n,d.duration,true),dur,true);
   let charts=null,notes,diff=CHART_LEVELS.includes(d.difficulty)?d.difficulty:'hard';
@@ -509,11 +509,16 @@ function chartReadDocument(text,dur){
   const grid=Number.isFinite(d.bpm)&&d.bpm>=30&&d.bpm<=400&&Number.isFinite(d.beatOffset)&&d.beatOffset>=0&&d.beatOffset<=dur?{beat:60/d.bpm,offset:d.beatOffset}:null;
   return {notes,grid,charts,diff}
 }
-function chartMidiBytes(notes,dur,beat){
-  const ppq=1920,tempo=Math.max(150000,Math.min(2000000,Math.round((beat||.5)*1e6))),tick=t=>Math.round(t*ppq*1e6/tempo);
+function chartMarkers(){return []} // Studio ersätter denna med sina sektionsmarkörer; spelet har inga.
+function chartMidiBytes(notes,dur,beat,segs=tmExportSegs(),markers=chartMarkers(),offset=ce.offset){
+  const ppq=1920,tempoOf=b=>Math.max(150000,Math.min(2000000,Math.round(b*1e6))),tempo=segs?tempoOf(60/segs[0].bpm):tempoOf(beat||.5),tick=segs?t=>Math.round(tmBeatAt(t,segs)*ppq):t=>Math.round(t*ppq*1e6/tempo);
   const bytes=[],events=[],vlq=n=>{const out=[n&127];while((n=Math.floor(n/128))>0)out.unshift((n&127)|128);return out};
   const name=Array.from(CHART_MIDI_TRACK,c=>c.charCodeAt(0));
   bytes.push(0,255,3,name.length,...name,0,255,81,3,(tempo>>16)&255,(tempo>>8)&255,tempo&255);
+  // Taktstart (rutnätets början) sparas som textevent så att den överlever återimport; andra program ignorerar den.
+  const bo=Number.isFinite(offset)&&offset>.0005?Array.from('BBOFFSET '+offset.toFixed(4),c=>c.charCodeAt(0)):[];if(bo.length)bytes.push(0,255,1,bo.length,...bo);
+  if(segs)segs.forEach((g,i)=>{const k=Math.round(g.b*ppq),tp=tempoOf(60/g.bpm);events.push({t:k,order:-2,data:[255,88,4,g.num,Math.round(Math.log2(g.den)),24,8]});if(i)events.push({t:k,order:-1,data:[255,81,3,(tp>>16)&255,(tp>>8)&255,tp&255]})});
+  for(const m of markers||[]){const nm=Array.from(new TextEncoder().encode(String(m.name??'').slice(0,40)));if(Number.isFinite(m.t)&&m.t>=0)events.push({t:Math.max(0,tick(m.t)),order:-1,data:[255,6,...vlq(nm.length),...nm]})}
   for(const n of chartClean(notes,dur)){
     const k=CHART_GM[n.ins],on=tick(n.t),off=Math.max(on+1,tick(n.t+.022));
     events.push({t:on,order:1,data:[0x99,k,n.acc>0?120:n.acc<0?38:85]},{t:off,order:0,data:[0x89,k,0]})
@@ -532,7 +537,7 @@ async function chartExport(notes,midi=false,grid=null,statusId='impInfo'){
     if(midi?!notes.length:!chartHasProjectNotes(notes,game,grid))throw Error(T('Inga noter att exportera.'));
     const suffix=midi?'mid':'bbchart',label=String(game.song||'Chart').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9_-]+/g,'-').replace(/^-+|-+$/g,'').slice(0,70)||'Chart';
     const name='BeatBlobs-'+label+'-'+(!midi&&chartProjectLevels(notes,game,grid)?'all-levels':S.diff)+'.'+suffix;
-    const bytes=midi?chartMidiBytes(notes,game.dur,grid?.beat||(game.useCustom?game.songRec?.chartGrid?.beat:0)||game.beatDur):new TextEncoder().encode(JSON.stringify(chartDocument(notes,game,grid)));
+    const bytes=midi?chartMidiBytes(notes,game.dur,grid?.beat||(game.useCustom?game.songRec?.chartGrid?.beat:0)||game.beatDur,undefined,undefined,grid?.offset??(game.useCustom?game.songRec?.chartGrid?.offset:undefined)):new TextEncoder().encode(JSON.stringify(chartDocument(notes,game,grid)));
     status(T('Välj var notfilen ska sparas…'));
     writer=await bbWriter(name,midi?'MIDI drum chart':'Beat Blobs chart',midi?'audio/midi':'application/json');await writer.write(bytes);await writer.close();
     status(T(writer.download?'Nedladdning startad: {0}. Kontrollera att filen har sparats.':'Notfil sparad: {0}',name))
@@ -545,8 +550,20 @@ function chartReplace(notes,replacement,a,b,dur){
 function chartPaste(notes,copy,at,dur){
   return chartReplace(notes,copy.notes.map(n=>({...n,t:n.t+at})),at,Math.min(dur,at+copy.length),dur)
 }
+// Tempokarta (F8): ce.tempos=[{t,bpm,num,den}] sorterad på t. Första segmentet styrs alltid av ce.offset/ce.beat,
+// så utan ce.tempos (spelet) eller med ett enda segment beter sig allt som förut.
+function tmBuild(raw){const out=[];for(let i=0;i<raw.length;i++){const s=raw[i],num=s.num||4,den=s.den||4,o={t:s.t,bpm:s.bpm,num,den,bl:num*4/den,b:0,bar0:0};if(i){const p=out[i-1];o.b=p.b+(s.t-p.t)*p.bpm/60;o.bar0=p.bar0+Math.ceil((o.b-p.b)/p.bl-1e-6)}out.push(o)}return out}
+function tmSegs(){const list=Array.isArray(ce.tempos)&&ce.tempos.length?ce.tempos:[{num:4,den:4}];return tmBuild(list.map((s,i)=>i?s:{...s,t:ce.offset,bpm:60/ce.beat}).filter((s,i)=>!i||s.t>ce.offset+1e-6))}
+function tmSegAt(t,segs=tmSegs()){let i=0;while(i+1<segs.length&&segs[i+1].t<=t+1e-9)i++;return segs[i]}
+function tmSegOfBeat(b,segs=tmSegs()){let i=0;while(i+1<segs.length&&segs[i+1].b<=b+1e-9)i++;return segs[i]}
+function tmBeatAt(t,segs=tmSegs()){const s=tmSegAt(t,segs);return s.b+(t-s.t)*s.bpm/60}
+function tmTimeOfBeat(b,segs=tmSegs()){const s=tmSegOfBeat(b,segs);return s.t+(b-s.b)*60/s.bpm}
+// Segment för export: första tempot förlängs bakåt till tid 0 (tick 0 = 0 s i MIDI och .chart). null när det bara finns ett segment.
+function tmExportSegs(){const s=tmSegs();return s.length>1||s[0].num!==4||s[0].den!==4?tmBuild([{...s[0],t:0},...s.slice(1)]):null}
 function chartSnap(t,step,offset,dur){
-  const x=step?offset+Math.round((t-offset)/step)*step:t;
+  let x;
+  if(step&&ce.tempos&&ce.tempos.length>1){const segs=tmSegs(),sb=step/ce.beat;x=tmTimeOfBeat(Math.round(tmBeatAt(t,segs)/sb)*sb,segs)}
+  else x=step?offset+Math.round((t-offset)/step)*step:t;
   return Math.max(0,Math.min(Math.max(0,dur-.000001),x))
 }
 const ce={page:'notes',laneView:'all',panMode:false,selectMode:false,selection:new Set(),noteCopy:null,lastTap:null,notes:[],undo:[],redo:[],copy:null,dirty:false,busy:false,start:0,cursor:0,span:4,zoomBars:2,beat:.5,offset:0,a:0,b:0,src:null,bus:null,playStart:0,playEnd:0,playClock:0,loop:false,lastDraw:0,drag:null,pinch:null,touches:new Map(),geom:null,status:'',record:null};
@@ -623,11 +640,19 @@ function cePasteNotes(){
 function ceDeleteNotes(){if(!ce.busy&&ce.selection.size)ceCommit(ce.notes.filter(n=>!ce.selection.has(ceKey(n))))}
 function ceGroupPreview(d,p){
   const g=d.g,notes=d.group,step=ceStep(),minT=notes[0].t,maxT=notes[notes.length-1].t;
-  let dt=(d.p.y-p.y)/g.lh*d.span,minDt=-minT,maxDt=game.dur-.000001-maxT;
-  if(step){const lo=Math.ceil((minDt-1e-9)/step),hi=Math.floor((maxDt+1e-9)/step);dt=Math.max(lo,Math.min(hi,Math.round(dt/step)))*step}
+  let dt=(d.p.y-p.y)/g.lh*d.span,minDt=-minT,maxDt=game.dur-.000001-maxT,moveBeats=null;
+  if(step&&ce.tempos&&ce.tempos.length>1){
+    // Tempokarta: flytta i slag, inte sekunder, så att varje not stannar på rutnätet i sitt eget segment.
+    const segs=tmSegs(),sb=step/ce.beat,b0=tmBeatAt(minT,segs),b1=tmBeatAt(maxT,segs);
+    const lo=Math.ceil((tmBeatAt(0,segs)-b0)/sb-1e-9),hi=Math.floor((tmBeatAt(game.dur-.000001,segs)-b1)/sb+1e-9);
+    const want=Math.round((tmBeatAt(Math.max(0,Math.min(game.dur-.000001,minT+dt)),segs)-b0)/sb);
+    moveBeats=(lo<=hi?Math.max(lo,Math.min(hi,want)):0)*sb
+  }
+  else if(step){const lo=Math.ceil((minDt-1e-9)/step),hi=Math.floor((maxDt+1e-9)/step);dt=Math.max(lo,Math.min(hi,Math.round(dt/step)))*step}
   else dt=Math.max(minDt,Math.min(maxDt,dt));
   let minLane=7,maxLane=0;for(const n of notes){minLane=Math.min(minLane,n.ins);maxLane=Math.max(maxLane,n.ins)}
   const dl=Math.max(-minLane,Math.min(7-maxLane,Math.round((p.x-d.p.x)/g.lw)));
+  if(moveBeats!=null){const segs=tmSegs();return notes.map(n=>({...n,t:Math.max(0,tmTimeOfBeat(tmBeatAt(n.t,segs)+moveBeats,segs)),ins:n.ins+dl}))}
   return notes.map(n=>({...n,t:Math.max(0,n.t+dt),ins:n.ins+dl}))
 }
 function ceMarquee(d,p){
@@ -715,7 +740,7 @@ function cePan(delta){
 }
 function chartEditorTick(now){
   if(!ce.src||now-ce.lastDraw<33)return;ce.lastDraw=now;
-  let t=ce.playStart+Math.max(0,ctx.currentTime-ce.playClock);
+  let t=ce.playStart+Math.max(0,ctx.currentTime-ce.playClock)*(ce.rate||1);
   if(ce.loop)t=ce.playStart+(t-ce.playStart)%(ce.playEnd-ce.playStart);
   ce.cursor=Math.min(ce.playEnd,t);
   if(ce.cursor<ce.start||ce.cursor>ce.start+ce.span)ce.start=ceBoundStart(ce.cursor);
@@ -739,12 +764,12 @@ function ceDraw(){
   }
   x.save();x.beginPath();x.rect(left,top,W-left,lh);x.clip();
   const a=Math.max(ce.start,ce.a),b=Math.min(end,ce.b);if(b>a){x.fillStyle='rgba(53,211,228,.10)';x.fillRect(left,tx(b),W-left,tx(a)-tx(b))}
-  const step=ceStep()||ce.beat/4;let visStep=step;
-  while(visStep<ce.beat&&visStep*lh/ce.span<3)visStep*=2;visStep=Math.min(visStep,ce.beat);
+  const segs=tmSegs(),spb0=60/tmSegAt(ce.start,segs).bpm,stepB=(ceStep()||ce.beat/4)/ce.beat;let visB=stepB;
+  while(visB<1&&visB*spb0*lh/ce.span<3)visB*=2;visB=Math.min(visB,1);
   const timeMarks=ceTimeMarks(ce.start,end);
-  let k=Math.ceil((ce.start-ce.offset)/visStep-1e-6),last=Math.floor((end-ce.offset)/visStep+1e-6);
+  let k=Math.ceil(tmBeatAt(ce.start,segs)/visB-1e-6),last=Math.floor(tmBeatAt(end,segs)/visB+1e-6);
   for(;k<=last&&k<1000000;k++){
-    const t=ce.offset+k*visStep,beat=(t-ce.offset)/ce.beat,whole=Math.abs(beat-Math.round(beat))<1e-5,bar=whole&&Math.round(beat)%4===0,y=tx(t);
+    const bt=k*visB,t=tmTimeOfBeat(bt,segs),sg=tmSegOfBeat(bt,segs),rel=(bt-sg.b)/sg.bl,whole=Math.abs(bt-Math.round(bt))<1e-5,bar=Math.abs(rel-Math.round(rel))<1e-5,y=tx(t);
     x.fillStyle=bar?'rgba(181,226,255,.75)':whole?'rgba(175,193,215,.48)':'rgba(175,193,215,.17)';x.fillRect(left,y,W-left,bar?2:1)
   }
   // Wall-clock ruler ticks are independent of BPM and beat offset.
@@ -765,10 +790,10 @@ function ceDraw(){
   if(marquee){const bx=Math.min(marquee.x1,marquee.x2),by=Math.min(marquee.y1,marquee.y2),bw=Math.max(1,Math.abs(marquee.x2-marquee.x1)),bh=Math.max(1,Math.abs(marquee.y2-marquee.y1));x.fillStyle='rgba(72,218,250,.13)';x.fillRect(bx,by,bw,bh);x.strokeStyle='#7becff';x.lineWidth=1.5;x.strokeRect(bx,by,bw,bh)}
   if(ce.cursor>=ce.start&&ce.cursor<=end){x.fillStyle='#fff';x.fillRect(left,tx(ce.cursor),W-left,2)}
   x.restore();x.textAlign='right';x.fillStyle='#d5dce7';x.font=(W<400?'9':'12')+'px system-ui';
-  for(let j=Math.ceil((ce.start-ce.offset)/ce.beat);ce.offset+j*ce.beat<end+.0001;j++){
-    const t=ce.offset+j*ce.beat,b=Math.floor(j/4)+1,y=tx(t);if(y<top-1||y>bottom+1||timeMarks.some(m=>Math.abs(tx(m)-y)<12))continue;
-    if((j%4+4)%4===0)x.fillText(b>0?'B'+b:mmss(t),left-5,y+3);
-    else if(lh*ce.beat/ce.span>17)x.fillText(String((j%4+4)%4+1),left-5,y+3)
+  for(let j=Math.ceil(tmBeatAt(ce.start,segs));j<1000000&&tmTimeOfBeat(j,segs)<end+.0001;j++){
+    const t=tmTimeOfBeat(j,segs),sg=tmSegOfBeat(j,segs),bars=Math.floor((j-sg.b)/sg.bl+1e-6),inBar=j-sg.b-bars*sg.bl,b=sg.bar0+bars+1,y=tx(t);if(y<top-1||y>bottom+1||timeMarks.some(m=>Math.abs(tx(m)-y)<12))continue;
+    if(inBar<1e-5)x.fillText(b>0?'B'+b:mmss(t),left-5,y+3);
+    else if(lh*(60/sg.bpm)/ce.span>17&&Math.abs(inBar-Math.round(inBar))<1e-5)x.fillText(String(Math.round(inBar)+1),left-5,y+3)
   }
   // At extreme overview scales keep every 10-second tick, but avoid unreadable overlapping labels.
   x.textAlign='right';x.fillStyle='#7becff';let previous=Infinity;
@@ -901,7 +926,10 @@ $('ceSeek').oninput=e=>ceGo(+e.target.value);
 $('ceSnap').onchange=ceDraw;
 $('ceZoom').onchange=()=>{const span=ceViewSpan();ceCancelDrag();ceZoomAt(span,.5);ceSync()};
 $('ceBpm').onchange=e=>{const bpm=Math.min(400,Math.max(30,+e.target.value||120));ce.beat=60/bpm;ce.dirty=true;e.target.value=bpm.toFixed(2);$('ceZoom').onchange()};
-$('ceOffset').onchange=e=>{ce.offset=Math.max(0,Math.min(game.dur,+e.target.value||0));ce.dirty=true;e.target.value=ce.offset.toFixed(3);ceSync();ceDraw()};
+$('ceOffset').onchange=e=>{ce.offset=Math.max(0,Math.min(game.dur,+e.target.value||0));ce.dirty=true;
+  // Tempon vid eller före den nya taktstarten skulle döljas av tmSegs() men ligga kvar i ce.tempos (index glider isär). Ta bort dem.
+  if(Array.isArray(ce.tempos)&&ce.tempos.length){const keep=ce.tempos.filter((s,i)=>!i||s.t>ce.offset+1e-6);if(keep.length!==ce.tempos.length)ceMessage(T('Tempon före taktstarten togs bort.'));ce.tempos=keep.map((s,i)=>i?s:{...s,t:ce.offset})}
+  e.target.value=ce.offset.toFixed(3);ceSync();ceDraw()};
 for(const id of ['ceA','ceB'])$(id).onchange=()=>{ceSetRange(+$('ceA').value,+$('ceB').value);ceDraw()};
 $('ceWindow').onclick=()=>{ceSetRange(ce.start,ce.start+ce.span);ceDraw()};$('ceAll').onclick=()=>{ceSetRange(0,game.dur);ceDraw()};
 $('ceCopy').onclick=()=>{if(ce.b<=ce.a)return;ce.copy={length:ce.b-ce.a,notes:ce.notes.filter(n=>n.t>=ce.a&&n.t<ce.b).map(n=>({...n,t:n.t-ce.a}))};ceMessage(T('{0} noter kopierade.',ce.copy.notes.length));ceSync()};
