@@ -12,3 +12,13 @@ for(let i=0;i<8;i++){const t=P.venueTier(level);tiers.push(t);level=P.nextVenueL
 a.deepEqual(tiers.slice(0,5).map(t=>[t.hz,t.scale]),[[30,.82],[30,.70],[24,.65],[20,.58],[15,.50]]);
 a.equal(level,4);a.equal(P.venueTier(-2).hz,30);a.equal(P.venueTier(100).hz,15);
 console.log('PASS: idle 30 fps vs live refresh, sustained slowness, independent venue tiers');
+for(const [w,h] of [[390,844],[1280,720],[1920,1080],[3840,2160]])for(const dpr of [1,1.5,2,3])for(const versus of [false,true])for(const tvPixel of [null,.6,1]){
+ const options={tvPixel,versus},original=tvPixel==null?Math.min(dpr,versus?1:w*h>600000?1.25:1.6):tvPixel;
+ a.deepEqual(P.resolutionPixels('standard',w,h,dpr,options),{normal:original,adult:Math.min(original,1.25)});
+ a.equal(P.resolutionPixels('economy',w,h,dpr,options).normal,original*.72);
+ if(versus||tvPixel!=null)a.deepEqual(P.resolutionPixels('sharp',w,h,dpr,options),P.resolutionPixels('standard',w,h,dpr,options));
+}
+a(P.resolutionPixels('sharp',1920,1080,1).adult>1);
+a.equal(P.displayFilter({}),'none');
+a.equal(P.displayFilter({brightness:200,contrast:10,saturation:-1}),'brightness(150%) contrast(70%) saturate(0%)');
+console.log('PASS: exact legacy standard resolution, economy, sharp, TV and Versus caps, neutral display settings');

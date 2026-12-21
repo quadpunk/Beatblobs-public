@@ -1,13 +1,15 @@
-![Beat Blobs — your music, your drums.](docs/images/banner.png)
+![MIDI-beat — your music, your drums.](docs/images/banner.png)
 
-# Beat Blobs
+# MIDI-beat
+
+> Name-change preview based on 5.38 (formerly Beat Blobs). Existing saves, backup/chart formats, package ID and GitHub URLs are deliberately retained. Some earlier screenshots below still show the previous graphics; images with an outdated visible name are omitted until the [capture workflow](docs/README-SCREENSHOTS.md) produces new ones.
 
 **Turn your own music into a rhythm game.** Play drum parts to your favourite
 songs, build streaks and chase a high score with a touchscreen, computer
 keyboard, a gamepad mapped to keyboard keys, or connected MIDI controller.
 
-Beat Blobs is available as an Android app and a browser/PWA game. This public
-source edition is based on version **1.1.75** and contains no third-party
+MIDI-beat is available as an Android app and a browser/PWA game. This public
+source edition is based on version **1.1.78** and contains no third-party
 commercial song chart collections.
 
 Adult gameplay scenes retain fixed world-space proportions across phone, tablet,
@@ -16,12 +18,12 @@ without stretching the DJ or stage furniture; the menu audience extends across
 the dance floor for portrait views. Neon and Metal also feature textured ceiling
 haze; Ibiza remains an open-air stage.
 
-## [▶ Play Beat Blobs online](https://quadpunk.github.io/Beatblobs-public/)
+## [▶ Play MIDI-beat online](https://quadpunk.github.io/Beatblobs-public/)
 
 Play directly in your browser, without downloading an APK or creating an
-account. On supported browsers, Beat Blobs can also be installed as a PWA.
+account. On supported browsers, MIDI-beat can also be installed as a PWA.
 
-## [Open Beat Blobs Chart Studio](https://quadpunk.github.io/Beatblobs-public/editor.html)
+## [Open MIDI-beat Chart Studio](https://quadpunk.github.io/Beatblobs-public/editor.html)
 
 A separate, full-size desktop editor with local AI drum analysis, chart import,
 editing and export. Open Chart Studio directly beside the language selector in the game and use Back to game to return. No game session or account required.
@@ -49,20 +51,20 @@ editing and export. Open Chart Studio directly beside the language selector in t
 | Neon | Ibiza | Metal |
 | :---: | :---: | :---: |
 | ![High Neon game](docs/images/high-neon-gameplay.png) | ![High Ibiza game](docs/images/high-ibiza-gameplay.png) | ![High Metal game](docs/images/high-metal-gameplay.png) |
-| ![High Neon menu room](docs/images/high-neon-menu.png) | ![High Ibiza menu room](docs/images/high-ibiza-menu.png) | ![High Metal menu room](docs/images/high-metal-menu.png) |
+| New MIDI-beat menu screenshot pending | ![High Ibiza menu room](docs/images/high-ibiza-menu.png) | ![High Metal menu room](docs/images/high-metal-menu.png) |
 
 Neon images are actual screenshots of the High renderer in Chromium (1.1.62–1.1.64)
 (software WebGL), including the restored segmented wall equalizers and game UI.
 Ibiza and Metal images are offline visual previews of the integrated 1.1.60
 scene geometry and model data, without menu/HUD overlays.
 
-![Neon start screen with High LED equalizers](docs/images/high-neon-start.png)
+New MIDI-beat start and menu screenshots: see [README screenshot capture](docs/README-SCREENSHOTS.md).
 
 ### Kids
 
 | Club | Beach |
 | :---: | :---: |
-| ![Club Blob with a colourful audience on either side of the eight-pad catwalk](docs/images/kids-gameplay.png) | ![Kids beach stage with Blobs watching the four-pad catwalk](docs/images/kids-beach-gameplay.png) |
+| New MIDI CLUB screenshot pending | ![Kids beach stage with Blobs watching the four-pad catwalk](docs/images/kids-beach-gameplay.png) |
 
 *Offline scene previews rendered from v1.1.42 using the actual game geometry and
 a generated demo chart. In-game HUD overlays are not included.*
@@ -114,7 +116,7 @@ Open [Chart Studio](https://quadpunk.github.io/Beatblobs-public/editor.html) dir
   navigate the song.
 - **Export all levels** saves one version-2 .bbchart containing the five note
   charts and shared tempo grid. MIDI export uses only the active level.
-  In Beat Blobs, import the file for a matching song and choose **My notes**;
+  In MIDI-beat, import the file for a matching song and choose **My notes**;
   selecting a difficulty selects its corresponding chart. If a level has no
   custom notes, the game generates its automatic chart instead. Version-1
   single-chart files are still supported. No audio is included.
@@ -127,7 +129,7 @@ Open [Chart Studio](https://quadpunk.github.io/Beatblobs-public/editor.html) dir
 - Use the large eight-lane grid, song overview, zoom, snap, group selection,
   copy/paste, section editing, and undo/redo. Listen to the full song or loop a range.
 - Analyze without replacing existing notes to enable alignment and rebuilding ranges.
-- Export .bbchart or MIDI to use in Beat Blobs or share with another player.
+- Export .bbchart or MIDI to use in MIDI-beat or share with another player.
   Save a local draft if desired; the draft contains note data, not the audio.
 
 For developers: the Studio core is generated from the same analysis and chart
@@ -137,9 +139,9 @@ editor code as the game. After editing those functions in index.html, run
 ## Share charts
 
 1. **Export:** open a song's **Notes → Open chart editor**, then choose
-   **Export .bbchart** (recommended for Beat Blobs) or **Export MIDI**.
+   **Export .bbchart** (recommended for MIDI-beat) or **Export MIDI**.
 2. **Import:** on the receiving device, open the same version of the recording
-   and finish its analysis. In **Notes**, select **Import chart (Beat Blobs,
+   and finish its analysis. In **Notes**, select **Import chart (MIDI-beat,
    MIDI or .chart)** and choose the shared file.
 3. **Play or edit:** the imported chart becomes **My notes**. Any existing custom
    chart is replaced only after confirmation; the original automatic analysis
@@ -234,7 +236,7 @@ imported charts and edits remain on the device unless you explicitly share them.
 
 ## Getting started
 
-1. Open Beat Blobs and select a demo, or import your own audio file.
+1. Open MIDI-beat and select a demo, or import your own audio file.
 2. Select your visual style, controls, difficulty and timing target.
 3. Start the song and hit the corresponding pads as the notes reach the target.
 4. Keep your streak alive and improve your score.
@@ -249,7 +251,7 @@ A small backup contains the library, notes and scores, but not audio or samples.
 On a new installation or device, open the same screen, select the backup file
 and review the preview before restoring. Existing songs and samples are
 preserved, matching records retain the best score, and backup settings replace
-current settings. The file is processed locally; Beat Blobs does not upload it.
+current settings. The file is processed locally; MIDI-beat does not upload it.
 The nickname is part of both backup types. Restoring onto a device with no
 progress yet adopts the backup's nickname; a device that already has scores or
 achievements keeps its own nickname and tells you which one the backup held.
@@ -286,11 +288,11 @@ with the same arguments if that is how Python is installed.
 Do not open the HTML via `file://`.
 
 For local testing without the PWA cache, generate the standalone web edition
-with `python3 tools/make-local.py ../BeatBlobs-local` (the destination must
-not already exist), then run `python3 ../BeatBlobs-local/start-local.py`.
-On Windows, double-click START-BEATBLOBS.bat in that folder.
+with `python3 tools/make-local.py ../MIDI-beat-local` (the destination must
+not already exist), then run `python3 ../MIDI-beat-local/start-local.py`.
+On Windows, double-click START-MIDI-BEAT.bat in that folder.
 The launcher binds only to loopback, serves MP3s as audio/mpeg and uses
-no-store. The standalone edition retires a previous Beat Blobs worker/cache
+no-store. The standalone edition retires a previous MIDI-beat worker/cache
 for that exact scope, without touching saved songs, scores or settings.
 Use the same hostname and port as before to retain the same browser storage.
 Do not clear site data; export a full backup before changing origins.
@@ -337,7 +339,7 @@ On Windows use `gradlew.bat assembleDebug`. The output is in
 `app/build/outputs/apk/debug/`. The GitHub Actions workflow also builds
 a debug test APK on forks and non-default branches. The publisher's default
 branch builds a verified, consistently signed **Release APK** once signing is
-configured. Download the `BeatBlobs-Public-release` artifact from the
+configured. Download the `MIDI-beat-Public-release` artifact from the
 [Actions tab](https://github.com/quadpunk/Beatblobs-public/actions).
 
 **Publisher:** [One-time Android signing setup](docs/ANDROID-SIGNING.md)
@@ -386,7 +388,7 @@ High enables the optional adult scene upgrade in Neon, Metal and Ibiza, includin
 denser human crowd models, animated DJs, a strumming Metal guitarist, enhanced stage materials,
 lighting and subtle bloom. Neon High also restores animated segmented LED wall equalizers
 with the High material and shader treatment, in the gameplay room and menu.
-High DJs now use the original beat-synchronised Low DJ pose for body sway, head movement and arm gestures, with restrained front fill. The High crowd bends its knees and rises onto its toes, with a rotating subset taking short beat-synchronised airborne jumps and landing with bent knees. The Metal guitarist stops strumming when the backing music is paused, muted, silent or finished. Adult High gameplay has six side-by-side camera buttons: **A** (automatic), **1** (original, default), **2** (balcony looking down 40°), **3** (side view looking down 37°), **4** (closer stage view looking down), **5** (from the DJ booth toward the crowd, looking down 38°, with a dark rear boundary). The start screen and menus offer A/1/2/3/4 only; a saved gameplay view 5 displays view 1 in menus. Automatic prefers 8–10 second cuts in long note-free breaks and returns before the next notes enter the highway; 8–10 second streak/Groove cuts are also retained. Reduced motion uses the standard view in Auto. Low always uses the original camera and hides the camera controls; switching back to High restores the saved selection. The 3D note lane, pad projection and hit timing stay fixed during all cuts. The selected mode is saved locally. Kids, Versus and calibration retain their original views.
+High DJs now use the original beat-synchronised Low DJ pose for body sway, head movement and arm gestures, with restrained front fill. The High crowd bends its knees and rises onto its toes, with a rotating subset taking short beat-synchronised airborne jumps and landing with bent knees. The Metal guitarist stops strumming when the backing music is paused, muted, silent or finished. Adult High gameplay has a named camera selector with six options: **A** (automatic), **1** (original, default), **2** (balcony looking down 30°), **3** (side view looking down 28°), **4** (closer right-side stage view looking down 23°), **5** (from the DJ booth toward the crowd, looking down 38°, with a dark rear boundary). The start screen and menus offer A/1/2/3/4 only; a saved gameplay view 5 displays view 1 in menus. Automatic prefers 8–10 second cuts in long note-free breaks and returns before the next notes enter the highway; 8–10 second streak/Groove cuts are also retained. Reduced motion uses the standard view in Auto. Low always uses the original camera and hides the camera controls; switching back to High restores the saved selection. The 3D note lane, pad projection and hit timing stay fixed during all cuts. The selected mode is saved locally. Kids, Versus and calibration retain their original views.
 
 **High performance:** During Adult and Kids solo gameplay the original moving lane, pads,
 notes and hit effects are drawn at display-refresh cadence. The concert venue,
@@ -460,7 +462,7 @@ The same APK supports phone/tablet and Android TV/Google TV (Android 8 or later)
 - **Remote control** on the first screen maps four pads to Left/Down/Up/Right. The remote's OK or Back pauses play.
 - Select Keyboard/Gamepad to learn four or eight game buttons. In TV mode, use **Learn buttons**, press the intended buttons in order, and save. Start (or Back) leaves the learning capture; Start also pauses/resumes playback. In the timing calibration, Start switches between tapping and navigation.
 - Android TV uses native D-pad and gamepad key events, hat axes and digital/analog triggers; MIDI uses the existing Android MIDI bridge. The web TV mode uses browser keyboard events and Web Gamepad where implemented. Web MIDI, WebGL, audio decoding and access to local files depend on the TV browser.
-- Versus supports separate controller mappings, shared playback and two four-pad playfields. TV solo and TV Versus settings are saved separately from their normal-mode equivalents and included in a Beat Blobs backup. Songs, charts, nickname, results and achievements are still shared within the installation.
+- Versus supports separate controller mappings, shared playback and two four-pad playfields. TV solo and TV Versus settings are saved separately from their normal-mode equivalents and included in a MIDI-beat backup. Songs, charts, nickname, results and achievements are still shared within the installation.
 - TV-only presentation adds safe margins, prominent focus and caps the render buffer at 1280×720-equivalent resolution (with adaptive reduction for slower devices). The display itself stays fullscreen. No Chart Studio files were changed; a keyboard/mouse is recommended for chart editing.
 - On Android TV, the system document picker is preferred for local songs, samples and backups; a GET_CONTENT fallback is used for imports. USB media must be exposed by the box's system/file manager. Some boxes and web browsers lack a compatible file picker. In a browser, a trusted remote/keyboard/mouse action may be required to open file selection.
 - Calibrate timing on the actual TV/audio system, preferably with the TV's low-latency game mode enabled. HDMI, Bluetooth, WebView and box GPU performance vary by model. Physical TV/MIDI/gamepad verification is still required for this first TV revision.
@@ -469,8 +471,15 @@ Automated local checks: `python3 tools/check_public.py`, `node tools/test-tv.cjs
 
 **Camera and performer refinement (1.1.71):** The DJ backlight is placed behind the animated mesh (including the deepest arm poses). The High post-process reuses the already allocated RGBA target to soften rim highlights, reduce bloom bleed inside the opaque DJ silhouette and preserve its detail without a separate higher-resolution render or more draw calls. The Neon High gameplay and menu floors have slightly darker tints. Low/Kids keep their previous look. Shader source, animation bounds and camera geometry are regression-tested; visual GPU verification on a real device remains recommended.
 
-**Camera framing (1.1.72):** Adult High scales the entire DJ setup (DJ/guitarist, booth, speakers and attached lights) uniformly to 85% of the prior size in view 1 and 70% in views 2–5, anchored at the original stage floor. The stage architecture, crowd, highway geometry and standard note camera do not change. The closer camera 4 also pulls back modestly and uses a wider lens, reducing apparent performer size relative to the other views. Pause stays at the upper right, above the camera row. Auto alternates 13 seconds of the standard menu view with 9-second alternate views while menu music plays; gameplay cuts last 8–10 seconds when safe. Pause/fail/unsafe note arrivals can interrupt a cut. Low, Kids, Versus and calibration keep their existing camera behavior.
+**Camera framing (1.1.72):** Adult High scales the entire DJ setup (DJ/guitarist, booth, speakers and attached lights) uniformly to 85% of the prior size in view 1 and 70% in views 2–5, anchored at the original stage floor. The stage architecture, crowd, highway geometry and standard note camera do not change. The closer camera 4 also pulls back modestly and uses a wider lens, reducing apparent performer size relative to the other views. Pause stays at the upper right, above the camera selector. Auto alternates 13 seconds of the standard menu view with 9-second alternate views while menu music plays; gameplay cuts last 8–10 seconds when safe. Pause/fail/unsafe note arrivals can interrupt a cut. Low, Kids, Versus and calibration keep their existing camera behavior.
 
 **Menu camera and CI (1.1.73):** The DJ-to-audience camera 5 is exclusive to Adult High solo gameplay. Menu Auto alternates 13 seconds in view 1 with 9-second cuts through views 2, 3 and 4 only. The saved gameplay choice 5 uses view 1 outside gameplay. CI pins all jobs to Ubuntu 24.04 for the locked Playwright 1.56.1 browser dependencies; tests and signing checks remain mandatory.
 
 **High download progress (1.1.74):** Adult High loads approximately 9 MB on first web use (including the first launch with High selected by default). A byte-based progress bar stays visible during the download, and the High selection activates after the assets have loaded. The web loader retries stalled/invalid graphics requests using fresh cache requests; an unsuccessful load restores Low with a notice. Starting a song waits for Adult High assets instead of silently starting in Low. Native uses bundled assets, and Kids High does not load Adult assets. High cache entries must be valid script responses; graphics updates do not clear songs or saved progress.
+
+
+**Camera framing and audience (1.1.76):** All three Adult High venues use a shallower balcony (30°), distinct side view (28°) and closer right-side shot (23°), with narrower 65–74° game lenses (view 1 and gameplay-only reverse view 5 are unchanged). High distant crowd planes face the active cinematic camera horizontally in the existing instanced vertex shader, retaining foot positions, size, mirroring and animation. Neon menu views 2/3 hide the obstructing front truss assembly; menu view 3 reframes the Club Blob sign on narrow portrait screens, and view 4 aims higher and moves the stage left of the menu in landscape. The measured menu layout reserves room below wrapped camera buttons for the title and panel. Geometry checks cover all Adult styles in portrait and landscape, including 390×844 and 1280×720, with unchanged lane/pad projections, plus projected sign bounds and unobstructed rays. The browser test checks title/navigation overlap and shader rendering when run in CI.
+
+**Graphics and menu controls (1.1.77):** Settings → Graphics offers independent Low/High scene quality, three render-resolution profiles and brightness/contrast/saturation (default 100%, reset available). Standard is the exact previous render-resolution policy, including dynamic resolution and the High venue tiers. Economy starts at 72% of that pixel scale; Sharp requests supersampling on capable hardware and a full-scale initial High venue, with adaptive tiers still active. TV and Versus retain their original upper limits. Additional Sharp supersampling is bounded by the render-target dimensions and 4K pixel budget; a pre-existing Standard scale above that limit is not reduced by choosing Sharp. The current render dimensions are shown in settings. Picture adjustments apply to the game canvas rather than text/UI; they do not alter timing or chart geometry. The song screen keeps a prominent Play button directly beneath difficulty, with timing, drum mode, sample editing and recording in More options. The last-used input is highlighted on the start screen. Nickname and Backup & restore are in Settings → Info (Profile). Camera mode is a single named selector, with the original available views preserved. During solo pause, Sound & sync provides music, hit and crowd volume, plus manual per-input and visual timing corrections without moving the audio playback position. The full calibration wizard remains outside active runs; Versus has its existing separate pause behavior. All preferences are local. Tests cover legacy render-scale parity, preference bindings, unchanged pause position, existing chart/scene/input policies and whole-script startup. Real browser layout and GPU verification are included in CI; real-device performance remains to be measured.
+
+**Name-change preview (1.1.78):** MIDI-beat replaces the player-facing Beat Blobs name in the menus, browser/PWA, Android app, Chart Studio, export filenames, TV banner and README artwork. The instrument-highway launcher icon already contains no text and remains unchanged. The Android package ID, signing requirements, service-worker scope and cache-key prefix, application storage keys, indexed databases, nickname and achievement data, backup format, .bbchart schema and legacy MIDI-track identifier stay compatible with the earlier name. Existing GitHub URLs and release tag are left in place. The Android document-export bridge accepts both old and new filename prefixes. This is a separate preview project, not a deployed release.

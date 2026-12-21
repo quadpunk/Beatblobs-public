@@ -98,8 +98,8 @@ the SHA-256 fingerprint to the pinned certificate, and deletes the temporary
 keystore. The workflow never falls back to debug signing on the publisher's
 default branch when secrets are missing or wrong.
 
-Download the artifact **BeatBlobs-Public-release**. Extract it and use
-`BeatBlobs-Public-release.apk`. Upload only this verified APK to the existing
+Download the artifact **MIDI-beat-Public-release**. Extract it and use
+`MIDI-beat-Public-release.apk`. Upload only this verified APK to the existing
 [Beatblobs Releases page](https://github.com/quadpunk/Beatblobs-public/releases/tag/Beatblobs).
 No signing secrets are included in the artifact. The workflow does not modify
 the GitHub release automatically. Do not publish the

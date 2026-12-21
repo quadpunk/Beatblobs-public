@@ -1,0 +1,144 @@
+#!/usr/bin/env node
+// README capture, using the shipped game HTML and genuine WebGL canvas.
+// Run only in a disposable Playwright context, never against a player's profile.
+'use strict';
+const assert=require('node:assert/strict'),http=require('node:http'),fs=require('node:fs'),path=require('node:path');
+const {chromium}=require('playwright');
+const project=path.resolve(__dirname,'..'),root=path.join(project,'app/src/main/assets/www');
+const output=path.resolve(process.env.BB_README_OUTPUT||path.join(project,'readme-capture'));
+const imgs=path.join(output,'docs/images');
+if(fs.existsSync(output))throw Error('Choose a new, empty BB_README_OUTPUT path: '+output);
+fs.mkdirSync(imgs,{recursive:true});
+const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css','.json':'application/json','.webmanifest':'application/manifest+json','.png':'image/png','.mp3':'audio/mpeg','.woff2':'font/woff2'};
+const server=http.createServer((req,res)=>{
+ const pathname=new URL(req.url,'http://127.0.0.1').pathname;
+ const file=path.resolve(root,'.'+(pathname==='/'?'/index.html':pathname));
+ if(!file.startsWith(root+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile()){res.writeHead(404);res.end();return}
+ res.writeHead(200,{'Content-Type':mime[path.extname(file)]||'application/octet-stream','Cache-Control':'no-store'});fs.createReadStream(file).pipe(res);
+});
+const desk={width:960,height:600},portrait={width:390,height:844},landscape={width:844,height:390};
+let browser,url;
+async function context(prefs={},viewport=desk){
+ const ctx=await browser.newContext({viewport,locale:'en-US',serviceWorkers:'block',reducedMotion:'reduce'});
+ await ctx.addInitScript(p=>localStorage.setItem('bb_settings',JSON.stringify({lang:'en',input:'virtual',graphics:'high',theme:'adult',adultStyle:'neon',env:'club',cameraMode:'1',resolution:'standard',lanes:4,diff:'medium',...p})),prefs);
+ const page=await ctx.newPage(),errors=[];
+ page.on('pageerror',e=>errors.push(String(e)));
+ page.on('console',m=>{const t=m.text();if(/Menu render|High graphics disabled|Optional high graphics assets unavailable|THREE\.WebGLProgram:|Graphic cleanup/i.test(t))errors.push(t)});
+ page.setDefaultTimeout(60000);
+ return {ctx,page,errors};
+}
+async function shot(page,name){
+ await page.evaluate(()=>document.fonts.ready);
+ // Let the real rendering loop settle after UI transitions or viewport changes.
+ await page.waitForTimeout(600);
+ await page.screenshot({path:path.join(imgs,name+'.png'),timeout:60000});
+ console.log('Captured '+name);
+}
+async function openGame(page,prefs){
+ await page.goto(url,{waitUntil:'domcontentloaded',timeout:60000});
+ await page.locator('#nick.on #nickInput').fill('Demo');
+ assert.equal(await page.title(),'MIDI-beat');
+ await page.locator('#nickOkFirst').click();
+ await page.locator('#start.on #stVirt').waitFor();
+ const high=prefs.graphics==='high';
+ await page.waitForFunction(high=>document.querySelector('#startGraphicsB').textContent==='Graphics: '+(high?'High':'Low'),high,{timeout:90000});
+ if(high)await page.waitForFunction(kids=>kids?window.__bb.graphicsStatus().kidsMenu:window.__bb.graphicsStatus().menuHigh,prefs.theme==='kids',{timeout:90000});
+ assert.equal(await page.locator('#startLogo').textContent(),'MIDI-beat');
+}
+async function demoSong(page){
+ await page.locator('#menu.on #bDemo').click();
+ await page.locator('#demo.on [data-demo="short"]').click();
+ await page.locator('#song.on #bSongGo').waitFor({timeout:90000});
+}
+const scenes=[
+ {theme:'adult',adultStyle:'neon',graphics:'high',gameImage:'high-neon-gameplay',menuImage:'high-neon-menu',start:true,editor:true},
+ {theme:'adult',adultStyle:'ibiza',graphics:'high',gameImage:'high-ibiza-gameplay',menuImage:'high-ibiza-menu'},
+ {theme:'adult',adultStyle:'metal',graphics:'high',gameImage:'high-metal-gameplay',menuImage:'high-metal-menu'},
+ {theme:'adult',adultStyle:'neon',graphics:'low',gameImage:'adult-gameplay'},
+ {theme:'adult',adultStyle:'ibiza',graphics:'low',gameImage:'ibiza-gameplay'},
+ {theme:'adult',adultStyle:'metal',graphics:'low',gameImage:'metal-gameplay'},
+ {theme:'kids',env:'club',graphics:'high',gameImage:'kids-gameplay'},
+ {theme:'kids',env:'beach',graphics:'high',gameImage:'kids-beach-gameplay'}
+];
+async function captureScene(scene){
+ const {ctx,page,errors}=await context(scene);
+ try{
+  await openGame(page,scene);
+  if(scene.start){
+   await shot(page,'high-neon-start');
+   await page.setViewportSize(portrait);await shot(page,'high-neon-start-portrait');await page.setViewportSize(desk);
+  }
+  await page.locator('#stVirt').click();
+  await page.locator('#menu.on #bDemo').waitFor();
+  assert.equal(await page.locator('#logoTxt').textContent(),'MIDI-beat');
+  if(scene.menuImage)await shot(page,scene.menuImage);
+  await demoSong(page);
+  if(scene.editor){
+   await page.locator('#song-tab-notes').click();
+   await page.locator('#bChartEdit').click();
+   await page.locator('#chartedit.on #ceGrid').waitFor();
+   await shot(page,'chart-editor-desktop');
+   await page.locator('#ceZoom').selectOption('16');
+   await page.waitForTimeout(400);
+   await page.locator('#ceGrid').screenshot({path:path.join(imgs,'chart-editor-time-ruler.png')});
+   await page.locator('#ceZoom').selectOption('2');
+   await page.setViewportSize(portrait);await shot(page,'chart-editor-mobile');
+   await page.setViewportSize(landscape);await shot(page,'chart-editor-landscape');
+   await page.setViewportSize(desk);
+   await page.locator('#ceBack').click();
+   await page.locator('#song.on #bSongGo').waitFor();
+  }
+  await page.locator('#song-tab-play').click();
+  await page.locator('#songModeSeg [data-m="0"]').click();
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.locator('#bSongGo').click();
+  await page.locator('#hud.on #pauseB').waitFor({timeout:90000});
+  await page.waitForFunction(()=>window.__bb.game.on&&!window.__bb.game.paused&&window.__bb.game.lastSt>2&&window.__bb.game.lastSt<25,null,{timeout:90000});
+  if(scene.graphics==='high')assert(await page.evaluate(()=>window.__bb.graphicsStatus().split),'Expected active High split renderer');
+  await shot(page,scene.gameImage);
+  assert.deepEqual(errors,[],'Browser/rendering errors during '+scene.gameImage);
+ }finally{await ctx.close()}
+}
+async function captureStudio(){
+ const {ctx,page,errors}=await context({}, {width:1440,height:900});
+ try{
+  await page.goto(url+'editor.html',{waitUntil:'domcontentloaded',timeout:60000});
+  assert.equal(await page.title(),'MIDI-beat · Chart Studio');
+  await page.locator('#studioDemo').click();
+  await page.waitForFunction(()=>document.querySelector('#ceSong').textContent.includes('Glory Days')&&!document.querySelector('#studioDemo').disabled,null,{timeout:90000});
+  await shot(page,'chart-studio-desktop');
+  assert.deepEqual(errors,[],'Chart Studio errors');
+ }finally{await ctx.close()}
+}
+function finalize(){
+ fs.copyFileSync(path.join(project,'docs/images/banner.png'),path.join(imgs,'banner.png'));
+ let readme=fs.readFileSync(path.join(project,'README.md'),'utf8');
+ readme=readme.replace(/Some earlier screenshots below still show the previous[^\n]*?\.(?=\n)/,'The screenshots below were captured from the actual MIDI-beat preview in Chromium with WebGL.');
+ const a=readme.indexOf('## Environments'),b=readme.indexOf('## Chart editor',a);
+ assert(a>=0&&b>a);
+ const img=(n,alt)=>'!['+alt+'](docs/images/'+n+'.png)';
+ let section='## Environments\n\n### Adult — High graphics\n\n| Neon | Ibiza | Metal |\n| :---: | :---: | :---: |\n';
+ section+='| '+['neon','ibiza','metal'].map(n=>img('high-'+n+'-gameplay','High '+n+' gameplay')).join(' | ')+' |\n';
+ section+='| '+['neon','ibiza','metal'].map(n=>img('high-'+n+'-menu','MIDI-beat High '+n+' menu')).join(' | ')+' |\n\n';
+ section+=img('high-neon-start','MIDI-beat start screen in High Neon')+'\n\n'+img('high-neon-start-portrait','MIDI-beat start screen on a portrait display')+'\n\n';
+ section+='### Adult — Low graphics\n\n| Neon | Ibiza | Metal |\n| :---: | :---: | :---: |\n| '+['adult-gameplay','ibiza-gameplay','metal-gameplay'].map(n=>img(n,'Low graphics gameplay')).join(' | ')+' |\n\n';
+ section+='### Kids — High graphics\n\n| Club | Beach |\n| :---: | :---: |\n| '+img('kids-gameplay','Kids club gameplay')+' | '+img('kids-beach-gameplay','Kids beach gameplay')+' |\n\n';
+ section+='*Actual screenshots from MIDI-beat 1.1.78, captured with Chromium and software WebGL. Each image uses the game itself, not a reconstruction.*\n\n';
+ readme=readme.slice(0,a)+section+readme.slice(b);
+ readme=readme.replace('Overview of the note grid at 12.5 bars, with absolute 0:10, 0:20 and 0:30 time labels','Note grid shown at 16 bars with absolute time labels');
+ readme=readme.replace('Chart editor on a phone in portrait and landscape, showing the touch-friendly layout','Chart editor on a phone in portrait');
+ readme=readme.replace(/\*Editor previews \(v1\.1\.44\)[\s\S]*?for these images\.\*/,'![Chart editor on a phone in landscape](docs/images/chart-editor-landscape.png)\n\n*Actual in-game editor screenshots from the MIDI-beat preview.*');
+ readme=readme.replace('## Chart Studio (desktop)\n','## Chart Studio (desktop)\n\n![MIDI-beat Chart Studio with Glory Days loaded](docs/images/chart-studio-desktop.png)\n');
+ // The artifact is self-contained: no broken relative image references.
+ for(const m of readme.matchAll(/\]\((docs\/images\/[^)]+)\)/g))assert(fs.existsSync(path.join(output,m[1])),'Missing image '+m[1]);
+ fs.writeFileSync(path.join(output,'README.md'),readme);
+}
+(async()=>{
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));url='http://127.0.0.1:'+server.address().port+'/';
+ try{
+  browser=await chromium.launch({executablePath:process.env.BB_CHROMIUM||undefined,headless:true,args:['--enable-webgl','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox']});
+  for(const scene of scenes)await captureScene(scene);
+  await captureStudio();
+  finalize();console.log('PASS: new README and all real screenshots in '+output);
+ }finally{if(browser)await browser.close();await new Promise(r=>server.close(r))}
+})().catch(err=>{console.error(err);process.exitCode=1});

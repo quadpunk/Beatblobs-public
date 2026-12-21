@@ -1,6 +1,6 @@
 {
- "name": "Beat Blobs",
- "short_name": "Beat Blobs",
+ "name": "MIDI-beat",
+ "short_name": "MIDI-beat",
  "description": "Fingertrumma till vilken låt som helst med USB-MIDI-pads.",
  "lang": "sv",
  "start_url": "./",

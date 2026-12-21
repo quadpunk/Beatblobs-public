@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Start Beat Blobs on a loopback-only static server. Standard Python 3."""
+"""Start MIDI-beat on a loopback-only static server. Standard Python 3."""
 import argparse
 import functools
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -52,7 +52,7 @@ def main():
         parser.exit(1, f'Port {args.port} could not be opened: {err}\n'
                     'Close the old local server first, or choose --port 8001 (different browser storage).\n')
     url = f'http://{args.host}:{server.server_port}/'
-    print(f'Beat Blobs: {url}\nServing: {root}\nStop with Ctrl+C. Keep this window open.', flush=True)
+    print(f'MIDI-beat: {url}\nServing: {root}\nStop with Ctrl+C. Keep this window open.', flush=True)
     if not args.no_browser:
         try:
             webbrowser.open(url)

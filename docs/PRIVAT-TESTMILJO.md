@@ -30,7 +30,7 @@ På PC går det även att packa upp spelet och köra från projektroten:
 
 ## Testa Android
 
-Efter push: Actions → Build Android APK → debug → Artifacts → BeatBlobs-TEST-debug.
+Efter push: Actions → Build Android APK → debug → Artifacts → MIDI-beat-TEST-debug.
 APK:ns appnamn är Beat Blobs TEST och paket-ID se.beatblobs.app.community.test.
 Den installeras bredvid den ordinarie publika appen, som fortfarande har
 paket-ID se.beatblobs.app.community. Testappen har separata lokala data.

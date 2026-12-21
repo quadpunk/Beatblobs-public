@@ -27,5 +27,20 @@ function sample(b,now,idle,hi=false){
 const venueTiers=Object.freeze([{hz:30,scale:.82},{hz:30,scale:.70},{hz:24,scale:.65},{hz:20,scale:.58},{hz:15,scale:.50}].map(Object.freeze));
 function venueTier(level){return venueTiers[Math.max(0,Math.min(venueTiers.length-1,Number(level)|0))];}
 function nextVenueLevel(level){return Math.min(venueTiers.length-1,Math.max(0,Number(level)|0)+1);}
-return {cadence,sample,venueTier,nextVenueLevel};
+// Preserve the original render scale precisely in Standard. Sharp is a
+// supersampling request, bounded by 4K pixels and the GPU's render-target size.
+function resolutionPixels(mode,w,h,dpr,{tvPixel=null,versus=false,maxSize=8192}={}){
+ const original=tvPixel==null?Math.min(dpr,versus?1:w*h>600000?1.25:1.6):tvPixel;
+ const base=Math.min(original,1.25);
+ if(mode==='economy')return {normal:original*.72,adult:base*.72};
+ if(mode!=='sharp'||tvPixel!=null||versus)return {normal:original,adult:base};
+ const sharp=Math.max(original,Math.min(2,Math.max(1.5,dpr),Math.sqrt(8294400/Math.max(1,w*h)),maxSize/Math.max(1,w,h)));
+ return {normal:sharp,adult:sharp};
+}
+function displayFilter(prefs={}){
+ const val=(v,lo,hi)=>Number.isFinite(v)?Math.max(lo,Math.min(hi,v)):100;
+ const [b,c,s]=[val(prefs.brightness,70,150),val(prefs.contrast,70,150),val(prefs.saturation,0,150)];
+ return b===100&&c===100&&s===100?'none':`brightness(${b}%) contrast(${c}%) saturate(${s}%)`;
+}
+return {cadence,sample,venueTier,nextVenueLevel,resolutionPixels,displayFilter};
 });

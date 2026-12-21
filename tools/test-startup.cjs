@@ -66,6 +66,10 @@ async function launch(input,failOnce=false,defaultHigh=false){
   }
   assert.equal(typeof d.getElementById('startGraphicsB').onclick,'function','main script finished binding its UI');
   assert(d.querySelector('#nick.on'),'fresh profile opens nickname');
+  assert.equal(d.title,'MIDI-beat');
+  for(const id of ['nickLogo','startLogo','logoTxt'])assert.equal(d.getElementById(id).textContent,'MIDI-beat');
+  assert.match(d.querySelector('#bImp').textContent,/MIDI-beat/);
+
   assert.equal(w.__bb.graphicsStatus().requested,defaultHigh?'high':'low','new profiles default to High; saved Low is retained');
   assert.equal(w.__bb.graphicsStatus().loading,defaultHigh);
   assert.equal(d.querySelector('#nickGraphicsChoice [data-graphics=low]').getAttribute('aria-pressed'),'true');
@@ -88,10 +92,23 @@ async function launch(input,failOnce=false,defaultHigh=false){
    assert(w.__bb.graphicsStatus().menuHigh,'automatic High scene without clicking the toggle');
    assert(d.querySelector('#graphicsLoading').hidden);assert.deepEqual(errors.map(String),[]);return;
   }
-  // Camera buttons must not expose alternate views in Low.
+  const change=(el,value,type='change')=>{el.value=value;el.dispatchEvent(new w.Event(type,{bubbles:true}))};
+  assert.equal(d.querySelector('#stVirt').getAttribute('aria-pressed'),'true');
+  assert.equal(d.querySelector('#stMidi').getAttribute('aria-pressed'),'false');
+  assert(d.querySelector('#bSongGo').closest('.songPrimary'));
+  for(const id of ['songTimingSeg','drumSeg'])assert(d.querySelector('#'+id).closest('#song-page-more'));
+  for(const id of ['bNickSet','bBackupSet'])assert(d.querySelector('#'+id).closest('#set-page-info'));
+  const resolution=d.querySelector('#resolutionSel'),getPixel=()=>w.__bb.R.getPixelRatio();
+  assert.equal(resolution.value,'standard');const original=getPixel();
+  change(resolution,'economy');assert(getPixel()<original);
+  change(resolution,'sharp');assert(getPixel()>original);
+  change(resolution,'standard');assert.equal(getPixel(),original);
+  change(d.querySelector('#brightness'),'115','input');assert.match(d.querySelector('#c').style.filter,/brightness\(115%\)/);
+  d.querySelector('#displayReset').click();assert.equal(d.querySelector('#c').style.filter,'none');
+  // Camera selector must not expose alternate views in Low.
   const cameraButton=d.querySelector('#cameraStartB');
   assert(cameraButton.hidden);
-  cameraButton.querySelector('[data-camera="4"]').click();
+  change(cameraButton.querySelector("select"),"4");
   assert.equal(JSON.parse(w.localStorage.getItem('bb_settings')).cameraMode,'1');
   // Kids High must work with zero downloaded Adult model scripts.
   d.querySelector('#themeSeg [data-t=kids]').click();
@@ -124,22 +141,28 @@ async function launch(input,failOnce=false,defaultHigh=false){
   assert.equal(d.querySelector('#startGraphicsB').textContent,'Graphics: High','all High assets loaded');assert.equal(d.querySelector('#startGraphicsChoice [data-graphics=high]').getAttribute('aria-pressed'),'true');
   drawFrame();assert.equal(d.querySelector('#startGraphicsB').textContent,'Graphics: High','High frame did not fall back: '+errors.map(String).join('; '));
   assert(!cameraButton.hidden);assert(d.querySelector('#graphicsLoading').hidden);assert(streamUpdates>=10,'stream byte progress');assert(observedProgress.some(n=>n>0&&n<99),'intermediate byte progress visible');assert(w.__bb.graphicsStatus().menuHigh,'actual High menu active');
-  for(const id of ['cameraStartB','cameraMenuB'])assert.deepEqual([...d.querySelector('#'+id).querySelectorAll('button')].map(b=>b.textContent),['A','1','2','3','4']);
-  assert.deepEqual([...d.querySelector('#cameraModeB').querySelectorAll('button')].map(b=>b.textContent),['A','1','2','3','4','5']);
+  for(const id of ['cameraStartB','cameraMenuB'])assert.deepEqual([...d.querySelector('#'+id).querySelectorAll('option')].map(b=>b.value),['A','1','2','3','4']);
+  assert.deepEqual([...d.querySelector('#cameraModeB').querySelectorAll('option')].map(b=>b.value),['A','1','2','3','4','5']);
   for(const mode of ['2','3','4','A','1']){
-    const b=cameraButton.querySelector('[data-camera="'+mode+'"]');b.click();
-    assert.equal(b.getAttribute('aria-pressed'),'true');
-    assert.equal(cameraButton.querySelectorAll('[aria-pressed="true"]').length,1);
+    const b=cameraButton.querySelector("select");change(b,mode);
+    assert.equal(b.value,mode);
     assert.equal(JSON.parse(w.localStorage.getItem('bb_settings')).cameraMode,mode);
     drawFrame();
   }
-  evalScript('setCameraMode("5")'); // simulate the gameplay preference returning to the menu
-  for(const id of ['cameraStartB','cameraMenuB'])assert.equal(d.querySelector('#'+id+' [aria-pressed="true"]').dataset.camera,'1');
-  assert.equal(d.querySelector('#cameraModeB [aria-pressed="true"]').dataset.camera,'5');
-  assert.equal(evalScript('selectedMenuCamera()'),1);
+  change(d.querySelector('#cameraModeB select'),'5'); // gameplay preference returning to the menu
+  for(const id of ['cameraStartB','cameraMenuB'])assert.equal(d.querySelector('#'+id+' select').value,'1');
+  assert.equal(d.querySelector('#cameraModeB select').value,'5');
   drawFrame();
   d.querySelector('#startGraphicsB').click();assert.equal(d.querySelector('#startGraphicsB').textContent,'Graphics: Low');
   assert(cameraButton.hidden);assert.equal(JSON.parse(w.localStorage.getItem('bb_settings')).cameraMode,'5');
+  Object.assign(w.__bb.game,{on:true,paused:true,counting:false,pauseSt:12.3,pauseElapsed:12.4});
+  const prefs=()=>JSON.parse(w.localStorage.getItem("bb_settings")),baseOffset=prefs().offsetMs;
+  d.querySelector('#pauseSoundB').click();assert(!d.querySelector('#pauseSoundW').hidden);
+  change(d.querySelector('#pauseInput'),'25','input');assert.equal(prefs().touchMs,25);
+  change(d.querySelector('#pauseVideo'),'-15','input');assert.equal(prefs().videoMs,-15);
+  change(d.querySelector('#pauseMusic'),'55','input');assert.equal(prefs().mix.music,.55);
+  assert.equal(prefs().offsetMs,baseOffset);assert.equal(w.__bb.game.pauseSt,12.3);assert.equal(w.__bb.game.pauseElapsed,12.4);
+  Object.assign(w.__bb.game,{on:false,paused:false});
   assert.match(w.localStorage.getItem('bb_profile'),/StartupTest/);
   assert.deepEqual(errors.map(String),[]);
  }finally{dom.window.close()}

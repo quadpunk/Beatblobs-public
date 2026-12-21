@@ -1,4 +1,4 @@
-name: Deploy Beat Blobs to GitHub Pages
+name: Deploy MIDI-beat to GitHub Pages
 
 on:
   push:

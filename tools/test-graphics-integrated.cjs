@@ -43,8 +43,17 @@ const source=slice('const INS=','// Svårighet =')+
   globalThis.cameraStep=(E,mode,sec,asp,reduced=false)=>{
     cam.aspect=asp;setPerformerShotScale(E,mode);const shot=adultMenuCameraPose(mode,sec,asp,reduced,E);
     setShotCamera(cam,shot);E.g.updateMatrixWorld(true);E.cameraShot=mode;E.cameraZ=cam.position.z-E.g.position.z;
+    syncVenueCameraDecor(E,mode);
+    if(asp>1.25){const w=1280,h=w/asp,free=w*.62-16,ox=w/2-free/2-8;cam.setViewOffset(w,h,ox+(mode===4?w*.035:0),0,w,h);cam.updateProjectionMatrix();}
+    const sign=E.g.getObjectByName('club-blob-neon-sign');
+    const signBounds=sign?[-1,1].flatMap(x=>[-1,1].map(y=>sign.localToWorld(new THREE.Vector3(x*3.3,y*6.6*320/2048,0)).project(cam).toArray())):null;
+    const occlusion=[];if(sign&&mode>1){
+      const ray=new THREE.Raycaster(),objects=[];
+      function select(o){if(!o.visible)return;if(o!==sign&&o.isMesh&&!o.isInstancedMesh&&!o.material?.transparent)objects.push(o);o.children.forEach(select)}select(E.g);
+      for(const x of [-2.5,0,2.5])for(const y of [-.65,0,.65]){const pt=sign.localToWorld(new THREE.Vector3(x,y,0)),dir=pt.clone().sub(cam.position);ray.set(cam.position,dir.clone().normalize());ray.far=dir.length()-.02;const hit=ray.intersectObjects(objects,false)[0];if(hit)occlusion.push(hit.object.name||hit.object.parent?.name||hit.object.geometry.type);}
+    }
     const actor=E.performerStage.localToWorld(new THREE.Vector3(0,E.stageFloorY+2.7,-1.85)).project(cam);
-    return {shot,actor:actor.toArray(),same:ensureNeonMenu()===E};
+    return {shot,actor:actor.toArray(),signBounds,occlusion,same:ensureNeonMenu()===E};
   };
   globalThis.autoShot=autoGameShot;globalThis.autoMenu=autoMenuShot;globalThis.menuSelected=selectedMenuCamera;
   globalThis.gameSnapshot=()=>({E:ENVS[envNow].built,cam,venueCam,world:gameScene,hw:hwGroup,projection:Array.from({length:NL},(_,i)=>laneBlob(i).userData.top.getWorldPosition(new THREE.Vector3()).project(cam).toArray()),hit:hitZ()});
@@ -244,11 +253,17 @@ for(const style of ['neon','ibiza','metal']){
   assert(crowdFrame(.85,true).flights.every(h=>h===0),'landed');
   assert(crowdFrame(.85,false).flights.every(h=>h===0),'reduced motion');
   context.menuCrowdJump=()=>null;
-  // Four menu perspectives of the identical cached scene at five aspect ratios.
-  for(const asp of [.45,.75,1,1.78,2.4]){
+  // Four menu perspectives of the identical cached scene at six aspect ratios.
+  for(const asp of [.45,390/844,.75,1,1280/720,2.4]){
     for(const mode of [1,2,3,4]){
       const v=context.cameraStep(E,mode,12,asp);
       assert(v.same&&v.actor.every(Number.isFinite));
+      assert.equal(E.audience.uniforms.uLabBillboard.value,mode===1?0:1);
+      if(v.signBounds&&mode>1){
+        assert(v.signBounds.every(pt=>Math.abs(pt[0])<.98&&Math.abs(pt[1])<.98),'Neon sign in frame '+[asp,mode,JSON.stringify(v.signBounds)]);
+        assert.deepEqual(Array.from(v.occlusion),[],'Neon sign not blocked by ceiling rig '+[asp,mode]);
+        assert.equal(E.g.getObjectByName('neon-menu-front-truss').visible,mode===4);
+      }
       assert(Math.abs(v.actor[0])<.9&&Math.abs(v.actor[1])<.9&&Math.abs(v.actor[2])<1,'target clipped '+style+' '+asp+' '+mode+' '+v.actor);
     }
     assert(context.cameraStep(E,2,12,asp).shot.y>7);
@@ -269,7 +284,7 @@ for(const style of ['neon','ibiza','metal']){
 }
 // Each playing camera leaves the actual note/pad projection untouched.
 const frameHeights=new Map();
-for(const style of ['neon','metal','ibiza'])for(const high of [false,true])for(const [w,h] of [[360,800],[800,800],[1280,720]])for(const lanes of [4,8]){
+for(const style of ['neon','metal','ibiza'])for(const high of [false,true])for(const [w,h] of [[390,844],[800,800],[1280,720]])for(const lanes of [4,8]){
   context.innerWidth=w;context.innerHeight=h;context.S.cameraMode='1';
   const base=context.setup(style,lanes,'pads',high),before=context.gameSnapshot();
   const baselineBG=before.world.background,baselineFog=before.world.fog;
@@ -307,10 +322,17 @@ for(const style of ['neon','metal','ibiza'])for(const high of [false,true])for(c
     assert.equal(trace.length,!high?1:2,style+' '+high+' '+mode);
     if(high){assert.equal(trace[0].camera,after.E.cameraShot===1?before.cam:before.venueCam);assert.equal(trace[1].camera,before.cam);assert.equal(renderer.depthClears,depth+1);assert.equal(trace[1].bg,undefined);}
     else {assert.equal(trace[0].camera,before.cam);assert.equal(after.E.cameraShot,1);assert(!trace[0].rear);}
+    if(high){
+      assert.equal(after.E.audience.uniforms.uLabBillboard.value,after.E.cameraShot===1?0:1,'alternate venue billboard state');
+      const shader={uniforms:{},vertexShader:THREE.ShaderLib.basic.vertexShader,fragmentShader:THREE.ShaderLib.basic.fragmentShader};
+      after.E.audience.mesh.material.onBeforeCompile(shader);
+      assert(shader.vertexShader.includes('cameraPosition.xz-center.xz')&&shader.vertexShader.includes('vec3(0.,transformed.y*length(axisY),0.)'));
+      assert(shader.vertexShader.includes('transformed.x*length(axisX)*mirror')&&shader.uniforms.uLabBillboard===after.E.audience.uniforms.uLabBillboard);
+    }
     if(high&&['2','3','4','5'].includes(mode)){
       const v=after.venueCam,dir=v.getWorldDirection(new THREE.Vector3());
       const pitch=Math.asin(-dir.y)*180/Math.PI;
-      assert(Math.abs(pitch-({2:40,3:37,4:28,5:38}[mode]))<.01);
+      assert(Math.abs(pitch-({2:30,3:28,4:23,5:38}[mode]))<.01);
       if(mode==='2'||mode==='3'){
         const deck=after.E.performerStage.localToWorld(new THREE.Vector3(0,after.E.stageDeckY+.03,0)).project(v);
         const head=after.E.performerStage.localToWorld(new THREE.Vector3(0,after.E.stageHeadY,-1.85)).project(v);
@@ -318,7 +340,9 @@ for(const style of ['neon','metal','ibiza'])for(const high of [false,true])for(c
         assert(Math.abs(deck.x)<.001);assert(Math.abs(deck.y-laneTop)<.12,[style,w,mode,deck.y,laneTop]);
         assert(head.y>deck.y&&head.y<.99&&Math.abs(head.x)<.9,[style,w,mode,head.toArray()]);
       }
-      if(mode==='3')assert(v.position.x<-12);
+      if(mode==='2')assert(Math.abs(v.position.x)<5&&v.fov>=65&&v.fov<=70);
+      if(mode==='3')assert(v.position.x<-15&&v.fov>=65&&v.fov<=70);
+      if(mode==='4')assert(v.position.x>10&&v.fov<=74);
       if(mode==='4')assert(dir.z<0&&v.position.y>3);
       if(mode==='5'){
         assert(dir.z>0&&v.position.z>after.E.stage.position.z+2);

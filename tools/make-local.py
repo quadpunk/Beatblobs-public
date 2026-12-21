@@ -54,15 +54,15 @@ self.addEventListener('activate',event=>event.waitUntil((async()=>{
 // Deliberately no fetch handler; every request goes to the local server.
 """)
 shutil.copy2(project/'tools/start-local.py',dst/'start-local.py')
-(dst/'START-BEATBLOBS.bat').write_bytes(b'@echo off\r\ncd /d "%~dp0"\r\nwhere py >nul 2>nul\r\nif not errorlevel 1 (\r\n  py -3 start-local.py %*\r\n) else (\r\n  python start-local.py %*\r\n)\r\nif errorlevel 1 pause\r\n')
-(dst/'START-BEATBLOBS.sh').write_text('#!/bin/sh\ncd "$(dirname "$0")" || exit 1\nexec python3 start-local.py "$@"\n')
-(dst/'START-BEATBLOBS.sh').chmod(0o755)
-(dst/'README-LOKALT.txt').write_text("""BEAT BLOBS – LOKAL VERSION
+(dst/'START-MIDI-BEAT.bat').write_bytes(b'@echo off\r\ncd /d "%~dp0"\r\nwhere py >nul 2>nul\r\nif not errorlevel 1 (\r\n  py -3 start-local.py %*\r\n) else (\r\n  python start-local.py %*\r\n)\r\nif errorlevel 1 pause\r\n')
+(dst/'START-MIDI-BEAT.sh').write_text('#!/bin/sh\ncd "$(dirname "$0")" || exit 1\nexec python3 start-local.py "$@"\n')
+(dst/'START-MIDI-BEAT.sh').chmod(0o755)
+(dst/'README-LOKALT.txt').write_text("""MIDI-beat – LOKAL VERSION
 ========================
 
 Packa upp HELA ZIP-filen i en mapp. Flytta inte ut index.html ensam.
-Windows: dubbelklicka START-BEATBLOBS.bat (Python 3 måste vara installerat).
-macOS/Linux: kör ./START-BEATBLOBS.sh eller python3 start-local.py.
+Windows: dubbelklicka START-MIDI-BEAT.bat (Python 3 måste vara installerat).
+macOS/Linux: kör ./START-MIDI-BEAT.sh eller python3 start-local.py.
 Webbläsaren öppnas på http://localhost:8000/. Låt serverfönstret vara öppet.
 Chart Studio finns på http://localhost:8000/editor.html.
 

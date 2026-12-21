@@ -1,0 +1,30 @@
+name: Capture MIDI-beat README screenshots
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  capture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+      - name: Install pinned Playwright
+        run: |
+          npm ci --prefix tools/startup-test --ignore-scripts --no-audit --no-fund
+          ./tools/startup-test/node_modules/.bin/playwright install --with-deps chromium
+      - name: Capture actual game and editor
+        env:
+          NODE_PATH: ${{ github.workspace }}/tools/startup-test/node_modules
+          BB_README_OUTPUT: ${{ runner.temp }}/midi-readme
+        run: node tools/capture-readme.cjs
+      - name: Save finished README and screenshots
+        uses: actions/upload-artifact@v4
+        with:
+          name: MIDI-beat-README-screenshots
+          path: ${{ runner.temp }}/midi-readme/
+          if-no-files-found: error
