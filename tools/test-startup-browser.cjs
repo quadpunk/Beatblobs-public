@@ -24,6 +24,8 @@ const server=http.createServer((req,res)=>{
   page.on('pageerror',e=>errors.push(String(e)));
   page.on('console',m=>{const t=m.text();if(/Menu render|High graphics disabled|Optional high graphics assets unavailable|THREE\.WebGLProgram:|Graphic cleanup/i.test(t))errors.push(t)});
   const url='http://127.0.0.1:'+server.address().port+'/';
+  let finishDownload;const downloadGate=new Promise(r=>finishDownload=r);
+  await page.route('**/graphics/quaternius-data.js*',async route=>{await downloadGate;await route.continue()},{times:1});
   await page.goto(url,{waitUntil:'domcontentloaded',timeout:60000});
   async function checkPickerLayout(selector){
     for(const viewport of [{width:360,height:640},{width:640,height:360}]){
@@ -72,12 +74,21 @@ const server=http.createServer((req,res)=>{
   await page.locator('#nickLangB').click();
   assert.equal(await nickHigh.textContent(),'High');
   // Simulated weak hardware must never prevent manual High selection.
-  await nickHigh.click();
+  // New players automatically request High; no click is required.
+  try{
+    assert.equal(await page.evaluate(()=>window.__bb.graphicsStatus().requested),'high');
+    assert(await page.locator('#graphicsLoading').isVisible(),'visible download progress');
+    assert.equal(await nickHigh.getAttribute('aria-pressed'),'false','High not yet active');
+    assert.equal(await nickHigh.getAttribute('aria-busy'),'true');
+    assert.equal(await page.locator('#startGraphicsB').textContent(),'Loading graphics…');
+  }finally{finishDownload()}
   await page.waitForFunction(()=>document.querySelector('#startGraphicsB').textContent==='Graphics: High',null,{timeout:60000});
   assert.equal(await nickHigh.getAttribute('aria-pressed'),'true');
+  assert(await page.locator('#graphicsLoading').isHidden());
   assert.equal(devicePrompts,0);
   await page.locator('#nickOkFirst').click();
   await page.locator('#start.on #stVirt').waitFor({timeout:30000});
+  await page.waitForFunction(()=>window.__bb.graphicsStatus().menuHigh,null,{timeout:60000});
   assert.match(await page.locator('#start .profileDisplay').textContent(),/StartupTest/);
   await checkPickerLayout('#startGraphicsChoice');
   await checkCameraLayout('#cameraStartB');

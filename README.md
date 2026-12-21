@@ -7,7 +7,7 @@ songs, build streaks and chase a high score with a touchscreen, computer
 keyboard, a gamepad mapped to keyboard keys, or connected MIDI controller.
 
 Beat Blobs is available as an Android app and a browser/PWA game. This public
-source edition is based on version **1.1.73** and contains no third-party
+source edition is based on version **1.1.75** and contains no third-party
 commercial song chart collections.
 
 Adult gameplay scenes retain fixed world-space proportions across phone, tablet,
@@ -381,7 +381,7 @@ The first four recorded demos are from [Free Rhythm Game Music Pack 1](https://o
 
 ## Graphics Low / High
 Use the **Graphics: Low / High** button beside the language selector on the start screen or main menu.
-Low is the original graphics pipeline and the default for existing installations.
+High is the default for new players; existing installations keep their saved graphics choice. Low is the original graphics pipeline.
 High enables the optional adult scene upgrade in Neon, Metal and Ibiza, including their menu rooms:
 denser human crowd models, animated DJs, a strumming Metal guitarist, enhanced stage materials,
 lighting and subtle bloom. Neon High also restores animated segmented LED wall equalizers
@@ -429,7 +429,7 @@ duplicate these effects. The new two CC0 demos include precomputed AI and Classi
 
 All eight audience effects have been replaced with individually verified CC0 1.0 recordings. See [source and license notice](app/src/main/assets/www/music/crowd/CROWD-AUDIO-SOURCES.txt).
 
-**Performance:** Low remains the default and both Low and High can be chosen freely on the nickname screen, start screen, and in the main menu. The selected quality is saved. There is no RAM/CPU threshold, device warning or automatic downgrade for low FPS. During sustained slowness, resolution can adapt separately in the menu and game without switching graphics modes. A genuine graphics loading/rendering error still falls back safely to Low. Menus, pause and results are capped at 30 fps; gameplay and the chart editor are not.
+**Performance:** High is the default for new installations and both Low and High can be chosen freely on the nickname screen, start screen, and in the main menu. The selected quality is saved. There is no RAM/CPU threshold, device warning or automatic downgrade for low FPS. During sustained slowness, resolution can adapt separately in the menu and game without switching graphics modes. A genuine graphics loading/rendering error still falls back safely to Low. Menus, pause and results are capped at 30 fps; gameplay and the chart editor are not.
 
 ## Maintaining the public edition
 
@@ -472,3 +472,5 @@ Automated local checks: `python3 tools/check_public.py`, `node tools/test-tv.cjs
 **Camera framing (1.1.72):** Adult High scales the entire DJ setup (DJ/guitarist, booth, speakers and attached lights) uniformly to 85% of the prior size in view 1 and 70% in views 2–5, anchored at the original stage floor. The stage architecture, crowd, highway geometry and standard note camera do not change. The closer camera 4 also pulls back modestly and uses a wider lens, reducing apparent performer size relative to the other views. Pause stays at the upper right, above the camera row. Auto alternates 13 seconds of the standard menu view with 9-second alternate views while menu music plays; gameplay cuts last 8–10 seconds when safe. Pause/fail/unsafe note arrivals can interrupt a cut. Low, Kids, Versus and calibration keep their existing camera behavior.
 
 **Menu camera and CI (1.1.73):** The DJ-to-audience camera 5 is exclusive to Adult High solo gameplay. Menu Auto alternates 13 seconds in view 1 with 9-second cuts through views 2, 3 and 4 only. The saved gameplay choice 5 uses view 1 outside gameplay. CI pins all jobs to Ubuntu 24.04 for the locked Playwright 1.56.1 browser dependencies; tests and signing checks remain mandatory.
+
+**High download progress (1.1.74):** Adult High loads approximately 9 MB on first web use (including the first launch with High selected by default). A byte-based progress bar stays visible during the download, and the High selection activates after the assets have loaded. The web loader retries stalled/invalid graphics requests using fresh cache requests; an unsuccessful load restores Low with a notice. Starting a song waits for Adult High assets instead of silently starting in Low. Native uses bundled assets, and Kids High does not load Adult assets. High cache entries must be valid script responses; graphics updates do not clear songs or saved progress.

@@ -8,7 +8,7 @@
 <meta name="claude:search" content="Beat Blobs is a rhythm game in the style of Guitar Hero for finger drumming. You load your own songs, which an AI drum model turns into notes for kick, snare, clap, hi-hats, toms and crash, or pick practice tracks that teach basic beats step by step. Notes roll down a 3D highway with 4 or 8 lanes and you hit them on USB MIDI drum pads, keys or touch, while cute blob characters play along in a club, studio, beach or space scene.">
 <meta name="theme-color" content="#1b1140">
 <link rel="stylesheet" href="fonts/fonts.css">
-<link rel="manifest" href="manifest.webmanifest?v=1.1.73">
+<link rel="manifest" href="manifest.webmanifest?v=1.1.75">
 <link rel="icon" href="icons/favicon.ico?v=1.1.55" sizes="16x16 32x32 48x48">
 <link rel="icon" type="image/png" sizes="16x16" href="icons/icon-16.png?v=1.1.55">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png?v=1.1.55">
@@ -140,6 +140,8 @@ body.adult[data-adult-style="metal"] #logo p{color:#d7d9da}
 <div id="perfO" hidden></div>
 <style>#graphicsNotice{position:fixed;z-index:90;top:max(8px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);max-width:min(420px,68vw);background:rgba(15,18,35,.96);color:#e2f5ff;border:1px solid #68b7d5;border-radius:12px;padding:8px 13px;font:600 13px system-ui;text-align:center;pointer-events:none;box-shadow:0 2px 12px #0006}#graphicsNotice[hidden]{display:none}</style>
 <div id="graphicsNotice" role="status" aria-live="polite" hidden></div>
+<style>#graphicsLoading{position:fixed;z-index:91;top:max(8px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(300px,78vw);box-sizing:border-box;padding:10px 14px;border:1px solid #68b7d5;border-radius:12px;background:rgba(15,18,35,.96);color:#e2f5ff;font:600 13px system-ui;text-align:center;pointer-events:none}#graphicsLoading[hidden]{display:none!important}#graphicsLoading progress{display:block;width:100%;height:10px;margin:6px 0 3px;accent-color:#69dffa}#graphicsLoadingPct{font-variant-numeric:tabular-nums}</style>
+<div id="graphicsLoading" hidden><div id="graphicsLoadingLabel" role="status" aria-live="polite">Laddar grafik…</div><progress id="graphicsLoadingBar" max="100" value="0" aria-label="Grafik"></progress><span id="graphicsLoadingPct">0%</span></div>
 <div id="start" class="scr on">
   <div id="startNav"><button class="alt" id="startLangB" aria-label="Byt språk / Change language">EN</button><button class="alt graphicsToggle" id="startGraphicsB" aria-pressed="false">Grafik: Låg</button><button class="alt" id="startStudioB">Chart Studio</button><div id="cameraStartB" class="cameraModeGroup" role="group" translate="no" aria-label="Kamera" hidden><button type="button" class="alt cameraModeButton" data-camera="A" aria-pressed="false">A</button><button type="button" class="alt cameraModeButton" data-camera="1" aria-pressed="true">1</button><button type="button" class="alt cameraModeButton" data-camera="2" aria-pressed="false">2</button><button type="button" class="alt cameraModeButton" data-camera="3" aria-pressed="false">3</button><button type="button" class="alt cameraModeButton" data-camera="4" aria-pressed="false">4</button></div></div>
   <div class="panel" id="startP">
@@ -1227,7 +1229,7 @@ body.adult{--scroll-thumb:#425b6d;--scroll-hover:#6b9aa7}
 {
 /* ================= Data ================= */
 const $=id=>document.getElementById(id);
-const BUILD='v1.1.73-public';
+const BUILD='v1.1.75-public';
 // BEGIN HIGH GRAPHICS STATE
 // Declared here, not next to the High code: buildHighway() runs during startup and calls highGameOff(),
 // which reads these bindings (a later `let` would throw a ReferenceError and stop the whole script).
@@ -1323,7 +1325,7 @@ function foldNotes(notes,dk){const f=FOLD[dk],out=[],seen=new Set();for(const n 
 const WIN={perfect:.05,good:.1,ok:.16};
 const store={get(k,d){try{const v=localStorage.getItem('bb_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},
              set(k,v){if(VS_ROLE===2)return;try{localStorage.setItem('bb_'+k,JSON.stringify(v))}catch(e){}}};
-const S=Object.assign({lang:(navigator.language||'en').toLowerCase().startsWith('sv')?'sv':'en',env:'club',theme:'adult',adultStyle:'neon',map8:null,offsetMs:0,speed:13,snd:'auto',diff:'medium',lanes:4,tempo:.85,lsnd:'click',timingTarget:'pads',bombs:true,graphics:'low',cameraMode:'1'},TV_MODE?store.get('tvSettingsV1',{input:'keyboard'}):store.get('settings',{}));
+const S=Object.assign({lang:(navigator.language||'en').toLowerCase().startsWith('sv')?'sv':'en',env:'club',theme:'adult',adultStyle:'neon',map8:null,offsetMs:0,speed:13,snd:'auto',diff:'medium',lanes:4,tempo:.85,lsnd:'click',timingTarget:'pads',bombs:true,graphics:'high',cameraMode:'1'},TV_MODE?store.get('tvSettingsV1',{input:'keyboard'}):store.get('settings',{}));
 // MIDI-positioner (pad 1–8) hålls åtskilda från instrumentgrupperna i 4-padsläget.
 function normalizePadOrder(keys){const seen=new Set();return Array.from({length:8},(_,i)=>{const k=keys?.[i];if(typeof k!=='string'||!/^\d+:\d+$/.test(k)||seen.has(k))return null;seen.add(k);return k})}
 function padOrderFromMap(map){const keys=[];for(const [k,v] of Object.entries(map||{})){const i=Number(v);if(Number.isInteger(i)&&i>=0&&i<8&&!keys[i])keys[i]=k}return normalizePadOrder(keys)}
@@ -5309,7 +5311,8 @@ function setShotCamera(camera,pose){
 }
 let neonMenu=null;const adultMenus={};function ensureNeonMenu(){
   const style=adultStyle(),high=typeof highAvailable==='function'&&highAvailable(),key=style+(high?'|high':'|low');
-  if(neonMenu?.cacheKey!==key){if(neonMenu)neonMenuScene.remove(neonMenu.g);neonMenu=adultMenus[key]||(adultMenus[key]=buildNeon({menu:true,djZ:-6,djY:1.2,style,high}));neonMenu.cacheKey=key;neonMenuScene.add(neonMenu.g);neonMenuScene.background.setHex(ADULT_STYLES[style].bg);neonMenuScene.fog.color.setHex(ADULT_STYLES[style].bg)}
+  // Construct before detaching the previous venue; a failed upgrade must not blank the menu.
+  if(neonMenu?.cacheKey!==key){const next=adultMenus[key]||(adultMenus[key]=buildNeon({menu:true,djZ:-6,djY:1.2,style,high}));if(neonMenu)neonMenuScene.remove(neonMenu.g);neonMenu=next;neonMenu.cacheKey=key;neonMenuScene.add(neonMenu.g);neonMenuScene.background.setHex(ADULT_STYLES[style].bg);neonMenuScene.fog.color.setHex(ADULT_STYLES[style].bg)}
   return neonMenu
 }
 // Adult-pads: banfärgad ring med svart kant och öppet mittenparti.
@@ -7384,7 +7387,7 @@ let songStarting=false;
 async function beginSong(record=false){if(songStarting||chartFileBusy)return;songStarting=true;
   const go=$('bSongGo'),rec=$('bRec');go.disabled=rec.disabled=$('bSongExtra').disabled=true;
   try{if(!record){ensureCtx();crowdLoading=true;crowdAudio?.request('load')}game.rec=record;game.drumMode=selectedDrumSound()==='song';if(!await prepareSelectedSamples()||game.mode!=='song')return;
-    if(S.graphics==='high'&&!VS_ROLE&&!highAssetsReady){await Promise.race([loadHighAssets(),new Promise(r=>setTimeout(r,12000))]);if(game.mode!=='song')return}
+    if(S.graphics==='high'&&ADULT()&&!VS_ROLE&&!highAssetsReady){await loadHighAssets();if(game.mode!=='song')return}
     if(game.drumMode&&!record){try{await prepareDrums()}catch(e){console.warn(e);game.drumMode=false;openSong();$('impInfo').textContent=T('Trumläget kunde inte startas: {0}',e.message||e);return}}
     startGame();
   }catch(e){abortGame(e)}finally{songStarting=false;crowdLoading=false;crowdAudio?.sync();rec.disabled=false;go.disabled=false;$('bSongExtra').disabled=false;if(game.mode==='song')renderSong()}
@@ -10560,22 +10563,42 @@ function makeMenuVisuals16(E){
 
 /* Graphics integration: optional, isolated from input, charts, scores and audio. */
 const highSources=["quaternius-data.js", "quaternius-metal-data.js", "quaternius-ibiza-data.js", "dj-data-v10.js", "guitarist-data-v13.js"];
+const highSourceBytes={"quaternius-data.js":2119606,"quaternius-metal-data.js":491127,"quaternius-ibiza-data.js":510884,"dj-data-v10.js":4927885,"guitarist-data-v13.js":1312597};
+const highTotalBytes=Object.values(highSourceBytes).reduce((a,b)=>a+b,0);
+const highSourceValid={
+  'quaternius-data.js':()=>typeof Q09_MODELS!=='undefined'&&Q09_MODELS.length===4&&typeof Q09_PALETTE!=='undefined'&&typeof Q09_ATLAS==='string',
+  'quaternius-metal-data.js':()=>typeof Q12_METAL_PALETTE!=='undefined'&&typeof Q12_METAL_ATLAS==='string',
+  'quaternius-ibiza-data.js':()=>typeof Q15_IBIZA_PALETTE!=='undefined'&&typeof Q15_IBIZA_ATLAS==='string',
+  'dj-data-v10.js':()=>typeof DJ10_MODELS!=='undefined'&&['hoodie','longhair','punk'].every(id=>DJ10_MODELS.some(d=>d.id===id)),
+  'guitarist-data-v13.js':()=>typeof GUITAR13_DATA!=='undefined'&&!!GUITAR13_DATA.indices?.length
+};
+let highLoadBytes=0,highLoadIssue='';
 function highAvailable(){return S.graphics==='high'&&highAssetsReady&&!highAssetError&&!VS_ROLE}
 function kidsHighAvailable(){return !ADULT()&&S.graphics==='high'&&!kidsHighError&&!VS_ROLE}
+function highLoadingVisible(){return S.graphics==='high'&&ADULT()&&!VS_ROLE&&!highAssetsReady&&!!highAssetsLoading}
+function updateHighLoading(){
+ const el=$('graphicsLoading');if(!el)return;
+ const busy=highLoadingVisible();el.hidden=!busy;if(!busy)return;
+ const pct=Math.min(99,Math.floor(highLoadBytes*100/highTotalBytes)),sv=S.lang==='sv';
+ const label=sv?'Laddar grafik…':'Loading graphics…';if($('graphicsLoadingLabel').textContent!==label)$('graphicsLoadingLabel').textContent=label;
+ $('graphicsLoadingBar').value=pct;$('graphicsLoadingBar').setAttribute('aria-label',sv?'Grafik laddas':'Graphics loading');
+ const count=pct+'%';if($('graphicsLoadingPct').textContent!==count)$('graphicsLoadingPct').textContent=count;
+}
 function refreshGraphicsUI(){
  syncCameraButtons();
- const on=S.graphics==='high',busy=on&&ADULT()&&!!highAssetsLoading,label=T('Grafik')+': '+T(on?'Hög':'Låg')+(busy?'…':'');
+ const busy=highLoadingVisible(),on=S.graphics==='high'&&!busy,label=busy?(S.lang==='sv'?'Laddar grafik…':'Loading graphics…'):T('Grafik')+': '+T(on?'Hög':'Låg');
  for(const id of ['graphicsB','startGraphicsB']){
-   const el=$(id);if(!el)continue;el.textContent=label;el.setAttribute('aria-pressed',String(on));
-   el.title=(ADULT()?highAssetError:kidsHighError)?T('Hög grafik är inte tillgänglig'):T(on?'Använd originalgrafik':'Använd förbättrad grafik');
+   const el=$(id);if(!el)continue;el.textContent=label;el.setAttribute('aria-pressed',String(on));el.setAttribute('aria-busy',String(busy));
+   el.title=busy?(S.lang==='sv'?'Tryck för att välja Låg':'Click to select Low'):(ADULT()?highAssetError:kidsHighError)?T('Hög grafik är inte tillgänglig'):T(on?'Använd originalgrafik':'Använd förbättrad grafik');
  }
  for(const id of ['nickGraphicsChoice','startGraphicsChoice']){
    const group=$(id);if(!group)continue;
    for(const b of group.querySelectorAll('[data-graphics]')){
      const selected=b.dataset.graphics===(on?'high':'low');
-     b.classList.toggle('sel',selected);b.setAttribute('aria-pressed',String(selected));b.setAttribute('aria-busy',String(selected&&busy));
+     b.classList.toggle('sel',selected);b.setAttribute('aria-pressed',String(selected));b.setAttribute('aria-busy',String(b.dataset.graphics==='high'&&busy));
    }
  }
+ updateHighLoading();
 }
 let graphicsNoticeTimer=null;
 function showGraphicsFallback(){
@@ -10583,10 +10606,49 @@ function showGraphicsFallback(){
  el.textContent=S.lang==='sv'?'Den höga grafiken kunde inte visas. Låg används. Välj Hög för att försöka igen.':'High graphics could not be displayed. Using Low. Select Graphics to retry.';
  el.hidden=false;clearTimeout(graphicsNoticeTimer);graphicsNoticeTimer=setTimeout(()=>{el.hidden=true},7000);
 }
+// Native's packaged assets use its unchanged script-loading route. Web/PWA
+// requests are streamed so slow connections can report bytes and abort stalls.
+async function fetchHighSource(path,base,repair){
+ const url='graphics/'+path+'?v='+encodeURIComponent(BUILD)+(repair?'&bb-retry=1':'');
+ const controller=new AbortController();let timer;
+ const arm=()=>{clearTimeout(timer);timer=setTimeout(()=>controller.abort(),60000)};
+ const update=n=>{highLoadBytes=base+Math.min(highSourceBytes[path],n);updateHighLoading();arm()};
+ try{
+  arm();const res=await fetch(url,{signal:controller.signal,cache:repair?'reload':'default'});
+  if(!res.ok)throw Error(path+' HTTP '+res.status);
+  const type=res.headers?.get?.('content-type')||'';
+  if(/text\/html|application\/(?:json|xml)/i.test(type))throw Error(path+' returned non-script data');
+  let source;
+  if(res.body?.getReader){
+   const reader=res.body.getReader(),decoder=new TextDecoder(),chunks=[];let bytes=0;
+   try{for(;;){const {done,value}=await reader.read();if(done)break;bytes+=value.byteLength;if(bytes>highSourceBytes[path]){controller.abort();throw Error(path+' unexpected size')}chunks.push(decoder.decode(value,{stream:true}));update(bytes)}if(bytes!==highSourceBytes[path])throw Error(path+' incomplete download');chunks.push(decoder.decode());source=chunks.join('')}
+   finally{reader.releaseLock()}
+  }else{source=await res.text();if(new TextEncoder().encode(source).byteLength!==highSourceBytes[path])throw Error(path+' incomplete download');update(highSourceBytes[path])}
+  if(!source.trimStart().startsWith('/* CC0')||!source.includes('const '))throw Error(path+' invalid graphics data');
+  // Same-origin bundled classic script: preserve its global lexical declarations.
+  // Remove the inline node immediately to avoid retaining the multi-MB source.
+  const el=document.createElement('script');el.dataset.bbHighSource=path;el.textContent=source;document.head.appendChild(el);el.remove();
+  if(!highSourceValid[path]())throw Error(path+' did not initialise');
+ }finally{clearTimeout(timer)}
+}
+function nativeHighSource(path){
+ return new Promise((resolve,reject)=>{const el=document.createElement('script');el.src='graphics/'+path;el.onload=()=>{if(highSourceValid[path]())resolve();else{el.remove();reject(Error(path+' did not initialise'))}};el.onerror=()=>{el.remove();reject(Error(path))};document.head.appendChild(el)})
+}
 function loadHighAssets(){
  if(highAssetsReady)return Promise.resolve(true);if(highAssetsLoading)return highAssetsLoading;
- highAssetError=false;
- highAssetsLoading=(async()=>{try{for(const path of highSources){if(loadedHighSources.has(path))continue;await new Promise((resolve,reject)=>{const el=document.createElement('script');el.src='graphics/'+path;el.onload=()=>{loadedHighSources.add(path);resolve()};el.onerror=()=>{el.remove();reject(Error(path))};document.head.appendChild(el)})}highAssetsReady=true;return true}catch(e){console.warn('Optional high graphics assets unavailable',e);highAssetError=true;if(S.graphics==='high'&&ADULT()){S.graphics='low';saveS();showGraphicsFallback()}return false}finally{highAssetsLoading=null;refreshGraphicsUI();scheduleMenuFit()}})();
+ highAssetError=false;highLoadIssue='';highLoadBytes=0;const notice=$('graphicsNotice');if(notice)notice.hidden=true;
+ highAssetsLoading=Promise.resolve().then(async()=>{try{
+  let base=0;
+  for(const path of highSources){
+   if(!highSourceValid[path]()){
+    if(window.BBNative)await nativeHighSource(path);
+    else{try{await fetchHighSource(path,base,false)}catch(err){if(!highSourceValid[path]()){highLoadBytes=base;updateHighLoading();await fetchHighSource(path,base,true)}}}
+   }
+   loadedHighSources.add(path);base+=highSourceBytes[path];highLoadBytes=base;updateHighLoading();
+  }
+  highAssetsReady=true;return true;
+ }catch(e){console.warn('Optional high graphics assets unavailable',e);highAssetError=true;highLoadIssue=String(e?.message||e);if(S.graphics==='high'&&ADULT()){S.graphics='low';saveS();showGraphicsFallback()}return false}
+ finally{highAssetsLoading=null;refreshGraphicsUI();scheduleMenuFit()}});
  refreshGraphicsUI();return highAssetsLoading;
 }
 function setGraphics(value){
@@ -10708,7 +10770,7 @@ function frame(now){
   if(vsHost?.active||VS_ROLE&&game.mode!=='game'&&game.mode!=='res'){lastT=now;return}
   const live=game.mode==='game'&&game.on&&!game.paused&&!game.failed,editor=game.mode==='chartedit';
   if(!shouldRenderFrame(now,live||editor,document.hidden)){if(document.hidden){lastT=now;resetVisualBudgetWindow()}return}
-  try{if(game.mode!=='game'&&(game.on||game.src||game.srcs?.length))stopRun();if(!editor){syncVisualDomain();if(!live&&game.mode!=='game')tickVisualBudget(now,true)}renderFrame(now)}catch(e){if(game.on||game.src||game.srcs?.length||game.mode==='game')abortGame(e);else if(!game.menuRenderError){game.menuRenderError=true;console.warn('Menu render',e)}}
+  try{if(game.mode!=='game'&&(game.on||game.src||game.srcs?.length))stopRun();if(!editor){syncVisualDomain();if(!live&&game.mode!=='game')tickVisualBudget(now,true)}renderFrame(now)}catch(e){if(game.on||game.src||game.srcs?.length||game.mode==='game')abortGame(e);else if(!editor&&ADULT()&&highAvailable()){console.warn('High menu construction failed; original restored',e);highAssetError=true;highLoadIssue=String(e?.message||e);S.graphics='low';saveS();refreshGraphicsUI();showGraphicsFallback()}else if(!game.menuRenderError){game.menuRenderError=true;console.warn('Menu render',e)}}
 }
 const nearNoteLevels=new Float32Array(8),frameBgColor=new THREE.Color(),frameBgTint=new THREE.Color();
 function renderFrame(now){
@@ -10936,7 +10998,7 @@ if(!VS_ROLE&&window.BBTVUI){
     });
   }
 }
-window.__bb={graphicsStatus:()=>({kidsMenu:!!kidsHighMenu?.active,kidsGame:!!kidsHighGame?.active,adultAssets:loadedHighSources.size,split:!!highVenueCache?.cached&&!(ADULT()?highSplitDisabled:kidsSplitDisabled),targetDefault:R.getRenderTarget()===null}),singleNotes,expertNeedsQuick,runtimeNotes,runScrollSpeed,blindHidesNote,addMeter,selectedChart,buildHighway,laneBlob,laneCol,getGem,MB,ctx:()=>ctx,ensureNeonMenu,crowd,startGame, startLesson,fineBeat,thinChart,grooveSets,matchChartLib,lib,readMidi,rbDrums,tickTimer,parseChartText,classify,TH,estimateBeat,R,getShots,PRE,mixG,gameScene,menuScene,ENVS,LAT,PRE,sfx,drum,startParty,prepareDrums,fbSent,aiTranscribe,toMono44k,hostReact,songTime,setEnv,onMidi,game,analyze,buildChart,classify,TH,renderSeq,demoSpec,lessonSpec,LESSONS,S}; // för test
+window.__bb={graphicsStatus:()=>({requested:S.graphics,highReady:highAssetsReady,loading:highLoadingVisible(),loaded:loadedHighSources.size,loadIssue:highLoadIssue,menuHigh:ADULT()&&highAvailable()&&!!neonMenu?.highVisual&&!!neonMenu.highPack?.root.visible,kidsMenu:!!kidsHighMenu?.active,kidsGame:!!kidsHighGame?.active,adultAssets:loadedHighSources.size,split:!!highVenueCache?.cached&&!(ADULT()?highSplitDisabled:kidsSplitDisabled),targetDefault:R.getRenderTarget()===null}),singleNotes,expertNeedsQuick,runtimeNotes,runScrollSpeed,blindHidesNote,addMeter,selectedChart,buildHighway,laneBlob,laneCol,getGem,MB,ctx:()=>ctx,ensureNeonMenu,crowd,startGame, startLesson,fineBeat,thinChart,grooveSets,matchChartLib,lib,readMidi,rbDrums,tickTimer,parseChartText,classify,TH,estimateBeat,R,getShots,PRE,mixG,gameScene,menuScene,ENVS,LAT,PRE,sfx,drum,startParty,prepareDrums,fbSent,aiTranscribe,toMono44k,hostReact,songTime,setEnv,onMidi,game,analyze,buildChart,classify,TH,renderSeq,demoSpec,lessonSpec,LESSONS,S}; // för test
 }
 </script>
 </body>

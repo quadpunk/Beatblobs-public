@@ -13,12 +13,12 @@ const canvasContext=(canvas)=>new Proxy({canvas,
  createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4),width:w,height:h}),
  getImageData:(x,y,w,h)=>({data:new Uint8ClampedArray(w*h*4),width:w,height:h})
 },{get:(o,k)=>k in o?o[k]:noop});
-async function launch(input,failOnce=false){
- let dropped=false;
+async function launch(input,failOnce=false,defaultHigh=false){
+ let dropped=0,streamUpdates=0,observedProgress=[],releaseHigh,holdHigh=new Promise(r=>releaseHigh=r);
  const errors=[],frames=[],vc=new VirtualConsole();
  vc.on('jsdomError',e=>{if(!/Not implemented: (HTMLMediaElement|window.alert|window.scrollTo)/.test(e.message))errors.push(e)});
  const dom=new JSDOM(input,{url:'http://beatblobs.test/',runScripts:'outside-only',pretendToBeVisual:true,virtualConsole:vc});
- const w=dom.window,d=w.document,evalScript=code=>vm.runInContext(code,dom.getInternalVMContext());const originalAppend=d.head.appendChild.bind(d.head);
+ const w=dom.window,d=w.document;if(!defaultHigh)w.localStorage.setItem('bb_settings',JSON.stringify({graphics:'low'}));const evalScript=code=>vm.runInContext(code,dom.getInternalVMContext());const originalAppend=d.head.appendChild.bind(d.head);
  w.console.warn=(...v)=>{if(/Menu render|High graphics disabled|Optional high graphics assets unavailable|Graphic cleanup|Kids High renderer unavailable|Split Kids High unavailable/.test(String(v[0])))errors.push(v[1]||v[0])};
  w.TextEncoder=TextEncoder;w.TextDecoder=TextDecoder;
  w.HTMLCanvasElement.prototype.getContext=function(){return canvasContext(this)};
@@ -26,15 +26,27 @@ async function launch(input,failOnce=false){
  w.ResizeObserver=class{observe(){}disconnect(){}};
  w.requestAnimationFrame=f=>{frames.push(f);return frames.length};w.cancelAnimationFrame=noop;
  w.requestIdleCallback=()=>0;w.cancelIdleCallback=noop;w.scrollTo=noop;
- w.fetch=async url=>{
-   const name=new URL(String(url),w.location.href).pathname.slice(1);
+ w.fetch=async (url,options={})=>{
+   const resolved=new URL(String(url),w.location.href),name=resolved.pathname.slice(1);
    const p=path.join(root,name);if(!fs.existsSync(p)||!fs.statSync(p).isFile())return {ok:false,status:404};
-   const b=fs.readFileSync(p);return {ok:true,json:async()=>JSON.parse(b),text:async()=>b.toString(),arrayBuffer:async()=>b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength)};
+   const b=fs.readFileSync(p);
+   if(name.startsWith('graphics/')){
+     await holdHigh;
+     if(failOnce===true&&dropped<2){dropped++;return {ok:false,status:503}}
+     if(failOnce==='repair'&&dropped===0){dropped++;return {ok:true,status:200,headers:{get:()=> 'text/html'},text:async()=>'<html>bad cache</html>'}}
+     if(dropped>0&&failOnce==='repair'&&dropped===1){assert(resolved.searchParams.has('bb-retry'));assert.equal(options.cache,'reload');dropped++}
+     let off=0;
+     return {ok:true,status:200,headers:{get:()=> 'application/javascript'},body:{getReader:()=>({async read(){
+       observedProgress.push(d.querySelector('#graphicsLoadingBar').value);if(off>=b.length)return {done:true};const end=Math.min(b.length,off+Math.ceil(b.length/2)),value=new Uint8Array(b.subarray(off,end));off=end;streamUpdates++;return {done:false,value}
+     },releaseLock(){}})}};
+   }
+   return {ok:true,json:async()=>JSON.parse(b),text:async()=>b.toString(),arrayBuffer:async()=>b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength)};
  };
  w.confirm=()=>{throw Error('Unexpected graphics confirmation')};w.alert=noop;
  d.head.appendChild=function(el){
   const ans=originalAppend(el);
-  if(el.tagName==='SCRIPT'&&el.src){queueMicrotask(()=>{if(failOnce&&!dropped&&el.src.includes('/graphics/')){dropped=true;el.onerror?.();return}try{evalScript(fs.readFileSync(path.join(root,new URL(el.src).pathname.slice(1)),'utf8'));el.onload?.()}catch(e){errors.push(e);el.onerror?.()}})}
+  if(el.tagName==='SCRIPT'&&el.dataset.bbHighSource)evalScript(el.textContent);
+  else if(el.tagName==='SCRIPT'&&el.src){queueMicrotask(()=>{try{evalScript(fs.readFileSync(path.join(root,new URL(el.src).pathname.slice(1)),'utf8'));el.onload?.()}catch(e){errors.push(e);el.onerror?.()}})}
   return ans;
  };
  let renders=0;
@@ -54,19 +66,28 @@ async function launch(input,failOnce=false){
   }
   assert.equal(typeof d.getElementById('startGraphicsB').onclick,'function','main script finished binding its UI');
   assert(d.querySelector('#nick.on'),'fresh profile opens nickname');
+  assert.equal(w.__bb.graphicsStatus().requested,defaultHigh?'high':'low','new profiles default to High; saved Low is retained');
+  assert.equal(w.__bb.graphicsStatus().loading,defaultHigh);
   assert.equal(d.querySelector('#nickGraphicsChoice [data-graphics=low]').getAttribute('aria-pressed'),'true');
   d.querySelector('#nickLangB').click();
   assert.equal(d.querySelector('#nickGraphicsChoice [data-graphics=high]').textContent,'Hög');
   assert.equal(d.querySelector('#themeSeg [data-t=adult]').textContent,'Vuxen');
   assert.equal(d.querySelector('#themeSeg2 [data-t=kids]').textContent,'Barn');
-  assert.equal(d.querySelector('#startGraphicsB').textContent,'Grafik: Låg');
+  assert.equal(d.querySelector('#startGraphicsB').textContent,defaultHigh?'Laddar grafik…':'Grafik: Låg');
   d.querySelector('#nickLangB').click();
   assert.equal(d.querySelector('#nickGraphicsChoice [data-graphics=high]').textContent,'High');
   assert.equal(d.querySelector('#themeSeg [data-t=adult]').textContent,'Adult');
   assert.equal(d.querySelector('#themeSeg2 [data-t=kids]').textContent,'Kids');
-  assert.equal(d.querySelector('#startGraphicsB').textContent,'Graphics: Low');
+  assert.equal(d.querySelector('#startGraphicsB').textContent,defaultHigh?'Loading graphics…':'Graphics: Low');
   d.querySelector('#nickInput').value='StartupTest';d.querySelector('#nickOkFirst').click();assert(d.querySelector('#start.on'),'name form reaches start');
-  const firstFrame=frames.find(f=>f.name==='frame');assert(firstFrame,'actual animation loop scheduled');firstFrame(w.performance.now());assert(renders>0,'actual scene renderer was invoked');
+  const firstFrame=frames.find(f=>f.name==='frame');assert(firstFrame,'actual animation loop scheduled');let frameTime=w.performance.now();const drawFrame=(delta=120)=>firstFrame(frameTime=Math.max(frameTime+delta,w.performance.now()));drawFrame();assert(renders>0,'actual scene renderer was invoked');
+  if(defaultHigh){
+   assert(!d.querySelector('#graphicsLoading').hidden,'automatic High load has visible progress');
+   releaseHigh();for(let i=0;i<30&&!w.__bb.graphicsStatus().highReady;i++)await new Promise(r=>setImmediate(r));
+   assert.equal(d.querySelector('#startGraphicsB').textContent,'Graphics: High');drawFrame();
+   assert(w.__bb.graphicsStatus().menuHigh,'automatic High scene without clicking the toggle');
+   assert(d.querySelector('#graphicsLoading').hidden);assert.deepEqual(errors.map(String),[]);return;
+  }
   // Camera buttons must not expose alternate views in Low.
   const cameraButton=d.querySelector('#cameraStartB');
   assert(cameraButton.hidden);
@@ -76,7 +97,7 @@ async function launch(input,failOnce=false){
   d.querySelector('#themeSeg [data-t=kids]').click();
   d.querySelector('#startGraphicsChoice [data-graphics=high]').click();
   assert.equal(d.querySelector('#startGraphicsB').textContent,'Graphics: High');
-  firstFrame(w.performance.now()+600);
+  drawFrame(600);
   assert(w.__bb.graphicsStatus().kidsMenu);
   assert.equal(w.__bb.graphicsStatus().adultAssets,0);
   assert.equal(w.__bb.menuScene.children.filter(o=>o.userData?.inner).length,8);
@@ -85,7 +106,14 @@ async function launch(input,failOnce=false){
   assert.equal(w.__bb.graphicsStatus().kidsMenu,false);
   d.querySelector('#themeSeg [data-t=adult]').click();
   d.querySelector('#startGraphicsChoice [data-graphics=high]').click();
-  if(failOnce){
+  assert(!d.querySelector('#graphicsLoading').hidden,'visible progress while High assets are delayed');
+  assert.equal(d.querySelector('#startGraphicsB').textContent,'Loading graphics…');
+  assert.equal(d.querySelector('#startGraphicsB').getAttribute('aria-pressed'),'false');
+  assert.equal(d.querySelector('#startGraphicsChoice [data-graphics=high]').getAttribute('aria-busy'),'true');
+  assert.equal(d.querySelector('#graphicsLoadingBar').value,0);
+  assert.equal(w.__bb.graphicsStatus().highReady,false);
+  releaseHigh();
+  if(failOnce===true){
    for(let i=0;i<30&&d.querySelector('#startGraphicsB').textContent!=='Graphics: Low';i++)await new Promise(r=>setImmediate(r));
    assert.equal(d.querySelector('#startGraphicsB').textContent,'Graphics: Low');
    assert(!d.querySelector('#graphicsNotice').hidden,'visible fallback notice');
@@ -94,8 +122,8 @@ async function launch(input,failOnce=false){
   }
   for(let i=0;i<30&&d.querySelector('#startGraphicsB').textContent!=='Graphics: High';i++)await new Promise(r=>setImmediate(r));
   assert.equal(d.querySelector('#startGraphicsB').textContent,'Graphics: High','all High assets loaded');assert.equal(d.querySelector('#startGraphicsChoice [data-graphics=high]').getAttribute('aria-pressed'),'true');
-  firstFrame(w.performance.now()+120);assert.equal(d.querySelector('#startGraphicsB').textContent,'Graphics: High','High frame did not fall back: '+errors.map(String).join('; '));
-  assert(!cameraButton.hidden);
+  drawFrame();assert.equal(d.querySelector('#startGraphicsB').textContent,'Graphics: High','High frame did not fall back: '+errors.map(String).join('; '));
+  assert(!cameraButton.hidden);assert(d.querySelector('#graphicsLoading').hidden);assert(streamUpdates>=10,'stream byte progress');assert(observedProgress.some(n=>n>0&&n<99),'intermediate byte progress visible');assert(w.__bb.graphicsStatus().menuHigh,'actual High menu active');
   for(const id of ['cameraStartB','cameraMenuB'])assert.deepEqual([...d.querySelector('#'+id).querySelectorAll('button')].map(b=>b.textContent),['A','1','2','3','4']);
   assert.deepEqual([...d.querySelector('#cameraModeB').querySelectorAll('button')].map(b=>b.textContent),['A','1','2','3','4','5']);
   for(const mode of ['2','3','4','A','1']){
@@ -103,13 +131,13 @@ async function launch(input,failOnce=false){
     assert.equal(b.getAttribute('aria-pressed'),'true');
     assert.equal(cameraButton.querySelectorAll('[aria-pressed="true"]').length,1);
     assert.equal(JSON.parse(w.localStorage.getItem('bb_settings')).cameraMode,mode);
-    firstFrame(w.performance.now()+120);
+    drawFrame();
   }
   evalScript('setCameraMode("5")'); // simulate the gameplay preference returning to the menu
   for(const id of ['cameraStartB','cameraMenuB'])assert.equal(d.querySelector('#'+id+' [aria-pressed="true"]').dataset.camera,'1');
   assert.equal(d.querySelector('#cameraModeB [aria-pressed="true"]').dataset.camera,'5');
   assert.equal(evalScript('selectedMenuCamera()'),1);
-  firstFrame(w.performance.now()+120);
+  drawFrame();
   d.querySelector('#startGraphicsB').click();assert.equal(d.querySelector('#startGraphicsB').textContent,'Graphics: Low');
   assert(cameraButton.hidden);assert.equal(JSON.parse(w.localStorage.getItem('bb_settings')).cameraMode,'5');
   assert.match(w.localStorage.getItem('bb_profile'),/StartupTest/);
@@ -120,6 +148,6 @@ async function launch(input,failOnce=false){
  // Reintroduce the old ordering in memory: prove the full startup test detects it.
  const bad=html.replace(/\/\/ BEGIN HIGH GRAPHICS STATE[\s\S]*?\/\/ END HIGH GRAPHICS STATE/,m=>'').replace('const highSources=',html.match(/let highAssetsReady[^\n]+/)[0]+'\nconst highSources=');
  await assert.rejects(launch(bad),/Cannot access 'highGame' before initialization/);
- await launch(html);await launch(html,true);
- console.log('PASS: whole shipped script in original order; old TDZ regression fails; profile, Low/High, visible fallback and retry, menu frame start');
+ await launch(html,false,true);await launch(html);await launch(html,true);await launch(html,'repair');
+ console.log('PASS: whole shipped script in original order; old TDZ regression fails; profile, default High, saved Low, visible download progress, streamed assets, corrupt response recovery, fallback and retry, actual menu switch');
 })().catch(err=>{console.error(err);process.exitCode=1});

@@ -1,6 +1,6 @@
 // Beat Blobs PWA – isolera offlinecachen per installation och versionsnummer.
 const PREFIX='beatblobs-web:'+self.registration.scope+':';
-const V=PREFIX+'1.1.73-public';
+const V=PREFIX+'1.1.75-public';
 const FILES=["./","index.html","versus.js","versus.css","tv.js","tv.css","editor.html","studio.css","studio-host.js","studio-core.js","studio-app.js","studio-stretch.js","three.min.js","grooves.json","manifest.webmanifest","fonts/fonts.css","fonts/fredoka-latin-400-normal.woff2","fonts/fredoka-latin-600-normal.woff2","fonts/fredoka-latin-700-normal.woff2","fonts/fredoka-latin-ext-400-normal.woff2","fonts/fredoka-latin-ext-600-normal.woff2","fonts/fredoka-latin-ext-700-normal.woff2","icons/icon-192.png","icons/icon-512.png","icons/maskable-512.png","icons/favicon.ico","icons/icon-16.png","icons/icon-32.png","icons/icon-48.png","icons/apple-touch-icon.png","music/FutureAmbient_3.mp3","demos/glory-days.mp3","demos/glory-days-analysis.json","demos/flying-temple.mp3","demos/flying-temple-analysis.json","demos/vessels-of-eternity.mp3","demos/vessels-of-eternity-analysis.json","demos/starting-over.mp3","demos/starting-over-analysis.json","crowd-audio.js","render-policy.js","music/crowd/fail-boo.mp3","music/crowd/fail-clapping.mp3","music/crowd/fail-disapproval.mp3","music/crowd/load-cheering.mp3","music/crowd/load-clapping.mp3","music/crowd/menu-ambience.mp3","music/crowd/success-applause.mp3","music/crowd/success-claps.mp3","demos/7daysofvgm-cosmic-combatants.mp3","demos/ciptuned-rock.mp3","demos/ciptuned-rock-analysis.json","demos/7daysofvgm-cosmic-combatants-analysis.json"];
 // The separately licensed AI module is optional; the classic engine must still install offline.
 const OPTIONAL=['adtof/engine.js','adtof/adtof-f16.json'];
@@ -27,6 +27,24 @@ self.addEventListener('fetch',e=>{
     }));return;
   }
   const relative=url.pathname.slice(scope.pathname.length);
+  // High assets are optional and cached only after a real script response.
+  // The explicit retry bypasses both the service-worker and HTTP caches.
+  if(HIGH.includes(relative)){
+    e.respondWith(caches.open(V).then(async c=>{
+      const hit=await c.match(relative,{ignoreSearch:true}),repair=url.searchParams.has('bb-retry')||r.cache==='reload';
+      const valid=res=>res?.ok&&res.status===200&&/(?:java|ecma)script/i.test(res.headers.get('content-type')||'');
+      if(!repair&&valid(hit))return hit;
+      const res=await fetch(r,(repair||hit)?{cache:'reload'}:undefined);
+      if(valid(res)){
+        // Return the network stream immediately. Waiting for the cache write
+        // would hide real progress until the entire large file had downloaded.
+        const copy=res.clone(),write=(async()=>{try{await c.delete(relative,{ignoreSearch:true});await c.put(relative,copy)}catch(err){console.info('High graphics cache unavailable',err)}})();
+        e.waitUntil(write);return res;
+      }
+      if(!res.ok)return res;
+      return new Response('Invalid High graphics response',{status:502});
+    }));return;
+  }
   const bundledAudio=relative.endsWith('.mp3')&&FILES.includes(relative);
   // A decode failure retries with cache:reload. Do not serve the same bad
   // cached audio twice; replace it with a successful fresh response.
@@ -37,5 +55,5 @@ self.addEventListener('fetch',e=>{
       return res;
     }));return;
   }
-  e.respondWith(caches.open(V).then(async c=>{const hit=await c.match(r,{ignoreSearch:true});if(hit)return hit;const res=await fetch(r);if(res.ok&&HIGH.some(p=>url.pathname===scope.pathname+p))await c.put(r,res.clone());return res}));
+  e.respondWith(caches.open(V).then(async c=>{const hit=await c.match(r,{ignoreSearch:true});if(hit)return hit;const res=await fetch(r);return res}));
 });
