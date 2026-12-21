@@ -2,7 +2,7 @@
 
 ## Engångsinställning (Windows)
 
-This is the publisher's one-time setup for **quadpunk/Beatblobs-public**, not a
+This is the publisher's one-time setup for **quadpunk/Midibeat**, not a
 requirement for players, the web version, or local development/debug builds.
 
 Android only installs an APK as an update when the application ID and signing
@@ -78,7 +78,7 @@ If you don't want to install the GitHub CLI, use:
 powershell -NoProfile -File .\tools\setup-signing.ps1 -Manual
 ```
 
-In [repository Actions secrets](https://github.com/quadpunk/Beatblobs-public/settings/secrets/actions),
+In [repository Actions secrets](https://github.com/quadpunk/Midibeat/settings/secrets/actions),
 choose **New repository secret** and create the three names listed above. The
 script copies the encoded key once without displaying it, provides your
 public certificate fingerprint, and prompts you to paste and save the key.
@@ -90,7 +90,7 @@ exist, stop unless you are deliberately repairing the original key.
 
 Commit the prepared changes to the default branch. The first run may fail
 with a clear configuration error until all three secrets are configured.
-From the [Actions page](https://github.com/quadpunk/Beatblobs-public/actions),
+From the [Actions page](https://github.com/quadpunk/Midibeat/actions),
 choose **Build Android APK → Run workflow**, select the default branch, and
 start the build. It validates public assets, uses `assembleRelease` with
 mandatory release signing, checks the APK with Android's `apksigner`, compares
@@ -100,7 +100,7 @@ default branch when secrets are missing or wrong.
 
 Download the artifact **MIDI-beat-Public-release**. Extract it and use
 `MIDI-beat-Public-release.apk`. Upload only this verified APK to the existing
-[Beatblobs Releases page](https://github.com/quadpunk/Beatblobs-public/releases/tag/Beatblobs).
+[Beatblobs Releases page](https://github.com/quadpunk/Midibeat/releases/tag/Beatblobs).
 No signing secrets are included in the artifact. The workflow does not modify
 the GitHub release automatically. Do not publish the
 `BeatBlobs-Public-debug-test-only` artifact as an app update.

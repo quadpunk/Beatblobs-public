@@ -8,7 +8,7 @@
 <meta name="claude:search" content="MIDI-beat is a rhythm game in the style of Guitar Hero for finger drumming. You load your own songs, which an AI drum model turns into notes for kick, snare, clap, hi-hats, toms and crash, or pick practice tracks that teach basic beats step by step. Notes roll down a 3D highway with 4 or 8 lanes and you hit them on USB MIDI drum pads, keys or touch, while cute blob characters play along in a club, studio, beach or space scene.">
 <meta name="theme-color" content="#1b1140">
 <link rel="stylesheet" href="fonts/fonts.css">
-<link rel="manifest" href="manifest.webmanifest?v=1.1.79">
+<link rel="manifest" href="manifest.webmanifest?v=1.1.80">
 <link rel="icon" href="icons/favicon.ico?v=1.1.55" sizes="16x16 32x32 48x48">
 <link rel="icon" type="image/png" sizes="16x16" href="icons/icon-16.png?v=1.1.55">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png?v=1.1.55">
@@ -1236,13 +1236,22 @@ body.adult{--scroll-thumb:#425b6d;--scroll-hover:#6b9aa7}
 #song .songPrimary{display:grid;gap:8px;min-width:0}#song .songPrimary .lbl{margin:0 0 4px}#song #bSongGo{width:100%;min-height:clamp(48px,7dvh,66px);font-size:clamp(19px,4vw,25px);font-weight:800;box-shadow:0 0 15px #59e8ff40}#song .songFooter{grid-template-columns:1fr}#song .menuTabs button{font-size:clamp(10px,2.7vw,14px)}
 .profileSettings,.displayAdjust{display:grid;gap:6px;min-width:0}.displayAdjust label.f{grid-template-columns:1fr auto}.displayAdjust label input{grid-column:1/-1}.displayAdjust input{height:25px}#renderResolutionInfo{font-size:12px;opacity:.8}
 #start .stBig{border:1px solid #66728a!important;background:rgba(22,25,48,.85)!important;color:var(--ink)!important;box-shadow:none!important}#start .stBig.isLastInput{border:2px solid #6beafd!important;background:rgba(52,190,215,.18)!important;box-shadow:0 0 11px #4bd7ef50!important}
+/* Narrow displays use real flow rows rather than a fixed title over a
+   separately centred panel. The fixed Back button remains in its safe area. */
+@media(max-aspect-ratio:5/4){
+ #menu.scr{justify-content:flex-start;align-items:center;gap:10px;padding-top:max(12px,env(safe-area-inset-top))}
+ #menu #menuNav{position:static;align-self:stretch;width:100%;max-width:100%;flex:none}
+ #menu #logo{position:static;top:auto!important;left:auto;right:auto;width:100%;text-align:center;flex:none;margin:0}
+ #menu .mbox{margin-block:auto;flex:none}
+}
+
 #pauseSoundW{display:grid;gap:10px;text-align:left;grid-column:1/-1}#pauseSoundW[hidden],#pauseCalibration[hidden]{display:none!important}.pauseAudioControls{display:grid;gap:5px;border:1px solid #7a809740;border-radius:10px;padding:8px}.pauseAudioControls label.f{display:grid;grid-template-columns:1fr auto;gap:0;margin:0;font-size:13px}.pauseAudioControls input{grid-column:1/-1;height:24px}.pauseAudioControls .row{margin:0;gap:4px}.pauseAudioControls .row button{min-height:32px;font-size:12px;padding:4px}
 </style>
 <script>
 {
 /* ================= Data ================= */
 const $=id=>document.getElementById(id);
-const BUILD='v1.1.79-public';
+const BUILD='v1.1.80-public';
 // BEGIN HIGH GRAPHICS STATE
 // Declared here, not next to the High code: buildHighway() runs during startup and calls highGameOff(),
 // which reads these bindings (a later `let` would throw a ReferenceError and stop the whole script).
@@ -5865,11 +5874,12 @@ function fitActiveMenu(){
   const screen=document.querySelector('.scr.on');
   if(!screen||screen.id==='hud')return;
   const panel=screen.querySelector('.panel');if(!panel||typeof getComputedStyle!=='function'||typeof panel.getBoundingClientRect!=='function')return;
+  const stackedMenu=screen.id==='menu'&&innerWidth<=innerHeight*1.25;
   if(screen.id==='start'||screen.id==='menu'){
     screen.style.paddingTop='';
     const nav=$(screen.id==='start'?'startNav':'menuNav'),group=$(screen.id==='start'?'cameraStartB':'cameraMenuB');
     const logo=screen.id==='menu'?$('logo'):null;if(logo)logo.style.top='';
-    if(nav&&group&&!group.hidden){
+    if(!stackedMenu&&nav&&(screen.id==='menu'||group&&!group.hidden)){
       const navRect=nav.getBoundingClientRect(),screenTop=screen.getBoundingClientRect().top;
       const base=parseFloat(getComputedStyle(screen).paddingTop)||0;let needed=navRect.bottom-screenTop+8;
       if(logo){
@@ -5878,14 +5888,18 @@ function fitActiveMenu(){
           const css=getComputedStyle(logo),zoom=parseFloat(css.zoom)||1;
           logo.style.top=((parseFloat(css.top)||0)+(navRect.bottom+8-lr.top)/zoom)+'px';
         }
-        if(innerWidth<=innerHeight*1.25||navRect.right>lr.left&&navRect.left<lr.right)needed=Math.max(needed,logo.getBoundingClientRect().bottom-screenTop+8);
+        needed=Math.max(needed,logo.getBoundingClientRect().bottom-screenTop+8);
       }
       if(needed>base)screen.style.paddingTop=needed+'px';
     }
   }
   const css=getComputedStyle(screen),num=k=>parseFloat(css[k])||0;
   const availW=Math.max(1,screen.clientWidth-num('paddingLeft')-num('paddingRight')-2);
-  const availH=Math.max(1,screen.clientHeight-num('paddingTop')-num('paddingBottom')-2);
+  // In the stacked menu the navigation and title consume real layout space.
+  // Reserve both measured rows (including wrapped labels and safe-area padding)
+  // plus the two flex gaps before scaling the menu panel.
+  const stackedHeight=stackedMenu?$('menuNav').getBoundingClientRect().height+$('logo').getBoundingClientRect().height+2*num('rowGap'):0;
+  const availH=Math.max(1,screen.clientHeight-num('paddingTop')-num('paddingBottom')-stackedHeight-2);
   panel.style.zoom='1';panel.style.transform='';panel.style.transformOrigin='';
   if(screen.id==='pause'&&!$('pauseSoundW').hidden)return; // keep expanded sliders readable; scroll the panel
   const nativeZoom=typeof CSS==='undefined'||CSS.supports('zoom','1');

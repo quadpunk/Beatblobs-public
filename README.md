@@ -2,14 +2,14 @@
 
 # MIDI-beat
 
-> Name-change preview based on 5.38 (formerly Beat Blobs). Existing saves, backup/chart formats, package ID and GitHub URLs are deliberately retained. Some earlier screenshots below still show the previous graphics; images with an outdated visible name are omitted until the [capture workflow](docs/README-SCREENSHOTS.md) produces new ones.
+> MIDI-beat (formerly Beat Blobs). The repository is now quadpunk/Midibeat. Existing save and backup/chart formats, Android package ID and signing continuity are retained. Some earlier screenshots below still show the previous graphics; images with an outdated visible name are omitted until the [capture workflow](docs/README-SCREENSHOTS.md) produces new ones.
 
 **Turn your own music into a rhythm game.** Play drum parts to your favourite
 songs, build streaks and chase a high score with a touchscreen, computer
 keyboard, a gamepad mapped to keyboard keys, or connected MIDI controller.
 
 MIDI-beat is available as an Android app and a browser/PWA game. This public
-source edition is based on version **1.1.78** and contains no third-party
+source edition is based on version **1.1.80** and contains no third-party
 commercial song chart collections.
 
 Adult gameplay scenes retain fixed world-space proportions across phone, tablet,
@@ -18,19 +18,21 @@ without stretching the DJ or stage furniture; the menu audience extends across
 the dance floor for portrait views. Neon and Metal also feature textured ceiling
 haze; Ibiza remains an open-air stage.
 
-## [▶ Play MIDI-beat online](https://quadpunk.github.io/Beatblobs-public/)
+**1.1.80:** The mobile main menu now places navigation, title and controls in separate layout rows. APK and Pages workflows use the renamed public repository; private test and signing guards remain in place.
+
+## [▶ Play MIDI-beat online](https://quadpunk.github.io/Midibeat/)
 
 Play directly in your browser, without downloading an APK or creating an
 account. On supported browsers, MIDI-beat can also be installed as a PWA.
 
-## [Open MIDI-beat Chart Studio](https://quadpunk.github.io/Beatblobs-public/editor.html)
+## [Open MIDI-beat Chart Studio](https://quadpunk.github.io/Midibeat/editor.html)
 
 A separate, full-size desktop editor with local AI drum analysis, chart import,
 editing and export. Open Chart Studio directly beside the language selector in the game and use Back to game to return. No game session or account required.
 
-[Source on GitHub](https://github.com/quadpunk/Beatblobs-public) ·
-**[Download Android APK](https://github.com/quadpunk/Beatblobs-public/releases/tag/Beatblobs)** ·
-[Android builds (CI)](https://github.com/quadpunk/Beatblobs-public/actions) ·
+[Source on GitHub](https://github.com/quadpunk/Midibeat) ·
+**[Download Android APK](https://github.com/quadpunk/Midibeat/releases/tag/Beatblobs)** ·
+[Android builds (CI)](https://github.com/quadpunk/Midibeat/actions) ·
 [Run locally](#run-the-web-version) ·
 [Game features](#game-features) ·
 [Chart editor](#chart-editor) ·
@@ -101,7 +103,7 @@ rendered note grid; the surrounding interface is reconstructed for these images.
 
 ## Chart Studio (desktop)
 
-Open [Chart Studio](https://quadpunk.github.io/Beatblobs-public/editor.html) directly.
+Open [Chart Studio](https://quadpunk.github.io/Midibeat/editor.html) directly.
 
 - Analyze once to generate Very Easy, Easy, Medium, Hard and Expert. Switch
   between levels using the tabs without re-analysis. Each level keeps its notes
@@ -265,13 +267,13 @@ be limited by browser memory or free disk space.
 
 ### Play online
 
-Open [quadpunk.github.io/Beatblobs-public](https://quadpunk.github.io/Beatblobs-public/).
+Open [quadpunk.github.io/Midibeat](https://quadpunk.github.io/Midibeat/).
 The GitHub Pages link becomes available once the Pages deployment has succeeded.
 Web MIDI, vibration and PWA installation depend on the browser and device.
 
 ### Run locally
 
-**Android:** [Download the APK from the Beatblobs release](https://github.com/quadpunk/Beatblobs-public/releases/tag/Beatblobs) once it has been published, and install it on your Android device.
+**Android:** [Download the APK from the Beatblobs release](https://github.com/quadpunk/Midibeat/releases/tag/Beatblobs) once it has been published, and install it on your Android device.
 
 **Web:** The canonical web source is `app/src/main/assets/www/`. No npm
 installation or web backend is required.
@@ -305,7 +307,7 @@ the server once and repairs the media cache if the response is valid.
 The game is a static HTML, CSS and JavaScript application. No server or npm
 build is needed.
 
-1. Fork the [public repository](https://github.com/quadpunk/Beatblobs-public).
+1. Fork the [public repository](https://github.com/quadpunk/Midibeat).
 2. In your fork, go to **Settings → Pages** and choose **GitHub Actions**
    as the deployment source.
 3. Configure the **Static HTML** workflow (or edit the existing Pages workflow).
@@ -324,7 +326,7 @@ source or project documentation.
 
 ## Build Android
 
-Prefer a ready-to-install app? Find the APK on the [Beatblobs release page](https://github.com/quadpunk/Beatblobs-public/releases/tag/Beatblobs) once it has been uploaded.
+Prefer a ready-to-install app? Find the APK on the [Beatblobs release page](https://github.com/quadpunk/Midibeat/releases/tag/Beatblobs) once it has been uploaded.
 
 Install Android Studio with JDK 17 and Android SDK 34. Open this repository
 root as a Gradle project and let the sync finish.
@@ -340,7 +342,7 @@ On Windows use `gradlew.bat assembleDebug`. The output is in
 a debug test APK on forks and non-default branches. The publisher's default
 branch builds a verified, consistently signed **Release APK** once signing is
 configured. Download the `MIDI-beat-Public-release` artifact from the
-[Actions tab](https://github.com/quadpunk/Beatblobs-public/actions).
+[Actions tab](https://github.com/quadpunk/Midibeat/actions).
 
 **Publisher:** [One-time Android signing setup](docs/ANDROID-SIGNING.md)
 explains how to create and back up your own signing key and configure GitHub
@@ -440,7 +442,7 @@ runs on GitHub Actions. Keep private audio/chart collections, personal
 files and signing credentials out of the repo and its history.
 
 The public project is hosted at
-[github.com/quadpunk/Beatblobs-public](https://github.com/quadpunk/Beatblobs-public).
+[github.com/quadpunk/Midibeat](https://github.com/quadpunk/Midibeat).
 Do not copy the private repository's Git history or release artifacts into
 the public repository.
 
@@ -482,4 +484,4 @@ Automated local checks: `python3 tools/check_public.py`, `node tools/test-tv.cjs
 
 **Graphics and menu controls (1.1.77):** Settings → Graphics offers independent Low/High scene quality, three render-resolution profiles and brightness/contrast/saturation (default 100%, reset available). Standard is the exact previous render-resolution policy, including dynamic resolution and the High venue tiers. Economy starts at 72% of that pixel scale; Sharp requests supersampling on capable hardware and a full-scale initial High venue, with adaptive tiers still active. TV and Versus retain their original upper limits. Additional Sharp supersampling is bounded by the render-target dimensions and 4K pixel budget; a pre-existing Standard scale above that limit is not reduced by choosing Sharp. The current render dimensions are shown in settings. Picture adjustments apply to the game canvas rather than text/UI; they do not alter timing or chart geometry. The song screen keeps a prominent Play button directly beneath difficulty, with timing, drum mode, sample editing and recording in More options. The last-used input is highlighted on the start screen. Nickname and Backup & restore are in Settings → Info (Profile). Camera mode is a single named selector, with the original available views preserved. During solo pause, Sound & sync provides music, hit and crowd volume, plus manual per-input and visual timing corrections without moving the audio playback position. The full calibration wizard remains outside active runs; Versus has its existing separate pause behavior. All preferences are local. Tests cover legacy render-scale parity, preference bindings, unchanged pause position, existing chart/scene/input policies and whole-script startup. Real browser layout and GPU verification are included in CI; real-device performance remains to be measured.
 
-**Name-change preview (1.1.78):** MIDI-beat replaces the player-facing Beat Blobs name in the menus, browser/PWA, Android app, Chart Studio, export filenames, TV banner and README artwork. The instrument-highway launcher icon already contains no text and remains unchanged. The Android package ID, signing requirements, service-worker scope and cache-key prefix, application storage keys, indexed databases, nickname and achievement data, backup format, .bbchart schema and legacy MIDI-track identifier stay compatible with the earlier name. Existing GitHub URLs and release tag are left in place. The Android document-export bridge accepts both old and new filename prefixes. This is a separate preview project, not a deployed release.
+**Name-change preview (1.1.78):** MIDI-beat replaces the player-facing Beat Blobs name in the menus, browser/PWA, Android app, Chart Studio, export filenames, TV banner and README artwork. The instrument-highway launcher icon already contains no text and remains unchanged. The Android package ID, signing requirements, service-worker scope and cache-key prefix, application storage keys, indexed databases, nickname and achievement data, backup format, .bbchart schema and legacy MIDI-track identifier stay compatible with the earlier name. The repository was renamed to Midibeat; its existing release tag is retained. The Android document-export bridge accepts both old and new filename prefixes. The name-change preview was the basis for this public release.

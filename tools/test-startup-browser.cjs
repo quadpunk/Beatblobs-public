@@ -148,14 +148,35 @@ const server=http.createServer((req,res)=>{
   await page.locator('#graphicsB').click();
   await page.waitForFunction(()=>document.querySelector('#graphicsB').textContent==='Graphics: High',null,{timeout:60000});
   await page.waitForTimeout(1000);
-  // Check real DOM wrapping and safe title clearance on mobile and desktop.
-  for(const viewport of [{width:390,height:844},{width:360,height:640},{width:1280,height:720}]){
-    await page.setViewportSize(viewport);await page.waitForTimeout(500);
-    const rects=await page.evaluate(()=>{const rect=s=>{const r=document.querySelector(s).getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom}};return {nav:rect('#menuNav'),logo:rect('#logo'),panel:rect('#menu .mbox')}});
-    const overlap=(a,b)=>a.left<b.right-1&&b.left<a.right-1&&a.top<b.bottom-1&&b.top<a.bottom-1;
-    assert(!overlap(rects.nav,rects.logo),'menu title must not be covered by camera navigation '+JSON.stringify({viewport,...rects}));
-    if(viewport.width<viewport.height)assert(!overlap(rects.logo,rects.panel),'menu panel must not cover the title');
+  // Check real DOM wrapping and safe title clearance on mobile and desktop,
+  // both when the camera dropdown is visible and when it is hidden.
+  async function checkMainMenuLayout(graphics,language){
+    for(const viewport of [{width:390,height:844},{width:360,height:640},{width:1280,height:720}]){
+      await page.setViewportSize(viewport);await page.waitForTimeout(500);
+      const rects=await page.evaluate(()=>{const rect=s=>{const r=document.querySelector(s).getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom}};return {nav:rect('#menuNav'),logo:rect('#logo'),panel:rect('#menu .mbox'),back:rect('#bStartBack')}});
+      const details=JSON.stringify({viewport,graphics,language,...rects});
+      const overlap=(a,b)=>a.left<b.right-1&&b.left<a.right-1&&a.top<b.bottom-1&&b.top<a.bottom-1;
+      assert(!overlap(rects.nav,rects.logo),'menu title must not be covered by camera navigation '+details);
+      assert(!overlap(rects.logo,rects.panel),'menu panel must not cover the title '+details);
+      assert(!overlap(rects.nav,rects.panel),'menu panel must not cover the navigation '+details);
+      assert(!overlap(rects.back,rects.panel),'menu panel must not cover Back '+details);
+      for(const [name,r] of Object.entries(rects))assert(r.left>=-1&&r.top>=-1&&r.right<=viewport.width+1&&r.bottom<=viewport.height+1,name+' must fit the viewport '+details);
+      if(viewport.width<viewport.height){
+        assert(rects.nav.bottom<=rects.logo.top+1,'portrait navigation above title '+details);
+        assert(rects.logo.bottom<=rects.panel.top+1,'portrait title above panel '+details);
+      }
+    }
   }
+  await checkMainMenuLayout('high','en');
+  await page.locator('#langB').click();
+  await checkMainMenuLayout('high','sv');
+  await page.locator('#graphicsB').click();
+  await page.waitForFunction(()=>document.querySelector('#graphicsB').textContent==='Grafik: Låg');
+  await checkMainMenuLayout('low','sv');
+  await page.locator('#langB').click();
+  await checkMainMenuLayout('low','en');
+  await page.locator('#graphicsB').click();
+  await page.waitForFunction(()=>document.querySelector('#graphicsB').textContent==='Graphics: High',null,{timeout:60000});
   await page.setViewportSize({width:960,height:600});await page.waitForTimeout(350);
   if(process.env.BB_MENU_SCREENSHOT)await page.screenshot({path:process.env.BB_MENU_SCREENSHOT});
   await page.locator('#bSet').click();

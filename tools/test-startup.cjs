@@ -64,7 +64,7 @@ async function launch(input,failOnce=false,defaultHigh=false){
     }
    }
   }
-  for(let i=0;i<30&&d.querySelector('#startGraphicsB').textContent!=='Graphics: Low';i++)await new Promise(r=>setImmediate(r));
+  assert.equal(typeof d.getElementById('startGraphicsB').onclick,'function','main script finished binding its UI');
   assert(d.querySelector('#nick.on'),'fresh profile opens nickname');
   assert.equal(d.title,'MIDI-beat');
   for(const id of ['nickLogo','startLogo','logoTxt'])assert.equal(d.getElementById(id).textContent,'MIDI-beat');
@@ -103,4 +103,116 @@ async function launch(input,failOnce=false,defaultHigh=false){
    assert(w.__bb.graphicsStatus().menuHigh,'automatic High scene without clicking the toggle');
    assert(d.querySelector('#graphicsLoading').hidden);assert.deepEqual(errors.map(String),[]);return;
   }
-  const change=(el,value,type='change')=>{el.value=
+  // jsdom does not lay out CSS. Supply measured boxes to exercise the exact
+  // shipped fit routine's portrait budget, even in the non-browser smoke test.
+  if(!failOnce){
+    const getCSS=w.getComputedStyle,menu=d.querySelector('#menu'),panel=menu.querySelector('.mbox'),nav=d.querySelector('#menuNav'),logo=d.querySelector('#logo'),start=d.querySelector('#start');
+    const before=[w.innerWidth,w.innerHeight];w.innerWidth=360;w.innerHeight=640;
+    start.classList.remove('on');menu.classList.add('on');
+    Object.defineProperties(menu,{clientWidth:{configurable:true,value:360},clientHeight:{configurable:true,value:640}});
+    Object.defineProperties(panel,{scrollWidth:{configurable:true,value:332},scrollHeight:{configurable:true,value:510}});
+    const measured=new Map();const rect=(width,height)=>({left:0,right:width,top:0,bottom:height,width,height});
+    for(const el of [menu,panel,logo,nav])measured.set(el,el.getBoundingClientRect);
+    menu.getBoundingClientRect=()=>rect(360,640);
+    logo.getBoundingClientRect=()=>rect(332,48);
+    panel.getBoundingClientRect=()=>rect(332*(+panel.style.zoom||1),510*(+panel.style.zoom||1));
+    w.getComputedStyle=(el,...args)=>el===menu?{paddingTop:'12px',paddingBottom:'64px',paddingLeft:'14px',paddingRight:'14px',rowGap:'10px'}:getCSS.call(w,el,...args);
+    try{
+      // A wrapped camera dropdown adds an entire row. Low still needs room
+      // for its navigation and title even though the camera is hidden.
+      for(const navHeight of [78,36]){
+        nav.getBoundingClientRect=()=>rect(332,navHeight);
+        evalScript('fitActiveMenu()');
+        const available=640-12-64-navHeight-48-20-2;
+        assert(panel.getBoundingClientRect().height<=available,'portrait fit reserves nav/title/gaps before shrinking panel');
+        assert(+panel.style.zoom>0&&+panel.style.zoom<=1);
+      }
+    }finally{
+      w.getComputedStyle=getCSS;[w.innerWidth,w.innerHeight]=before;
+      for(const [el,method] of measured)el.getBoundingClientRect=method;
+      delete menu.clientWidth;delete menu.clientHeight;delete panel.scrollWidth;delete panel.scrollHeight;
+      panel.style.zoom='';menu.classList.remove('on');start.classList.add('on');
+    }
+  }
+  const change=(el,value,type='change')=>{el.value=value;el.dispatchEvent(new w.Event(type,{bubbles:true}))};
+  assert.equal(d.querySelector('#stVirt').getAttribute('aria-pressed'),'true');
+  assert.equal(d.querySelector('#stMidi').getAttribute('aria-pressed'),'false');
+  assert(d.querySelector('#bSongGo').closest('.songPrimary'));
+  for(const id of ['songTimingSeg','drumSeg'])assert(d.querySelector('#'+id).closest('#song-page-more'));
+  for(const id of ['bNickSet','bBackupSet'])assert(d.querySelector('#'+id).closest('#set-page-info'));
+  const resolution=d.querySelector('#resolutionSel'),getPixel=()=>w.__bb.R.getPixelRatio();
+  assert.equal(resolution.value,'standard');const original=getPixel();
+  change(resolution,'economy');assert(getPixel()<original);
+  change(resolution,'sharp');assert(getPixel()>original);
+  change(resolution,'standard');assert.equal(getPixel(),original);
+  change(d.querySelector('#brightness'),'115','input');assert.match(d.querySelector('#c').style.filter,/brightness\(115%\)/);
+  d.querySelector('#displayReset').click();assert.equal(d.querySelector('#c').style.filter,'none');
+  // Camera selector must not expose alternate views in Low.
+  const cameraButton=d.querySelector('#cameraStartB');
+  assert(cameraButton.hidden);
+  change(cameraButton.querySelector("select"),"4");
+  assert.equal(JSON.parse(w.localStorage.getItem('bb_settings')).cameraMode,'1');
+  // Kids High must work with zero downloaded Adult model scripts.
+  d.querySelector('#themeSeg [data-t=kids]').click();
+  d.querySelector('#startGraphicsChoice [data-graphics=high]').click();
+  assert.equal(d.querySelector('#startGraphicsB').textContent,'Graphics: High');
+  drawFrame(600);
+  assert(w.__bb.graphicsStatus().kidsMenu);
+  assert.equal(w.__bb.graphicsStatus().adultAssets,0);
+  assert.equal(w.__bb.menuScene.children.filter(o=>o.userData?.inner).length,8);
+  d.querySelector('#startGraphicsB').click();
+  assert.equal(d.querySelector('#startGraphicsB').textContent,'Graphics: Low');
+  assert.equal(w.__bb.graphicsStatus().kidsMenu,false);
+  d.querySelector('#themeSeg [data-t=adult]').click();
+  d.querySelector('#startGraphicsChoice [data-graphics=high]').click();
+  assert(!d.querySelector('#graphicsLoading').hidden,'visible progress while High assets are delayed');
+  assert.equal(d.querySelector('#startGraphicsB').textContent,'Loading graphics…');
+  assert.equal(d.querySelector('#startGraphicsB').getAttribute('aria-pressed'),'false');
+  assert.equal(d.querySelector('#startGraphicsChoice [data-graphics=high]').getAttribute('aria-busy'),'true');
+  assert.equal(d.querySelector('#graphicsLoadingBar').value,0);
+  assert.equal(w.__bb.graphicsStatus().highReady,false);
+  releaseHigh();
+  if(failOnce===true){
+   for(let i=0;i<30&&d.querySelector('#startGraphicsB').textContent!=='Graphics: Low';i++)await new Promise(r=>setImmediate(r));
+   assert.equal(d.querySelector('#startGraphicsB').textContent,'Graphics: Low');
+   assert(!d.querySelector('#graphicsNotice').hidden,'visible fallback notice');
+   assert.equal(errors.length,1);errors.length=0;
+   d.querySelector('#startGraphicsB').click();
+  }
+  for(let i=0;i<30&&d.querySelector('#startGraphicsB').textContent!=='Graphics: High';i++)await new Promise(r=>setImmediate(r));
+  assert.equal(d.querySelector('#startGraphicsB').textContent,'Graphics: High','all High assets loaded');assert.equal(d.querySelector('#startGraphicsChoice [data-graphics=high]').getAttribute('aria-pressed'),'true');
+  drawFrame();assert.equal(d.querySelector('#startGraphicsB').textContent,'Graphics: High','High frame did not fall back: '+errors.map(String).join('; '));
+  assert(!cameraButton.hidden);assert(d.querySelector('#graphicsLoading').hidden);assert(streamUpdates>=10,'stream byte progress');assert(observedProgress.some(n=>n>0&&n<99),'intermediate byte progress visible');assert(w.__bb.graphicsStatus().menuHigh,'actual High menu active');
+  for(const id of ['cameraStartB','cameraMenuB'])assert.deepEqual([...d.querySelector('#'+id).querySelectorAll('option')].map(b=>b.value),['A','1','2','3','4']);
+  assert.deepEqual([...d.querySelector('#cameraModeB').querySelectorAll('option')].map(b=>b.value),['A','1','2','3','4','5']);
+  for(const mode of ['2','3','4','A','1']){
+    const b=cameraButton.querySelector("select");change(b,mode);
+    assert.equal(b.value,mode);
+    assert.equal(JSON.parse(w.localStorage.getItem('bb_settings')).cameraMode,mode);
+    drawFrame();
+  }
+  change(d.querySelector('#cameraModeB select'),'5'); // gameplay preference returning to the menu
+  for(const id of ['cameraStartB','cameraMenuB'])assert.equal(d.querySelector('#'+id+' select').value,'1');
+  assert.equal(d.querySelector('#cameraModeB select').value,'5');
+  drawFrame();
+  d.querySelector('#startGraphicsB').click();assert.equal(d.querySelector('#startGraphicsB').textContent,'Graphics: Low');
+  assert(cameraButton.hidden);assert.equal(JSON.parse(w.localStorage.getItem('bb_settings')).cameraMode,'5');
+  Object.assign(w.__bb.game,{on:true,paused:true,counting:false,pauseSt:12.3,pauseElapsed:12.4});
+  const prefs=()=>JSON.parse(w.localStorage.getItem("bb_settings")),baseOffset=prefs().offsetMs;
+  d.querySelector('#pauseSoundB').click();assert(!d.querySelector('#pauseSoundW').hidden);
+  change(d.querySelector('#pauseInput'),'25','input');assert.equal(prefs().touchMs,25);
+  change(d.querySelector('#pauseVideo'),'-15','input');assert.equal(prefs().videoMs,-15);
+  change(d.querySelector('#pauseMusic'),'55','input');assert.equal(prefs().mix.music,.55);
+  assert.equal(prefs().offsetMs,baseOffset);assert.equal(w.__bb.game.pauseSt,12.3);assert.equal(w.__bb.game.pauseElapsed,12.4);
+  Object.assign(w.__bb.game,{on:false,paused:false});
+  assert.match(w.localStorage.getItem('bb_profile'),/StartupTest/);
+  assert.deepEqual(errors.map(String),[]);
+ }finally{dom.window.close()}
+}
+(async()=>{
+ // Reintroduce the old ordering in memory: prove the full startup test detects it.
+ const bad=html.replace(/\/\/ BEGIN HIGH GRAPHICS STATE[\s\S]*?\/\/ END HIGH GRAPHICS STATE/,m=>'').replace('const highSources=',html.match(/let highAssetsReady[^\n]+/)[0]+'\nconst highSources=');
+ await assert.rejects(launch(bad),/Cannot access 'highGame' before initialization/);
+ await launch(html,false,true);await launch(html);await launch(html,true);await launch(html,'repair');
+ console.log('PASS: whole shipped script in original order; old TDZ regression fails; profile, default High, saved Low, visible download progress, streamed assets, corrupt response recovery, fallback and retry, portrait layout budget, actual menu switch');
+})().catch(err=>{console.error(err);process.exitCode=1});

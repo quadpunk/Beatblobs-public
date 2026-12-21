@@ -3,13 +3,13 @@
 [CmdletBinding()]
 param(
     [ValidatePattern('^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$')]
-    [string]$Repo = 'quadpunk/Beatblobs-public',
+    [string]$Repo = 'quadpunk/Midibeat',
     [string]$Keystore = (Join-Path $HOME '.beatblobs-signing\beatblobs-release.p12'),
     [switch]$Manual,
     [switch]$RepairSecrets
 )
 $ErrorActionPreference = 'Stop'
-if ($Repo -ine 'quadpunk/Beatblobs-public') {
+if ($Repo -ine 'quadpunk/Midibeat') {
     throw 'This script is for the original Beat Blobs public project. Forks must use their own signing configuration and app ID.'
 }
 $Keystore = [IO.Path]::GetFullPath($Keystore)

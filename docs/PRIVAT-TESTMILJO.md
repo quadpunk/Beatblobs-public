@@ -44,7 +44,7 @@ Ingen sådan nyckel ingår eller används automatiskt i uppdateringen.
 Från 5.23 är samtliga åtta publikljud ersatta med verifierade CC0-ljud. Se CROWD-AUDIO-SOURCES.txt. Testa fortfarande privat före publicering.
 Överför sedan endast den rensade offentliga versionen till Beatblobs-public.
 Ta också med patchfilerna; båda arbetsflöden är skyddade för samma två repos.
-Pages körs enbart i publika quadpunk/Beatblobs-public på standardbranchen, och
+Pages körs enbart i publika quadpunk/Midibeat på standardbranchen, och
 kontrollerar innehållet innan uppladdning. Inget från privata repot publiceras.
 Android release fortsätter med befintligt paket-ID, versionsnummer och
 signeringskontroll. Debug/test-APK:n använder aldrig publik release-signering.
