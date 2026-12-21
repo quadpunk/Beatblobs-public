@@ -1,0 +1,19 @@
+[package]
+name = "midi-beat"
+version = "1.1.80"
+edition = "2021"
+description = "MIDI-beat local rhythm game desktop player"
+license = "MIT"
+
+[build-dependencies]
+tauri-build = "2"
+
+[dependencies]
+tauri = "2"
+midir = "=0.10.3"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[profile.release]
+strip = true
+lto = "thin"

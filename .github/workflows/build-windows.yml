@@ -1,0 +1,80 @@
+name: Build MIDI-beat Windows (Rust preview)
+
+on:
+  push:
+    branches: [desktop-rust]
+    paths:
+      - 'desktop/**'
+      - '.github/workflows/build-windows.yml'
+      - 'app/src/main/assets/www/**'
+      - 'version.json'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Check public assets and game version
+        run: |
+          python tools/check_public.py
+          python tools/set-version.py --check
+          node desktop/tests/test-bridge.cjs
+      - name: Prepare Rust toolchain
+        run: |
+          rustup update stable --no-self-update
+          rustup default stable
+          rustc --version
+          cargo --version
+      - name: Stage assets (desktop only)
+        run: python desktop/prepare.py
+      - name: Native MIDI unit tests
+        working-directory: desktop/src-tauri
+        run: cargo test --release
+      - name: Build Windows x64 executable and NSIS installer
+        working-directory: desktop
+        run: npx --yes @tauri-apps/cli@2 build --bundles nsis
+      - name: Smoke test actual shipped EXE in WebView2
+        shell: pwsh
+        run: |
+          $report = Join-Path ([System.IO.Path]::GetTempPath()) "midibeat-desktop-smoke.json"
+          Remove-Item $report -ErrorAction SilentlyContinue
+          $exe = Resolve-Path desktop/src-tauri/target/release/midi-beat.exe
+          $p = Start-Process -FilePath $exe -ArgumentList "--smoke-test" -PassThru
+          if (-not $p.WaitForExit(120000)) {
+            Stop-Process -Id $p.Id -Force
+            throw "Desktop startup smoke test timed out"
+          }
+          if (Test-Path $report) { Get-Content $report }
+          if ($p.ExitCode -ne 0 -or -not (Test-Path $report)) { throw "Desktop smoke test failed: $($p.ExitCode)" }
+          if (-not (Get-Content $report -Raw | ConvertFrom-Json).ok) { throw "Desktop smoke test reported failure" }
+      - name: Save tested desktop builds
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force desktop-output
+          Copy-Item desktop/src-tauri/target/release/midi-beat.exe desktop-output/MIDI-beat-Windows-x64.exe
+          $setup = Get-ChildItem desktop/src-tauri/target/release/bundle/nsis/*-setup.exe
+          if ($setup.Count -ne 1) { throw "Expected one NSIS setup" }
+          Copy-Item $setup.FullName desktop-output/MIDI-beat-Windows-x64-Setup.exe
+          Get-FileHash desktop-output/*.exe -Algorithm SHA256 | Format-List
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MIDI-beat-Windows-x64-preview
+          path: desktop-output/*.exe
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Windows-Rust-dependency-lock
+          path: desktop/src-tauri/Cargo.lock
+          if-no-files-found: warn
