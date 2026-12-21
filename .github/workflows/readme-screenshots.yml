@@ -2,9 +2,18 @@ name: Capture MIDI-beat README screenshots
 
 on:
   workflow_dispatch:
+    inputs:
+      update_readme:
+        description: Commit the finished README and screenshots to the selected branch
+        type: boolean
+        default: true
 
 permissions:
   contents: read
+
+concurrency:
+  group: readme-screenshots-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   capture:
@@ -13,6 +22,9 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v6
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
       - name: Install pinned Playwright
         run: |
           npm ci --prefix tools/startup-test --ignore-scripts --no-audit --no-fund
@@ -28,3 +40,26 @@ jobs:
           name: MIDI-beat-README-screenshots
           path: ${{ runner.temp }}/midi-readme/
           if-no-files-found: error
+
+  update-readme:
+    needs: capture
+    if: inputs.update_readme && github.ref_type == 'branch'
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout the captured revision
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ github.sha }}
+      - name: Download successful screenshot capture
+        uses: actions/download-artifact@v4
+        with:
+          name: MIDI-beat-README-screenshots
+          path: ${{ runner.temp }}/midi-readme
+      - name: Verify branch and update docs only
+        env:
+          TARGET_BRANCH: ${{ github.ref_name }}
+          CAPTURE_SHA: ${{ github.sha }}
+          CAPTURE_DIR: ${{ runner.temp }}/midi-readme
+        run: bash tools/commit-readme-capture.sh

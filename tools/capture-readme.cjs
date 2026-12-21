@@ -7,6 +7,7 @@ const {chromium}=require('playwright');
 const project=path.resolve(__dirname,'..'),root=path.join(project,'app/src/main/assets/www');
 const output=path.resolve(process.env.BB_README_OUTPUT||path.join(project,'readme-capture'));
 const imgs=path.join(output,'docs/images');
+const version=JSON.parse(fs.readFileSync(path.join(project,'version.json'),'utf8')).name;
 if(fs.existsSync(output))throw Error('Choose a new, empty BB_README_OUTPUT path: '+output);
 fs.mkdirSync(imgs,{recursive:true});
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css','.json':'application/json','.webmanifest':'application/manifest+json','.png':'image/png','.mp3':'audio/mpeg','.woff2':'font/woff2'};
@@ -123,12 +124,12 @@ function finalize(){
  section+=img('high-neon-start','MIDI-beat start screen in High Neon')+'\n\n'+img('high-neon-start-portrait','MIDI-beat start screen on a portrait display')+'\n\n';
  section+='### Adult — Low graphics\n\n| Neon | Ibiza | Metal |\n| :---: | :---: | :---: |\n| '+['adult-gameplay','ibiza-gameplay','metal-gameplay'].map(n=>img(n,'Low graphics gameplay')).join(' | ')+' |\n\n';
  section+='### Kids — High graphics\n\n| Club | Beach |\n| :---: | :---: |\n| '+img('kids-gameplay','Kids club gameplay')+' | '+img('kids-beach-gameplay','Kids beach gameplay')+' |\n\n';
- section+='*Actual screenshots from MIDI-beat 1.1.78, captured with Chromium and software WebGL. Each image uses the game itself, not a reconstruction.*\n\n';
+ section+='*Actual screenshots from MIDI-beat '+version+', captured with Chromium and software WebGL. Each image uses the game itself, not a reconstruction.*\n\n';
  readme=readme.slice(0,a)+section+readme.slice(b);
  readme=readme.replace('Overview of the note grid at 12.5 bars, with absolute 0:10, 0:20 and 0:30 time labels','Note grid shown at 16 bars with absolute time labels');
  readme=readme.replace('Chart editor on a phone in portrait and landscape, showing the touch-friendly layout','Chart editor on a phone in portrait');
  readme=readme.replace(/\*Editor previews \(v1\.1\.44\)[\s\S]*?for these images\.\*/,'![Chart editor on a phone in landscape](docs/images/chart-editor-landscape.png)\n\n*Actual in-game editor screenshots from the MIDI-beat preview.*');
- readme=readme.replace('## Chart Studio (desktop)\n','## Chart Studio (desktop)\n\n![MIDI-beat Chart Studio with Glory Days loaded](docs/images/chart-studio-desktop.png)\n');
+ if(!readme.includes('(docs/images/chart-studio-desktop.png)'))readme=readme.replace('## Chart Studio (desktop)\n','## Chart Studio (desktop)\n\n![MIDI-beat Chart Studio with Glory Days loaded](docs/images/chart-studio-desktop.png)\n');
  // The artifact is self-contained: no broken relative image references.
  for(const m of readme.matchAll(/\]\((docs\/images\/[^)]+)\)/g))assert(fs.existsSync(path.join(output,m[1])),'Missing image '+m[1]);
  fs.writeFileSync(path.join(output,'README.md'),readme);

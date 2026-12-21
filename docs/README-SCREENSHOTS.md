@@ -8,10 +8,17 @@ Chromium, inklusive de aktuella menyerna och Chart Studio.
 ## GitHub (rekommenderat)
 Lägg ändringsfilerna i ditt privata testrepo med MIDI-beat 5.39.
 Välj Actions → Capture MIDI-beat README screenshots → Run workflow.
-När körningen är grön: hämta artefakten MIDI-beat-README-screenshots.
-Packa upp artefakten i projektets rot (README.md och docs/images).
-Granska gärna bilderna innan du överför till public. Ingen skrivning till
-repot eller publicering görs av screenshot-workflowen.
+Låt **update_readme** vara aktiverat (förvalt). När alla bilder har tagits och
+kontrollerats commit:ar workflowen automatiskt README.md samt de nya bilderna
+i docs/images till den branch där körningen startades. Ingen spelkod eller
+release ändras. Om branschen har flyttats under körningen avbryts skrivningen
+i stället för att skriva över nyare ändringar. Även branchskydd eller
+begränsade Actions-rättigheter kan stoppa commit/push.
+
+Artefakten MIDI-beat-README-screenshots finns kvar efter en lyckad bildkörning,
+även om commit/push misslyckas. Du kan då packa upp den manuellt. Avmarkera
+update_readme om du enbart vill ha en artefakt utan commit. Kör helst i det
+privata testrepot eller en separat branch innan du överför till public.
 
 ## Lokalt
 I projektrepot med Node och Playwright:
