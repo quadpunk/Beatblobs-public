@@ -1,0 +1,175 @@
+#!/usr/bin/env node
+// Run the entire shipped HTML in its real script order and a real WebGL renderer.
+// Requires Playwright; CI uses its pinned Chromium build. For a system browser:
+// BB_CHROMIUM=/usr/bin/chromium node tools/test-startup-browser.cjs
+const assert=require('node:assert/strict'),http=require('node:http'),fs=require('node:fs'),path=require('node:path');
+const {chromium}=require('playwright');
+const root=process.env.BB_TEST_ROOT?path.resolve(process.env.BB_TEST_ROOT):path.resolve(__dirname,'../app/src/main/assets/www');
+const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css','.json':'application/json','.webmanifest':'application/manifest+json','.png':'image/png','.mp3':'audio/mpeg','.woff2':'font/woff2'};
+const server=http.createServer((req,res)=>{
+  const pathname=new URL(req.url,'http://127.0.0.1').pathname;
+  const file=path.resolve(root,'.'+(pathname==='/'?'/index.html':pathname));
+  if(!file.startsWith(root+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile()){res.writeHead(404);res.end();return}
+  res.writeHead(200,{'Content-Type':mime[path.extname(file)]||'application/octet-stream'});fs.createReadStream(file).pipe(res);
+});
+(async()=>{
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));
+ let browser;
+ try{
+  browser=await chromium.launch({executablePath:process.env.BB_CHROMIUM||undefined,headless:true,args:['--enable-webgl','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox']});
+  const context=await browser.newContext({viewport:{width:960,height:600},locale:'en-US',serviceWorkers:'block',reducedMotion:'reduce'});
+  await context.addInitScript(()=>{Object.defineProperty(navigator,'deviceMemory',{value:4,configurable:true});Object.defineProperty(navigator,'hardwareConcurrency',{value:4,configurable:true})});
+  const page=await context.newPage(),errors=[];let devicePrompts=0;
+  page.on('dialog',async d=>{devicePrompts++;await d.dismiss()});
+  page.on('pageerror',e=>errors.push(String(e)));
+  page.on('console',m=>{const t=m.text();if(/Menu render|High graphics disabled|Optional high graphics assets unavailable|THREE\.WebGLProgram:|Graphic cleanup/i.test(t))errors.push(t)});
+  const url='http://127.0.0.1:'+server.address().port+'/';
+  await page.goto(url,{waitUntil:'domcontentloaded',timeout:60000});
+  async function checkPickerLayout(selector){
+    for(const viewport of [{width:360,height:640},{width:640,height:360}]){
+      await page.setViewportSize(viewport);await page.waitForTimeout(350);
+      const rect=await page.locator(selector).boundingBox();
+      assert(rect&&rect.x>=-1&&rect.y>=-1&&rect.x+rect.width<=viewport.width+1&&rect.y+rect.height<=viewport.height+1,'graphics picker fits '+JSON.stringify(viewport)+' '+JSON.stringify(rect));
+      for(const b of await page.locator(selector+' [data-graphics]').all()){
+        assert(await b.isVisible());assert(await b.isEnabled());
+      }
+    }
+    await page.setViewportSize({width:960,height:600});await page.waitForTimeout(350);
+  }
+  async function checkCameraLayout(selector){
+    for(const viewport of [{width:360,height:640},{width:640,height:360},{width:960,height:600},{width:1280,height:800}]){
+      await page.setViewportSize(viewport);await page.waitForTimeout(350);
+      const buttons=await page.locator(selector+' [data-camera]').all(),rects=[];
+      assert.equal(buttons.length,6);
+      for(const b of buttons){assert(await b.isVisible());assert(await b.isEnabled());const r=await b.boundingBox();assert(r&&r.x>=-1&&r.y>=-1&&r.x+r.width<=viewport.width+1&&r.y+r.height<=viewport.height+1,'camera button in viewport');rects.push(r)}
+      for(let i=1;i<rects.length;i++){assert(Math.abs(rects[i].y-rects[0].y)<2,'all camera buttons in one row');assert(rects[i].x>=rects[i-1].x+rects[i-1].width-1,'camera buttons do not overlap');}
+      if(selector==='#cameraModeB'){
+        // Measure the exact two HUD layout states synchronously rather than
+        // repeatedly switching live cameras during the short demo song.
+        const layouts=await page.evaluate(()=>{
+          const body=document.body,alt=body.classList.contains('bb-camera-alt');
+          try{return [false,true].map(on=>{
+            body.classList.toggle('bb-camera-alt',on);
+            const pause=document.querySelector('#pauseB').getBoundingClientRect(),group=document.querySelector('#cameraModeB').getBoundingClientRect();
+            return {right:pause.right,bottom:pause.bottom,groupTop:group.top};
+          })}finally{body.classList.toggle('bb-camera-alt',alt)}
+        });
+        for(const layout of layouts){assert(layout.right>viewport.width-32,'pause stays at right edge');assert(layout.bottom<=layout.groupTop+2,'pause is above camera buttons');}
+      }
+    }
+    await page.setViewportSize({width:960,height:600});await page.waitForTimeout(350);
+  }
+  await page.locator('#nick.on #nickInput').fill('StartupTest',{timeout:30000});
+  const nickHigh=page.locator('#nickGraphicsChoice [data-graphics="high"]');
+  const nickLow=page.locator('#nickGraphicsChoice [data-graphics="low"]');
+  assert.equal(await nickLow.getAttribute('aria-pressed'),'true');
+  await checkPickerLayout('#nickGraphicsChoice');
+  await page.locator('#nickLangB').click();
+  assert.equal(await nickHigh.textContent(),'Hög');
+  assert.equal(await nickLow.textContent(),'Låg');
+  assert.equal(await page.locator('#nickGraphicsChoice .graphicsChoiceLabel').textContent(),'Grafik');
+  if(process.env.BB_NICK_SCREENSHOT)await page.screenshot({path:process.env.BB_NICK_SCREENSHOT});
+  await page.locator('#nickLangB').click();
+  assert.equal(await nickHigh.textContent(),'High');
+  // Simulated weak hardware must never prevent manual High selection.
+  await nickHigh.click();
+  await page.waitForFunction(()=>document.querySelector('#startGraphicsB').textContent==='Graphics: High',null,{timeout:60000});
+  assert.equal(await nickHigh.getAttribute('aria-pressed'),'true');
+  assert.equal(devicePrompts,0);
+  await page.locator('#nickOkFirst').click();
+  await page.locator('#start.on #stVirt').waitFor({timeout:30000});
+  assert.match(await page.locator('#start .profileDisplay').textContent(),/StartupTest/);
+  await checkPickerLayout('#startGraphicsChoice');
+  await checkCameraLayout('#cameraStartB');
+
+  assert.equal(await page.locator('#startGraphicsChoice [data-graphics="high"]').getAttribute('aria-pressed'),'true');
+  await page.locator('#startLangB').click();
+  assert.equal(await page.locator('#startGraphicsB').textContent(),'Grafik: Hög');
+  assert.equal(await page.locator('#themeSeg [data-t="adult"]').textContent(),'Vuxen');
+  assert.equal(await page.locator('#themeSeg [data-t="kids"]').textContent(),'Barn');
+  assert.equal(await page.locator('#themeSeg2 [data-t="adult"]').textContent(),'Vuxen');
+  assert.equal(await page.locator('#themeSeg2 [data-t="kids"]').textContent(),'Barn');
+  if(process.env.BB_START_SV_SCREENSHOT)await page.screenshot({path:process.env.BB_START_SV_SCREENSHOT});
+  await page.locator('#startLangB').click();
+  assert.equal(await page.locator('#themeSeg [data-t="adult"]').textContent(),'Adult');
+  assert.equal(await page.locator('#themeSeg [data-t="kids"]').textContent(),'Kids');
+  assert.equal(await page.locator('#startGraphicsB').textContent(),'Graphics: High');
+  for(const mode of ['2','3','4','5','A','1']){
+    const b=page.locator('#cameraStartB [data-camera='+mode+']');await b.click();
+    assert.equal(await b.getAttribute('aria-pressed'),'true');
+    await page.waitForTimeout(150);
+  }
+  await page.waitForTimeout(1400);
+  assert.deepEqual(errors,[],'High start screen and WebGL shaders');
+  if(process.env.BB_SCREENSHOT)await page.screenshot({path:process.env.BB_SCREENSHOT});
+  await page.locator('#startGraphicsChoice [data-graphics="low"]').click();
+  await page.waitForFunction(()=>document.querySelector('#startGraphicsB').textContent==='Graphics: Low');
+  assert(await page.locator('#cameraStartB').isHidden());
+  // Kids starts with original blob models but can use the separate High look.
+  await page.locator('#themeSeg [data-t="kids"]').click();
+  await page.locator('#startGraphicsB').click();
+  await page.waitForFunction(()=>window.__bb.graphicsStatus().kidsMenu,null,{timeout:30000});
+  if(process.env.BB_KIDS_SCREENSHOT)await page.screenshot({path:process.env.BB_KIDS_SCREENSHOT});
+  assert.deepEqual(errors,[],'Kids High WebGL shaders');
+  await page.locator('#startGraphicsB').click();
+  await page.waitForFunction(()=>!window.__bb.graphicsStatus().kidsMenu);
+  await page.locator('#themeSeg [data-t="adult"]').click();
+  if(process.env.BB_LOW_SCREENSHOT)await page.screenshot({path:process.env.BB_LOW_SCREENSHOT});
+  const audioDurations=await page.evaluate(async()=>{const ctx=new AudioContext(),dur=[];try{for(const key of ['load-cheering','load-clapping','fail-boo','fail-clapping','fail-disapproval','success-applause','success-claps','menu-ambience']){const r=await fetch('music/crowd/'+key+'.mp3');dur.push((await ctx.decodeAudioData(await r.arrayBuffer())).duration)}return dur}finally{await ctx.close()}});
+  assert(audioDurations.every(d=>d>3)&&audioDurations[7]>25,'all 8 CC0 clips decode');
+  assert(await page.evaluate(()=>{try{bbValidatePrefs({future_setting:{value:1},bb_settings:{}});try{bbValidatePrefs({bb_settings:'invalid'});return false}catch(e){return true}}catch(e){return false}}),'unknown backup preferences tolerated, invalid known rejected');
+  // Start screen controls are actually bound by the main script.
+  await page.locator('#startGraphicsB').click();
+  await page.waitForFunction(()=>document.querySelector('#startGraphicsB').textContent==='Graphics: High',null,{timeout:60000});
+  await page.locator('#startGraphicsB').click();
+  await page.waitForFunction(()=>document.querySelector('#startGraphicsB').textContent==='Graphics: Low');
+  assert(await page.locator('#cameraStartB').isHidden());
+  await page.locator('#stVirt').click();
+  await page.locator('#menu.on #bDemo').waitFor({timeout:30000});
+  assert.match(await page.locator('#menu .profileDisplay').first().textContent(),/StartupTest/);
+  await page.locator('#bDemo').click();
+  await page.locator('#demo.on [data-demo="short"]').waitFor({timeout:30000});
+  await page.locator('#bDemoBack').click();
+  await page.locator('#menu.on').waitFor({timeout:30000});
+  await page.locator('#langB').click();
+  assert.equal(await page.locator('#graphicsB').textContent(),'Grafik: Låg');
+  await page.locator('#langB').click();
+  await page.locator('#graphicsB').click();
+  await page.waitForFunction(()=>document.querySelector('#graphicsB').textContent==='Graphics: High',null,{timeout:60000});
+  await page.waitForTimeout(1000);
+  if(process.env.BB_MENU_SCREENSHOT)await page.screenshot({path:process.env.BB_MENU_SCREENSHOT});
+  // Exercise moving High meshes too (the initial startup/layout pass uses reduced motion).
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.locator('#bDemo').click();
+  await page.locator('#demo.on [data-demo="short"]').click();
+  await page.locator('#song.on #bSongGo').click({timeout:60000});
+  await page.locator('#hud.on #pauseB').waitFor({timeout:90000});
+  await page.waitForTimeout(1400);
+  assert.deepEqual(errors,[],'High gameplay and shader errors');
+  await checkCameraLayout('#cameraModeB');
+  // Actual WebGL: the cached High venue must be active, not silently on the
+  // fallback path. The default framebuffer remains the lane's output.
+  assert(await page.evaluate(()=>window.__bb.graphicsStatus().split&&window.__bb.graphicsStatus().targetDefault),'split graphics pipeline');
+
+  if(process.env.BB_GAME_SCREENSHOT)await page.screenshot({path:process.env.BB_GAME_SCREENSHOT});
+  for(const mode of ['2','3','4','5','A','1']){
+    const b=page.locator('#cameraModeB [data-camera='+mode+']');await b.click();
+    assert.equal(await b.getAttribute('aria-pressed'),'true');
+  }
+  assert.deepEqual(errors,[],'alternate gameplay cameras');
+
+  await page.locator('#pauseB').click();
+  await page.locator('#pause.on').waitFor({timeout:30000});
+  await page.locator('#bEndNow').click();
+  await page.locator('#res.on .profileDisplay').waitFor({timeout:30000});
+  assert.match(await page.locator('#res .profileDisplay').textContent(),/StartupTest/);
+  // A reload with persisted preferences must start again, too.
+  await page.reload({waitUntil:'domcontentloaded',timeout:60000});
+  await page.waitForFunction(()=>typeof document.querySelector('#startGraphicsB').onclick==='function');
+  assert.match(await page.evaluate(()=>localStorage.getItem('bb_profile')),/StartupTest/);
+  await page.waitForFunction(()=>document.querySelector('#startGraphicsChoice [data-graphics="high"]').getAttribute('aria-pressed')==='true');
+  assert.equal(devicePrompts,0,'no automatic graphics prompts even on simulated weak hardware');
+  assert.deepEqual(errors,[],'main script / browser-render errors');
+  console.log('PASS: full index.html startup, actual browser/WebGL, nickname, High/Low, menu, Short Demo, pause and reload');
+ }finally{if(browser)await browser.close();await new Promise(r=>server.close(r))}
+})().catch(e=>{console.error(e);process.exitCode=1});

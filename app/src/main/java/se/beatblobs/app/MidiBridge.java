@@ -57,6 +57,25 @@ public class MidiBridge {
         main.post(this::start);
     }
 
+    /** Koppla från MIDI: sluta lyssna på enheter och stäng alla portar (Studio, "Koppla från MIDI"). */
+    @JavascriptInterface
+    public void midiStop() {
+        main.post(this::stop);
+    }
+
+    private void stop() {
+        if (!started) return;
+        started = false;
+        if (manager != null && callback != null) {
+            try { manager.unregisterDeviceCallback(callback); } catch (Exception ignored) { }
+        }
+        callback = null;
+        synchronized (this) {
+            for (String id : new ArrayList<>(devices.keySet())) closeDevice(id);
+        }
+        push();
+    }
+
     /** Skicka MIDI till en enhet, t.ex. för att tända padsens lampor. bytes = "144,36,100". */
     @JavascriptInterface
     public void midiSend(String id, String bytes, int delayMs) {
@@ -105,6 +124,7 @@ public class MidiBridge {
         if (info.getOutputPortCount() == 0 && info.getInputPortCount() == 0) return;
         manager.openDevice(info, device -> {
             if (device == null) return;
+            if (!started) { try { device.close(); } catch (IOException ignored) { } return; }
             synchronized (MidiBridge.this) {
                 devices.put(id, device);
                 Bundle p = info.getProperties();

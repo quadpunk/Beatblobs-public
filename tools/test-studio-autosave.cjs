@@ -1,0 +1,12 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const src=fs.readFileSync(require('node:path').join(__dirname,'../app/src/main/assets/www/studio-app.js'),'utf8');
+const store=new Map();let fail='';let doc={format:'BeatBlobsChart',song:'Test',charts:{hard:[{t:1,ins:0}]}};
+const ctx=vm.createContext({localStorage:{getItem:k=>store.get(k)??null},studioGet:(k,d)=>JSON.parse(store.get('bb_studio_'+k)??'null')??d,studioSet:(k,v)=>{if(k.startsWith(fail)&&fail)return false;store.set('bb_studio_'+k,JSON.stringify(v));return true},ce:{busy:false},$:()=>({checked:true}),studioTotalNotes:()=>1,studioRemember(){},chartDocument:()=>doc,game:{song:'Test'},studioVersionsRefresh(){},studioExtraSync(){},studioMessage(){}});
+vm.runInContext(src.slice(src.indexOf('let studioSavedAt='),src.indexOf('function studioExtraSync()'))+src.slice(src.indexOf('function studioAutosave()'),src.indexOf('function studioRestoreAuto(')),ctx);
+const run=s=>vm.runInContext(s,ctx);
+run('studioAutosave()');assert.equal(run('studioAutoMeta.items.length'),1);
+run('studioAutosave()');assert.equal(run('studioAutoMeta.items.length'),1);
+fail='autosave_meta';doc={...doc,song:'New'};run('studioAutosave()');assert.equal(run('studioMetaClean(null).items.length'),2);
+fail='autosave_';doc={...doc,song:'Quota'};const before=JSON.stringify([...store]);run('studioAutosave()');assert.equal(JSON.stringify([...store]),before);assert.equal(run('studioSaveError'),true);
+fail='';store.set('bb_studio_autosave_9',JSON.stringify({format:'BeatBlobsChart',song:'Legacy',notes:[]}));assert.equal(run('studioSlot(9).doc.song'),'Legacy');assert.equal(run('studioMetaClean(null).items.length'),3);
+console.log('PASS: autosave, duplicate, metadata failure, quota failure, legacy recovery');

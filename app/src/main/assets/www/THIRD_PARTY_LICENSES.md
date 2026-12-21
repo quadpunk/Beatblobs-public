@@ -10,7 +10,7 @@ does **not** override any of the licenses below.
 | Fredoka (The Fredoka Project Authors) | fonts/*.woff2 | SIL Open Font License 1.1; fonts/OFL.txt |
 | Groove MIDI Dataset (Google LLC) | grooves.json and GMD excerpts in index.html | CC BY 4.0; LICENSE-GMD.txt and LICENSE-CC-BY-4.0.txt |
 | ADTOF model and adapter | adtof/adtof-f16.json, adtof/engine.js | CC BY-NC-SA 4.0; adtof/LICENSE-ADTOF.txt |
-| Tricks & Traps demo recordings and companion analyses | demos/*.mp3, demos/*-analysis.json | CC0 1.0 (recordings); demos/DEMO-MUSIC-LICENSE.txt |
+| Six demo recordings and companion analyses | demos/*.mp3, demos/*-analysis.json | CC0 1.0 (recordings); demos/DEMO-MUSIC-LICENSE.txt |
 | FutureAmbient_3 menu soundtrack | music/FutureAmbient_3.mp3 | Bundled soundtrack; music/MENU-MUSIC-LICENSE.txt |
 
 ## Sources and modifications
@@ -34,3 +34,7 @@ The public edition does not include third-party song chart collections.
 Players may import their own authorised MIDI, chart and audio files into
 local storage. The ability to import files does not confer any rights to
 redistribute those files.
+
+* High graphics: baked Quaternius Ultimate Modular Men and Women (CC0 1.0), locally bundled in graphics/. Original license notices are alongside those files. Original procedural models and game code remain MIT.
+* Additional demo recordings: Ciptuned Rock tune (bertsz) and Cosmic Combatants (LemonheadVGM). Both original source pages identify CC0; see demos/DEMO-MUSIC-LICENSE.txt.
+* Crowd recordings: eight individually verified CC0 1.0 recordings from Freesound. Original source URLs, credits and SHA256 hashes are in music/crowd/CROWD-AUDIO-SOURCES.txt. Earlier Pixabay files have been replaced.

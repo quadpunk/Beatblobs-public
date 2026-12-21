@@ -4,6 +4,9 @@ import android.app.Activity;
 import android.content.ClipData;
 import android.content.Intent;
 import android.content.pm.ApplicationInfo;
+import android.content.pm.ActivityInfo;
+import android.view.KeyEvent;
+import android.view.MotionEvent;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -36,6 +39,7 @@ public class MainActivity extends Activity {
     private MidiBridge midi;
     private HapticBridge haptics;
     private BackupBridge backup;
+    private TvBridge tv;
     private ValueCallback<Uri[]> fileCallback;
     private long lastBack = 0;
     private volatile boolean swedish = false;
@@ -68,6 +72,9 @@ public class MainActivity extends Activity {
         web.setFocusable(true);
         web.setFocusableInTouchMode(true);
         web.requestFocus();
+        tv = new TvBridge(this, web);
+        web.addJavascriptInterface(tv, "BBTV");
+        if (tv.isEnabled()) setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE);
 
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
@@ -105,9 +112,19 @@ public class MainActivity extends Activity {
                 i.setType("*/*");
                 i.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, params.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE);
                 try {
-                    startActivityForResult(Intent.createChooser(i, swedish ? "Välj fil" : "Choose file"), FILE_REQ);
+                    if (tv != null && tv.isEnabled()) {
+                        // Prefer the system document picker (including USB drives if exposed by the box).
+                        Intent documents = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                        documents.addCategory(Intent.CATEGORY_OPENABLE);
+                        documents.setType("*/*");
+                        documents.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, params.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE);
+                        try { startActivityForResult(documents, FILE_REQ); }
+                        catch (Exception unavailable) { startActivityForResult(i, FILE_REQ); }
+                    } else startActivityForResult(Intent.createChooser(i, swedish ? "Välj fil" : "Choose file"), FILE_REQ);
                 } catch (Exception e) {
                     fileCallback = null;
+                    if (tv != null && tv.isEnabled())
+                        Toast.makeText(MainActivity.this, swedish ? "Ingen filväljare tillgänglig på TV-boxen" : "No file picker available on this TV box", Toast.LENGTH_LONG).show();
                     return false;
                 }
                 return true;
@@ -150,6 +167,20 @@ public class MainActivity extends Activity {
         fileCallback = null;
     }
 
+    // Restrict advanced TV input handling to the game, not the standalone Chart Studio.
+    private boolean tvGamePage() {
+        String url = web == null ? null : web.getUrl();
+        return tv != null && tv.isEnabled() && url != null && url.startsWith(START_URL);
+    }
+    @Override public boolean dispatchKeyEvent(KeyEvent event) {
+        if (tvGamePage() && tv.key(event)) return true;
+        return super.dispatchKeyEvent(event);
+    }
+    @Override public boolean dispatchGenericMotionEvent(MotionEvent event) {
+        if (tvGamePage() && tv.motion(event)) return true;
+        return super.dispatchGenericMotionEvent(event);
+    }
+
     @Override
     @SuppressWarnings("deprecation")
     public void onBackPressed() {
@@ -169,6 +200,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onPause() {
         if (haptics != null) haptics.setForeground(false);
+        if (tv != null) tv.releaseAll();
         // pausa en pågående låt när appen hamnar i bakgrunden
         web.evaluateJavascript("try{window.__bbPause&&window.__bbPause()}catch(e){}", null);
         web.onPause();
@@ -193,6 +225,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onDestroy() {
         if (haptics != null) haptics.setForeground(false);
+        if (tv != null) tv.close();
         if (midi != null) midi.close();
         if (backup != null) backup.close();
         if (web != null) web.destroy();

@@ -14,20 +14,50 @@ concurrency:
 # Forks and other branches still get a clearly named debug/test artifact.
 jobs:
   release:
-    if: github.repository == 'quadpunk/Beatblobs-public' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    if: github.repository == 'quadpunk/Beatblobs-public' && github.event.repository.private == false && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
       - name: Restore Gradle dependency cache
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-provider: basic
       - name: Check public contents
         run: python3 tools/check_public.py
+      - name: Test game regressions
+        run: |
+          node tools/test-tv.cjs
+          node tools/test-versus.cjs
+          node tools/test-nickname.cjs
+          node tools/test-studio-autosave.cjs
+          node tools/test-scene-aspect.cjs
+          node tools/test-crowd-audio.cjs
+          node tools/test-graphics-integrated.cjs
+          node tools/test-high-cache.cjs
+          node tools/test-render-policy.cjs
+          python3 tools/set-version.py --check
+          python3 tools/test-private-build-check.py
+      - name: Verify entire startup script
+        run: |
+          npm ci --prefix tools/startup-test --ignore-scripts --no-audit --no-fund
+          NODE_PATH="$PWD/tools/startup-test/node_modules" node tools/test-startup.cjs
+          ./tools/startup-test/node_modules/.bin/playwright install --with-deps chromium
+          mkdir -p "$RUNNER_TEMP/beatblobs-screens"
+          NODE_PATH="$PWD/tools/startup-test/node_modules" BB_LOW_SCREENSHOT="$RUNNER_TEMP/beatblobs-screens/low.png" BB_SCREENSHOT="$RUNNER_TEMP/beatblobs-screens/high.png" BB_MENU_SCREENSHOT="$RUNNER_TEMP/beatblobs-screens/menu.png" BB_GAME_SCREENSHOT="$RUNNER_TEMP/beatblobs-screens/game.png" BB_KIDS_SCREENSHOT="$RUNNER_TEMP/beatblobs-screens/kids-high.png" node tools/test-startup-browser.cjs
+          bash tools/test-python-audio.sh
+      - name: Save browser smoke screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-smoke-${{ github.job }}
+          path: ${{ runner.temp }}/beatblobs-screens
+          if-no-files-found: warn
       - name: Prepare persistent signing key
         env:
           BB_KEYSTORE_BASE64: ${{ secrets.BB_KEYSTORE_BASE64 }}
@@ -58,7 +88,7 @@ jobs:
           set -euo pipefail
           apk=app/build/outputs/apk/release/app-release.apk
           test -s "$apk"
-          apksigner=$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)
+          apksigner="$ANDROID_HOME/build-tools/36.1.0/apksigner"
           test -n "$apksigner"
           report=$("$apksigner" verify --verbose --print-certs "$apk")
           actual=$(printf '%s\n' "$report" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p' | tr '[:upper:]' '[:lower:]')
@@ -80,20 +110,54 @@ jobs:
         run: rm -f "$RUNNER_TEMP/beatblobs-release.p12"
 
   debug:
-    if: github.repository != 'quadpunk/Beatblobs-public' || github.ref != format('refs/heads/{0}', github.event.repository.default_branch)
+    if: github.repository != 'quadpunk/Beatblobs-public' || github.event.repository.private != false || github.ref != format('refs/heads/{0}', github.event.repository.default_branch)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
       - name: Restore Gradle dependency cache
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-provider: basic
+      - name: Check private test contents
+        if: github.repository == 'quadpunk/Beatblobs' && github.event.repository.private == true
+        run: python3 tools/check_public.py --private-test
       - name: Check public contents
+        if: github.repository != 'quadpunk/Beatblobs' || github.event.repository.private != true
         run: python3 tools/check_public.py
+      - name: Test game regressions
+        run: |
+          node tools/test-tv.cjs
+          node tools/test-versus.cjs
+          node tools/test-nickname.cjs
+          node tools/test-studio-autosave.cjs
+          node tools/test-scene-aspect.cjs
+          node tools/test-crowd-audio.cjs
+          node tools/test-graphics-integrated.cjs
+          node tools/test-high-cache.cjs
+          node tools/test-render-policy.cjs
+          python3 tools/set-version.py --check
+          python3 tools/test-private-build-check.py
+      - name: Verify entire startup script
+        run: |
+          npm ci --prefix tools/startup-test --ignore-scripts --no-audit --no-fund
+          NODE_PATH="$PWD/tools/startup-test/node_modules" node tools/test-startup.cjs
+          ./tools/startup-test/node_modules/.bin/playwright install --with-deps chromium
+          mkdir -p "$RUNNER_TEMP/beatblobs-screens"
+          NODE_PATH="$PWD/tools/startup-test/node_modules" BB_LOW_SCREENSHOT="$RUNNER_TEMP/beatblobs-screens/low.png" BB_SCREENSHOT="$RUNNER_TEMP/beatblobs-screens/high.png" BB_MENU_SCREENSHOT="$RUNNER_TEMP/beatblobs-screens/menu.png" BB_GAME_SCREENSHOT="$RUNNER_TEMP/beatblobs-screens/game.png" BB_KIDS_SCREENSHOT="$RUNNER_TEMP/beatblobs-screens/kids-high.png" node tools/test-startup-browser.cjs
+          bash tools/test-python-audio.sh
+      - name: Save browser smoke screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-smoke-${{ github.job }}
+          path: ${{ runner.temp }}/beatblobs-screens
+          if-no-files-found: warn
       - name: Build debug APK (testing only)
         run: |
           echo "sdk.dir=$ANDROID_HOME" > local.properties
@@ -101,6 +165,6 @@ jobs:
           bash tools/build-android-ci.sh debug
       - uses: actions/upload-artifact@v4
         with:
-          name: BeatBlobs-Public-debug-test-only
+          name: BeatBlobs-TEST-debug
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error

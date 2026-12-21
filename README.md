@@ -7,13 +7,24 @@ songs, build streaks and chase a high score with a touchscreen, computer
 keyboard, a gamepad mapped to keyboard keys, or connected MIDI controller.
 
 Beat Blobs is available as an Android app and a browser/PWA game. This public
-source edition is based on version **1.1.42** and contains no third-party
+source edition is based on version **1.1.69** and contains no third-party
 commercial song chart collections.
+
+Adult gameplay scenes retain fixed world-space proportions across phone, tablet,
+desktop, TV and Versus viewports. The camera adapts to the available display
+without stretching the DJ or stage furniture; the menu audience extends across
+the dance floor for portrait views. Neon and Metal also feature textured ceiling
+haze; Ibiza remains an open-air stage.
 
 ## [▶ Play Beat Blobs online](https://quadpunk.github.io/Beatblobs-public/)
 
 Play directly in your browser, without downloading an APK or creating an
 account. On supported browsers, Beat Blobs can also be installed as a PWA.
+
+## [Open Beat Blobs Chart Studio](https://quadpunk.github.io/Beatblobs-public/editor.html)
+
+A separate, full-size desktop editor with local AI drum analysis, chart import,
+editing and export. Open Chart Studio directly beside the language selector in the game and use Back to game to return. No game session or account required.
 
 [Source on GitHub](https://github.com/quadpunk/Beatblobs-public) ·
 **[Download Android APK](https://github.com/quadpunk/Beatblobs-public/releases/tag/Beatblobs)** ·
@@ -33,6 +44,20 @@ account. On supported browsers, Beat Blobs can also be installed as a PWA.
 | ![Neon DJ stage with a raised catwalk, crowd and eight pads](docs/images/adult-gameplay.png) | ![Ibiza sunset festival with palm trees, boats and four pads](docs/images/ibiza-gameplay.png) | ![Metal stage with guitars, torches, pentagrams and eight pads](docs/images/metal-gameplay.png) |
 | The original neon nightclub. | A sunset beach party. | A heavy metal-inspired stage. |
 
+### Adult — optional High graphics
+
+| Neon | Ibiza | Metal |
+| :---: | :---: | :---: |
+| ![High Neon game](docs/images/high-neon-gameplay.png) | ![High Ibiza game](docs/images/high-ibiza-gameplay.png) | ![High Metal game](docs/images/high-metal-gameplay.png) |
+| ![High Neon menu room](docs/images/high-neon-menu.png) | ![High Ibiza menu room](docs/images/high-ibiza-menu.png) | ![High Metal menu room](docs/images/high-metal-menu.png) |
+
+Neon images are actual screenshots of the High renderer in Chromium (1.1.62–1.1.64)
+(software WebGL), including the restored segmented wall equalizers and game UI.
+Ibiza and Metal images are offline visual previews of the integrated 1.1.60
+scene geometry and model data, without menu/HUD overlays.
+
+![Neon start screen with High LED equalizers](docs/images/high-neon-start.png)
+
 ### Kids
 
 | Club | Beach |
@@ -49,10 +74,65 @@ a generated demo chart. In-game HUD overlays are not included.*
 Edit notes with beat snapping, move them between lanes, rebuild selected
 sections from the analysis, and playtest any section without losing your edits.
 
+- Double-click or double-tap a note/cell to remove or add a note. A single click selects a note without editing it. Hold a note for about 420 ms to select it and drag it.
+- Mouse: drag empty space to box-select, drag selected notes to move the group, or Shift-click to toggle notes in the selection. Right-drag, middle-drag, the timeline, or Pan moves through the song without editing.
+- Touch: drag empty space to pan; use Select to draw a selection rectangle. Shift + mouse wheel or a horizontal wheel gesture pans.
+- Pinch with two fingers to zoom and pan around the midpoint, or use the mouse
+  wheel to zoom around the pointer. The zoom range is 1/4 beat to 32 bars,
+  limited by song length. The snap setting is independent (up to 1/64).
+- The ruler shows highlighted absolute song-time ticks at ten-second intervals
+  alongside beat/bar lines; labels are spaced out only if they would overlap.
+- Select: draw a rectangle to select notes across lanes and beats. Drag a selected
+  note to move the whole group, with relative timing preserved.
+- Copy or Cut a selection, navigate to another time, tap the time ruler or an
+  empty cell in Select or Pan mode, then Paste. Existing notes are not replaced.
+  Delete removes only the selection. Ctrl/Cmd+C, X, V and Delete also work.
+- The separate Section tools still support replacing entire time ranges.
+  Undo/Redo works for group moves, paste, cut and deletion.
+
+![Overview of the note grid at 12.5 bars, with absolute 0:10, 0:20 and 0:30 time labels](docs/images/chart-editor-time-ruler.png)
+
 ![Chart editor on a phone in portrait and landscape, showing the touch-friendly layout](docs/images/chart-editor-mobile.png)
 
-*Editor previews illustrate the desktop and mobile layouts with the game's actual
+*Editor previews (v1.1.44) illustrate the desktop and mobile layouts with the game's actual
 rendered note grid; the surrounding interface is reconstructed for these images.*
+
+## Chart Studio (desktop)
+
+Open [Chart Studio](https://quadpunk.github.io/Beatblobs-public/editor.html) directly.
+
+- Analyze once to generate Very Easy, Easy, Medium, Hard and Expert. Switch
+  between levels using the tabs without re-analysis. Each level keeps its notes
+  and independent undo/redo history.
+- Select a tool: Select, Pan, Copy, Cut, Paste, Delete or Fill beat. Copy/Delete
+  can act on a selection or note/rectangle. Paste places copied notes at the
+  clicked time. Fill beat adds missing notes on the chosen rhythmic interval
+  (including one per bar); drag over lanes and time or click to fill a
+  configurable duration (15 seconds by default).
+- Expand/collapse individual panels or hide an entire sidebar. The vertical
+  song overview follows the same time direction as the note grid; drag it to
+  navigate the song.
+- **Export all levels** saves one version-2 .bbchart containing the five note
+  charts and shared tempo grid. MIDI export uses only the active level.
+  In Beat Blobs, import the file for a matching song and choose **My notes**;
+  selecting a difficulty selects its corresponding chart. If a level has no
+  custom notes, the game generates its automatic chart instead. Version-1
+  single-chart files are still supported. No audio is included.
+
+
+- Open your own audio file, run ADTOF AI or Classic drum analysis, and generate
+  a chart at the chosen difficulty. Analysis and decoding take place locally.
+- Open a .bbchart, drum MIDI or compatible drum .chart without audio, or attach
+  the matching recording. Check timing, BPM and beat offset.
+- Use the large eight-lane grid, song overview, zoom, snap, group selection,
+  copy/paste, section editing, and undo/redo. Listen to the full song or loop a range.
+- Analyze without replacing existing notes to enable alignment and rebuilding ranges.
+- Export .bbchart or MIDI to use in Beat Blobs or share with another player.
+  Save a local draft if desired; the draft contains note data, not the audio.
+
+For developers: the Studio core is generated from the same analysis and chart
+editor code as the game. After editing those functions in index.html, run
+`python3 tools/sync-studio.py` and `python3 tools/sync-studio.py --check`.
 
 ## Share charts
 
@@ -65,7 +145,7 @@ rendered note grid; the surrounding interface is reconstructed for these images.
    chart is replaced only after confirmation; the original automatic analysis
    remains available.
 
-The `.bbchart` format keeps the exact note timestamps and editor beat grid.
+The `.bbchart` format keeps the exact note timestamps and editor beat grid. Charts with a tempo map are saved as version 3 (`tempos` plus section `markers`); `bpm` and `beatOffset` still describe the first segment. Tempo changes and section markers are used by Chart Studio, not by the game yet. The game opens these files and uses the first segment.
 Supported third-party drum MIDI and compatible drum `.chart` files are
 automatically aligned to the song when possible; check the alignment before
 playing and adjust it in the editor if needed. Use the same audio recording
@@ -81,7 +161,7 @@ imported charts and edits remain on the device unless you explicitly share them.
   own notes.
 - **Chart editor and note export:** after analysis, open the Notes tab and the
   editor. Edit all eight instrument lanes with a beat grid, zoom, snap
-  (1/2–1/32 or free timing), drag notes between times and instruments, undo/redo,
+  (1/2–1/64 or free timing), drag notes between times and instruments, undo/redo,
   listen or playtest the selected range/the full song, copy and replace sections,
   quantize a range, or rebuild a range using the automatic chart from any
   difficulty. The original analysis is preserved; Save stores a separate
@@ -101,13 +181,13 @@ imported charts and edits remain on the device unless you explicitly share them.
 - **Your sounds:** play the song's drums, use built-in drum samples or load
   your own samples.
 - **Rhythm and feedback:** scores, multipliers, streak effects and haptics
-  on supported platforms. Groove increases on hits and only decreases on missed notes,
-  even while the boost is active.
-- **Ready to play:** Demo menu: Short Demo and four tracks by Tricks & Traps (Glory Days, Flying Temple, Vessel of Eternity and Starting Over)
+  on supported platforms. Groove increases on hits and decreases only on missed notes or bomb hits, even while the boost is active.
+- **Bombs (Hard / Expert):** on by default, optional on the song screen. Dodge grey spiked tokens safely placed between drum hits. Hitting one resets the streak and removes 40 percentage points of Groove. Passing a bomb safely is not a miss; bomb statistics and records are tracked separately. Bombs are not part of exported charts.
+- **Ready to play:** Demo menu: Short Demo, four tracks by Tricks & Traps (Glory Days, Flying Temple, Vessel of Eternity and Starting Over), Ciptuned Rock tune by bertsz and Cosmic Combatants (7DaysofVGM) by LemonheadVGM
   and practice tracks. New installations default to the song's drums, On Pads
   timing and a metronome for practice tracks; saved selections are respected.
 - **Local high scores & timing analytics:** personal records for full songs,
-  filtered by difficulty, pads, game mode and chart type. See recent runs,
+  filtered by difficulty, pads, game mode, chart type and bomb setting. See recent runs,
   weighted accuracy, timing consistency, mean offset, mean absolute timing error,
   a timing distribution and instrument-by-instrument statistics. No online account
   or upload is required.
@@ -117,6 +197,10 @@ imported charts and edits remain on the device unless you explicitly share them.
   needed. Keep the backup file outside the app (Documents or Downloads).
 - **Archive songs:** remove audio to regain storage while retaining your own
   charts and score history. Reimport a matching recording to reuse your data.
+- **Nickname:** the first time you start the game you choose a nickname (or roll a
+  random one, as many times as you like) next to a language toggle. It is stored
+  on the device and shown with your achievements, high scores and in Settings,
+  where you can change it. It is local only and not unique across devices.
 - **Achievements and daily streak:** finish a full song on consecutive local
   calendar days. Earn Perfect Run, Full Combo, combo milestones, single-song
   hit-count milestones and timing achievements. Progress is local and included
@@ -135,12 +219,12 @@ imported charts and edits remain on the device unless you explicitly share them.
 - **MIDI permission:** requested only after choosing MIDI controls or MIDI
   calibration, not during startup or touchscreen/keyboard play.
 - **Challenge warnings:** visual grayscale when the crowd meter falls to 25%, with color restored at 40%. A failed song ends with a short vinyl-style slowdown, animated crowd message and automatic audio cleanup. Practice and No Fail are unaffected.
-- **Live audience:** Neon, Ibiza and Metal feature a dense, opaque crowd whose beat-synced movement progressively follows the groove meter. Kids Club and Beach have a colorful crowd of 350 Blobs facing the far end of the catwalk, with three levels of detail. About 25% dance at the start; more bounce and cheer as Groove increases. The simpler distant Blobs have no arms. EQ bars sit along the raised highway edges.
+- **Live audience:** Neon, Ibiza and Metal feature a dense, opaque crowd whose beat-synced movement progressively follows the groove meter. Occasional raised phones and changing colored rim lights add concert atmosphere, with a smaller crowd in the Adult start menus. Kids Club and Beach have a colorful crowd of 350 Blobs facing the far end of the catwalk, with three levels of detail. About 25% dance at the start; more bounce and cheer as Groove increases. The simpler distant Blobs have no arms. EQ bars sit along the raised highway edges.
 - **Adult scenery:** Metal features guitar mounts, pentagram medallions and flickering wall torches; Ibiza has distant islands and boats silhouetted against the sunset horizon.
-- **Performance:** Adult audience animations use prewarmed sprite atlases (no per-frame texture uploads), batched wall ornaments, and a graphics-only adaptive render scale after sustained slow frames. Kids uses the same adaptive render scale in crowd scenes: simplified middle-distance 3D Blobs are instanced and updated at 15 Hz, and the distant crowd uses pre-baked beat-synchronised sprite poses. Input judgment and song time are unchanged.
+- **Performance:** Adult audience animations use a GPU-driven instanced mesh of about 1,000–1,260 spectators, a shared pose atlas, beat-synced hopping and swaying, slow rim-light palette changes (no per-frame instance/texture uploads), batched wall ornaments, and a graphics-only adaptive render scale after sustained slow frames. Kids uses the same adaptive render scale in crowd scenes: simplified middle-distance 3D Blobs are instanced and updated at 15 Hz, and the distant crowd uses pre-baked beat-synchronised sprite poses. Input judgment and song time are unchanged.
 - **Notes in both Kids and Adult:** low-profile colored tokens with a small gray cap, matching open-ring pads, subtle beat lines, and consistent four/eight-lane colors. Raised catwalk with full-body spectator clearance in both modes; Ibiza has a denser audience with forward/backward caps in its prewarmed crowd atlases.
 - **Menu soundtrack:** the supplied FutureAmbient_3 MP3 plays in a continuous loop across the menus and fades out for gameplay or calibration. Android attempts playback at startup;
-  browsers that block autoplay start the loop after the first permitted interaction.
+  browsers that block autoplay start the loop after the first permitted interaction. Speakers also pulse to the measured bass attacks of the menu music; the Neon / Kids menu wall features a changing localized message.
 - **Fretboard icon:** four color-coded notes and pads on the game highway, shared by browser tabs, installed web apps and Android launchers.
 - **Keyboard mappings:** saving the wizard activates its selected pad count. Unless configured independently, four-pad play uses the first four learned eight-pad keys. Physical keys always control their displayed lane.
 - **Adult crowd:** about 25% dance gently from the start, with more people joining as the groove meter rises.
@@ -166,6 +250,11 @@ On a new installation or device, open the same screen, select the backup file
 and review the preview before restoring. Existing songs and samples are
 preserved, matching records retain the best score, and backup settings replace
 current settings. The file is processed locally; Beat Blobs does not upload it.
+The nickname is part of both backup types. Restoring onto a device with no
+progress yet adopts the backup's nickname; a device that already has scores or
+achievements keeps its own nickname and tells you which one the backup held.
+Backups made after the nickname was introduced cannot be opened by older
+versions of the app.
 If you deliberately choose a cloud-backed file location, that provider manages
 the file. Keep a copy and verify it before uninstalling. Very large backups may
 be limited by browser memory or free disk space.
@@ -191,9 +280,23 @@ From this repository root, run:
 python3 -m http.server 8000 --directory app/src/main/assets/www
 ```
 
-Open <http://localhost:8000/>. On Windows, use `py -m http.server`
+Open <http://localhost:8000/> for the game or
+<http://localhost:8000/editor.html> for Chart Studio. On Windows, use `py -m http.server`
 with the same arguments if that is how Python is installed.
 Do not open the HTML via `file://`.
+
+For local testing without the PWA cache, generate the standalone web edition
+with `python3 tools/make-local.py ../BeatBlobs-local` (the destination must
+not already exist), then run `python3 ../BeatBlobs-local/start-local.py`.
+On Windows, double-click START-BEATBLOBS.bat in that folder.
+The launcher binds only to loopback, serves MP3s as audio/mpeg and uses
+no-store. The standalone edition retires a previous Beat Blobs worker/cache
+for that exact scope, without touching saved songs, scores or settings.
+Use the same hostname and port as before to retain the same browser storage.
+Do not clear site data; export a full backup before changing origins.
+
+Public PWA audio stays available offline; a failed bundled MP3 decode retries
+the server once and repairs the media cache if the response is valid.
 
 ### Host your own fork with GitHub Pages
 
@@ -214,7 +317,7 @@ build is needed.
 
 With the Static HTML workflow enabled, pushes to the configured default branch
 publish the web game automatically. Your fork's Pages URL will be shown under
-**Settings → Pages**. This publishes only the browser game, not the Android
+**Settings → Pages**. This publishes both the browser game and Chart Studio, not the Android
 source or project documentation.
 
 ## Build Android
@@ -274,11 +377,63 @@ any necessary permissions. The ADTOF component lives in
 `app/src/main/assets/www/adtof/`. To build without it, remove that
 directory and its script tag from `index.html`. The classic engine will
 be selected automatically, and the offline cache treats ADTOF as optional.
-The four recorded demos are from [Free Rhythm Game Music Pack 1](https://opengameart.org/content/free-rhythm-game-music-pack-1), released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
+The first four recorded demos are from [Free Rhythm Game Music Pack 1](https://opengameart.org/content/free-rhythm-game-music-pack-1), released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). The additional demos are [Ciptuned Rock tune](https://opengameart.org/content/ciptuned-rock-tune) and [Cosmic Combatants](https://opengameart.org/content/7daysofvgm-free-asset-pack), also CC0. The eight bundled crowd recordings are also CC0 1.0; their individually verified source pages are listed in the crowd source notice.
+
+## Graphics Low / High
+Use the **Graphics: Low / High** button beside the language selector on the start screen or main menu.
+Low is the original graphics pipeline and the default for existing installations.
+High enables the optional adult scene upgrade in Neon, Metal and Ibiza, including their menu rooms:
+denser human crowd models, animated DJs, a strumming Metal guitarist, enhanced stage materials,
+lighting and subtle bloom. Neon High also restores animated segmented LED wall equalizers
+with the High material and shader treatment, in the gameplay room and menu.
+High DJs now use the original beat-synchronised Low DJ pose for body sway, head movement and arm gestures, with restrained front fill. The High crowd bends its knees and rises onto its toes, with a rotating subset taking short beat-synchronised airborne jumps and landing with bent knees. The Metal guitarist stops strumming when the backing music is paused, muted, silent or finished. Adult High menus and gameplay have six side-by-side camera buttons: **A** (automatic), **1** (original, default), **2** (balcony looking down 40°), **3** (side view looking down 37°), **4** (closer stage view looking down), **5** (from the DJ booth toward the crowd, looking down 38°, with a dark rear boundary). Automatic prefers 8–10 second cuts in long note-free breaks and returns before the next notes enter the highway; 8–10 second streak/Groove cuts are also retained. Reduced motion uses the standard view in Auto. Low always uses the original camera and hides the camera controls; switching back to High restores the saved selection. The 3D note lane, pad projection and hit timing stay fixed during all cuts. The selected mode is saved locally. Kids, Versus and calibration retain their original views.
+
+**High performance:** During Adult and Kids solo gameplay the original moving lane, pads,
+notes and hit effects are drawn at display-refresh cadence. The concert venue,
+performers, crowd and bloom/FXAA are rendered to an independent cached background
+at up to 30 Hz and 82% linear resolution. On sustained slowdowns the venue
+steps down (30 Hz / 70%, 24 Hz / 65%, 20 Hz / 58%, 15 Hz / 50%) before lane
+resolution is reduced. The music clock and input judgment are unchanged.
+High scene bloom remains on the venue; the foreground uses its original
+materials. The performance overlay reports overall FPS, average draw work, and
+actual/target venue Hz and resolution. A failed split pipeline falls back to
+the full High renderer. Low, Versus and the editor do not use the split
+pipeline. Actual FPS depends on the device.
+
+**Kids High (first edition):** The same Graphics Low/High selection now
+also upgrades the Kids band and all four Kids venues without replacing the
+existing blob DJs, producers, audience, astronauts or instruments. Club gains
+a bounded concert room, LED panels, soft beams and ceiling haze; Studio adds
+warm/cool stage lighting, acoustic-room lighting and LED panels; Beach adds
+textured sand, sunset glow and animated sea glints; Space adds a layered
+nebula/star backdrop, planet material shading and colored rim light. The
+original Kids menu band gains soft stage lights, LED wall panels and contact
+shadows. Indoor haze is confined to indoor rooms. The gentler Kids
+bloom/colour grade uses the shared High renderer, with separate performance
+budgets and no download of the Adult models. Low restores the original
+scene/materials. Kids retains its original camera and control geometry.
+
+
+Two-player Versus retains the original renderer. Kids supports both Low and High in solo play.
+
+**Speaker fit (1.1.70):** Kids Club, Studio, Beach and the start menu now use cabinet-aware driver placement. The metal surround rings, tweeters, ports and LED strips stay inside their own front panels with clear separation. Adult front/side grilles remain framed at full bass pressure, including the High menu material.
+High is opt-in, locally saved and may need more GPU resources. The note positions,
+input, audio clock, chart editor, scoring and achievements are unchanged by this option.
+The model data is bundled locally and loaded on demand, with an original-renderer fallback
+and a visible notice on failure. PWA installations fetch High graphics only when needed.
+See [Graphics integration checklist](docs/GRAPHICS-HIGH.md).
+
+Quiet crowd effects use a separate audio bus: loading cheers/claps, failure reactions,
+completion applause and a low ambient crowd loop under menu music. The UI sound option controls reactions; the menu music switch controls the background loop. A separate Crowd sound on/off and volume setting controls both. Versus does not
+duplicate these effects. The new two CC0 demos include precomputed AI and Classic analyses.
+
+All eight audience effects have been replaced with individually verified CC0 1.0 recordings. See [source and license notice](app/src/main/assets/www/music/crowd/CROWD-AUDIO-SOURCES.txt).
+
+**Performance:** Low remains the default and both Low and High can be chosen freely on the nickname screen, start screen, and in the main menu. The selected quality is saved. There is no RAM/CPU threshold, device warning or automatic downgrade for low FPS. During sustained slowness, resolution can adapt separately in the menu and game without switching graphics modes. A genuine graphics loading/rendering error still falls back safely to Low. Menus, pause and results are capped at 30 fps; gameplay and the chart editor are not.
 
 ## Maintaining the public edition
 
-Run `python3 tools/check_public.py` before publishing. The same check
+Edit `version.json` and run `python3 tools/set-version.py` to update Android, the in-game version, manifest query and PWA cache together. Run `python3 tools/check_public.py` before publishing. The same check
 runs on GitHub Actions. Keep private audio/chart collections, personal
 files and signing credentials out of the repo and its history.
 
@@ -290,3 +445,28 @@ the public repository.
 - Neon stage: four subtle wall-mounted moving beams sweep across the ceiling.
 - Hit and streak feedback uses perspective-safe side areas instead of covering notes.
 - Automatic Count in for long intros: countdown ends when the first note enters the highway.
+
+## Local Versus (two players)
+
+Open any playable song and choose **Versus** beside Play and Extra modes. Two independent four-pad gameplay views use the same song, section, tempo, loop and audio clock. Each player selects Touch, Keyboard, Gamepad or MIDI, their own difficulty and automatic/custom chart, and can learn four individual pad mappings and calibrate timing. Two players can use the same keyboard or MIDI controller only with distinct input bindings; separate MIDI devices and gamepads are supported. Landscape is recommended on phones.
+
+Pause, resume and restart are shared. Players have separate notes, streaks, groove, scores and challenge failure; the winner is decided by completion (a surviving player beats a failed player), then raw score. Difficulty and chart choice are not handicapped. Only player 1's results and achievements are recorded under the active nickname. The guest's settings can be reused, but guest progress is not persisted. The shared recording plays once; in Song drums mode it plays without per-player drum-stem attenuation. Samples and custom sample hits are independent. Hardware haptics and outgoing MIDI lighting are disabled in Versus to avoid conflicting feedback between the players. Solo play and Chart Studio remain separate.
+
+## Android TV and optional TV mode in the web app
+
+The same APK supports phone/tablet and Android TV/Google TV (Android 8 or later). It declares the TV launcher and a 320×180 banner; a touchscreen is not required. The game recognizes Android TV via the system UI mode and TV hardware features. To force the mode on a box that is not detected, open **Pads & settings → Info → TV mode → On**. The setting is also available in the web app; on browsers where TV identification is reliable, Automatic enables it. Ordinary phones, tablets and desktop browsers remain in the regular mode unless selected explicitly.
+
+- Use the remote/gamepad D-pad to move the highlighted focus, OK/A to activate, and Back/B to return. For lists, ranges and number fields, select the field, adjust with the arrows and press OK to confirm.
+- **Remote control** on the first screen maps four pads to Left/Down/Up/Right. The remote's OK or Back pauses play.
+- Select Keyboard/Gamepad to learn four or eight game buttons. In TV mode, use **Learn buttons**, press the intended buttons in order, and save. Start (or Back) leaves the learning capture; Start also pauses/resumes playback. In the timing calibration, Start switches between tapping and navigation.
+- Android TV uses native D-pad and gamepad key events, hat axes and digital/analog triggers; MIDI uses the existing Android MIDI bridge. The web TV mode uses browser keyboard events and Web Gamepad where implemented. Web MIDI, WebGL, audio decoding and access to local files depend on the TV browser.
+- Versus supports separate controller mappings, shared playback and two four-pad playfields. TV solo and TV Versus settings are saved separately from their normal-mode equivalents and included in a Beat Blobs backup. Songs, charts, nickname, results and achievements are still shared within the installation.
+- TV-only presentation adds safe margins, prominent focus and caps the render buffer at 1280×720-equivalent resolution (with adaptive reduction for slower devices). The display itself stays fullscreen. No Chart Studio files were changed; a keyboard/mouse is recommended for chart editing.
+- On Android TV, the system document picker is preferred for local songs, samples and backups; a GET_CONTENT fallback is used for imports. USB media must be exposed by the box's system/file manager. Some boxes and web browsers lack a compatible file picker. In a browser, a trusted remote/keyboard/mouse action may be required to open file selection.
+- Calibrate timing on the actual TV/audio system, preferably with the TV's low-latency game mode enabled. HDMI, Bluetooth, WebView and box GPU performance vary by model. Physical TV/MIDI/gamepad verification is still required for this first TV revision.
+
+Automated local checks: `python3 tools/check_public.py`, `node tools/test-tv.cjs`, `node tools/test-versus.cjs`, `node tools/test-nickname.cjs`, and `node tools/test-studio-autosave.cjs`.
+
+**Camera and performer refinement (1.1.71):** The DJ backlight is placed behind the animated mesh (including the deepest arm poses). The High post-process reuses the already allocated RGBA target to soften rim highlights, reduce bloom bleed inside the opaque DJ silhouette and preserve its detail without a separate higher-resolution render or more draw calls. The Neon High gameplay and menu floors have slightly darker tints. Low/Kids keep their previous look. Shader source, animation bounds and camera geometry are regression-tested; visual GPU verification on a real device remains recommended.
+
+**Camera framing (1.1.72):** Adult High scales the entire DJ setup (DJ/guitarist, booth, speakers and attached lights) uniformly to 85% of the prior size in view 1 and 70% in views 2–5, anchored at the original stage floor. The stage architecture, crowd, highway geometry and standard note camera do not change. The closer camera 4 also pulls back modestly and uses a wider lens, reducing apparent performer size relative to the other views. Pause stays at the upper right, above the camera row. Auto alternates 13 seconds of the standard menu view with 9-second alternate views while menu music plays; gameplay cuts last 8–10 seconds when safe. Pause/fail/unsafe note arrivals can interrupt a cut. Low, Kids, Versus and calibration keep their existing camera behavior.

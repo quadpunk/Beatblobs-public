@@ -20,8 +20,8 @@ android {
         applicationId 'se.beatblobs.app.community'
         minSdk 26
         targetSdk 34
-        versionCode 44
-        versionName '1.1.42-public'
+        versionCode 74
+        versionName '1.1.72-public'
     }
 
     signingConfigs {
@@ -37,6 +37,10 @@ android {
     }
 
     buildTypes {
+        debug {
+            applicationIdSuffix '.test'
+            versionNameSuffix '-test'
+        }
         release {
             minifyEnabled false
             if (signingReady) {

@@ -1,16 +1,38 @@
-"""Verify that the public snapshot contains no private song databases or keys."""
+"""Validate bundled game assets; forbid private song databases in public builds."""
 from pathlib import Path
 import re
+import argparse
+import os
 import sys
 import json
+import subprocess
 
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--private-test", action="store_true",
+                    help="Allow the known private database paths in the owner’s private test repository.")
+args = parser.parse_args()
+if args.private_test and os.environ.get("GITHUB_ACTIONS") == "true":
+    try:
+        event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text(encoding="utf-8"))
+        repository = event["repository"]
+        allowed = (os.environ.get("GITHUB_REPOSITORY", "").lower() == "quadpunk/beatblobs"
+                   and repository.get("private") is True
+                   and repository.get("full_name", "").lower() == "quadpunk/beatblobs")
+    except (OSError, KeyError, ValueError, TypeError):
+        allowed = False
+    if not allowed:
+        sys.exit("Private-test mode is only permitted in the private quadpunk/Beatblobs repository.")
 root = Path(__file__).resolve().parents[1]
 web = root / "app/src/main/assets/www"
 problems = []
+web_rel = web.relative_to(root)
 for p in root.rglob("*"):
     rel = p.relative_to(root)
     if any(n in {"mididb", "charts-db.json"} for n in rel.parts):
-        problems.append(str(rel))
+        known_private_data = (rel == web_rel / "charts-db.json"
+                              or rel.is_relative_to(web_rel / "mididb"))
+        if not (args.private_test and known_private_data):
+            problems.append(str(rel))
     if p.is_file() and p.suffix.lower() in {".mid", ".midi", ".sng", ".chart", ".jks", ".keystore", ".p12", ".apk", ".aab"}:
         problems.append(str(rel))
     if p.is_file() and (p.name in {"key.properties", "local.properties", ".env"} or p.name.startswith(".env.")):
@@ -32,7 +54,14 @@ if (web / "adtof").exists():
     for path in ("engine.js", "adtof-f16.json", "LICENSE-ADTOF.txt"):
         if not (web / "adtof" / path).is_file():
             problems.append("Incomplete ADTOF component: " + path)
+if (web / "editor.html").exists():
+    studio = (web / "editor.html").read_text(encoding="utf-8")
+    for asset in ("editor.html", "studio.css", "studio-host.js", "studio-core.js", "studio-app.js"):
+        if not (web / asset).is_file() or asset not in json.loads(m.group(1)):
+            problems.append("Missing Studio asset: " + asset)
+    if subprocess.run([sys.executable, str(root / "tools/sync-studio.py"), "--check"], cwd=root).returncode:
+        problems.append("Shared Studio code is out of sync")
 if problems:
     print("Public checks failed:\n- " + "\n- ".join(problems), file=sys.stderr)
     sys.exit(1)
-print("PASS: public contents, offline assets and license notices")
+print("PASS: private test contents, offline assets and license notices" if args.private_test else "PASS: public contents, offline assets and license notices")

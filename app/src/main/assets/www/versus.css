@@ -1,0 +1,34 @@
+/* Local versus overlays only; solo and editor selectors are not changed. */
+#bbVersusRoot[hidden],#bbVersusRoot [hidden]{display:none!important}
+#bbVersusRoot{position:fixed;inset:0;z-index:10000;background:#0d1020;color:#fff;isolation:isolate;overflow:hidden}
+#bbVersusRoot .vsSetup{height:100%;display:flex;align-items:center;justify-content:center;padding:12px;overflow:auto;touch-action:pan-y}
+#bbVersusRoot .vsPanel{max-width:740px;width:100%;max-height:100%;overflow:auto;background:#20243b;border:1px solid #525b7c;border-radius:20px;padding:clamp(12px,2vw,24px);text-align:center;touch-action:pan-y}
+#bbVersusRoot h2,#bbVersusRoot h3{margin:0 0 5px}
+#bbVersusRoot p{margin:8px 0}
+#bbVersusRoot .vsIntro,#bbVersusRoot small{color:#c0c6da;font-size:.88rem}
+#bbVersusRoot .vsCards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;text-align:left}
+#bbVersusRoot .vsCard{border:1px solid #697089;border-top:3px solid #3ee0d0;border-radius:12px;padding:10px;display:grid;gap:7px;align-content:start}
+#bbVersusRoot .vsCard:nth-child(2){border-top-color:#ff6ba7}
+#bbVersusRoot .vsField{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:5px;align-items:center;font-size:.85rem}
+#bbVersusRoot select,#bbVersusRoot input{width:100%;min-height:34px;background:#13172b;color:#fff;border:1px solid #65708c;border-radius:7px;padding:4px 5px;font:inherit;pointer-events:auto}
+#bbVersusRoot button{min-height:34px;font-size:clamp(11px,1.9vw,15px);padding:6px 9px;white-space:normal;line-height:1.15}
+#bbVersusRoot .vsBindings{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+#bbVersusRoot .vsBindings button{overflow-wrap:anywhere;min-height:38px}
+#bbVersusRoot .vsLearning{outline:2px solid #ffe057!important}
+#bbVersusRoot .vsActions{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;padding-top:8px}
+#bbVersusRoot .vsStatus{font-size:.85rem;min-height:1.3em;color:#ffdd70}
+#bbVersusRoot .vsStage{height:100%;display:flex;flex-direction:column;background:#080b14}
+#bbVersusRoot .vsBar{height:38px;flex-shrink:0;display:grid;grid-template-columns:1fr auto auto 1fr;align-items:center;gap:8px;background:#121827;padding:2px 8px;font-size:clamp(10px,2vw,16px)}
+#bbVersusRoot .vsBar b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#3ee0d0}
+#bbVersusRoot .vsBar b:last-child{text-align:right;color:#ff82b7}
+#bbVersusRoot .vsFrames{display:flex;flex:1;min-height:0;gap:2px;background:#535b75}
+#bbVersusRoot iframe{border:0;width:calc(50% - 1px);height:100%;display:block;min-width:0;background:#101526;touch-action:none}
+#bbVersusRoot .vsOverlay{position:absolute;inset:38px 0 0;background:#070a15b8;display:flex;align-items:center;justify-content:center;z-index:2;padding:12px}
+#bbVersusRoot .vsOverlay .vsPanel{max-width:420px}
+#bbVersusRoot .vsOverlay.vsResult{inset:auto 0 0;background:transparent;pointer-events:none;padding:6px}
+#bbVersusRoot .vsOverlay.vsResult .vsPanel{pointer-events:auto;padding:8px;max-width:520px}
+#bbVersusRoot .vsResult h2{font-size:1.2rem}
+#bbVersusRoot .vsResult p{font-size:.85rem;margin:2px 0}
+body.bb-versus-child #pauseB,body.bb-versus-child #bAgain,body.bb-versus-child #bMenu2,body.bb-versus-child #bResStats,body.bb-versus-child #bAutoPractice,body.bb-versus-child #resFix{display:none!important}
+body.bb-versus-child #res .panel{max-height:100%;overflow:auto;touch-action:pan-y}
+@media(max-width:420px){#bbVersusRoot .vsField{grid-template-columns:1fr;gap:2px}#bbVersusRoot .vsCard{padding:7px}#bbVersusRoot .vsIntro{font-size:.75rem}}
