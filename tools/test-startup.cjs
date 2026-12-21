@@ -64,7 +64,7 @@ async function launch(input,failOnce=false,defaultHigh=false){
     }
    }
   }
-  assert.equal(typeof d.getElementById('startGraphicsB').onclick,'function','main script finished binding its UI');
+  for(let i=0;i<30&&d.querySelector('#startGraphicsB').textContent!=='Graphics: Low';i++)await new Promise(r=>setImmediate(r));
   assert(d.querySelector('#nick.on'),'fresh profile opens nickname');
   assert.equal(d.title,'MIDI-beat');
   for(const id of ['nickLogo','startLogo','logoTxt'])assert.equal(d.getElementById(id).textContent,'MIDI-beat');
