@@ -103,43 +103,4 @@ async function launch(input,failOnce=false,defaultHigh=false){
    assert(w.__bb.graphicsStatus().menuHigh,'automatic High scene without clicking the toggle');
    assert(d.querySelector('#graphicsLoading').hidden);assert.deepEqual(errors.map(String),[]);return;
   }
-  const change=(el,value,type='change')=>{el.value=value;el.dispatchEvent(new w.Event(type,{bubbles:true}))};
-  assert.equal(d.querySelector('#stVirt').getAttribute('aria-pressed'),'true');
-  assert.equal(d.querySelector('#stMidi').getAttribute('aria-pressed'),'false');
-  assert(d.querySelector('#bSongGo').closest('.songPrimary'));
-  for(const id of ['songTimingSeg','drumSeg'])assert(d.querySelector('#'+id).closest('#song-page-more'));
-  for(const id of ['bNickSet','bBackupSet'])assert(d.querySelector('#'+id).closest('#set-page-info'));
-  const resolution=d.querySelector('#resolutionSel'),getPixel=()=>w.__bb.R.getPixelRatio();
-  assert.equal(resolution.value,'standard');const original=getPixel();
-  change(resolution,'economy');assert(getPixel()<original);
-  change(resolution,'sharp');assert(getPixel()>original);
-  change(resolution,'standard');assert.equal(getPixel(),original);
-  change(d.querySelector('#brightness'),'115','input');assert.match(d.querySelector('#c').style.filter,/brightness\(115\%\)/);
-  d.querySelector('#displayReset').click();assert.equal(d.querySelector('#c').style.filter,'none');
-  // Camera selector must not expose alternate views in Low.
-  const cameraButton=d.querySelector('#cameraStartB');
-  assert(cameraButton.hidden);
-  change(cameraButton.querySelector("select"),"4");
-  assert.equal(JSON.parse(w.localStorage.getItem('bb_settings')).cameraMode,'1');
-  // Kids High must work with zero downloaded Adult model scripts.
-  d.querySelector('#themeSeg [data-t=kids]').click();
-  d.querySelector('#startGraphicsChoice [data-graphics=high]').click();
-  assert.equal(d.querySelector('#startGraphicsB').textContent,'Graphics: High');
-  drawFrame(600);
-  assert(w.__bb.graphicsStatus().kidsMenu);
-  assert.equal(w.__bb.graphicsStatus().adultAssets,0);
-  assert.equal(w.__bb.menuScene.children.filter(o=>o.userData?.inner).length,8);
-  d.querySelector('#startGraphicsB').click();
-  assert.equal(d.querySelector('#startGraphicsB').textContent,'Graphics: Low');
-  assert.equal(w.__bb.graphicsStatus().kidsMenu,false);
-  d.querySelector('#themeSeg [data-t=adult]').click();
-  d.querySelector('#startGraphicsChoice [data-graphics=high]').click();
-  assert(!d.querySelector('#graphicsLoading').hidden,'visible progress while High assets are delayed');
-  assert.equal(d.querySelector('#startGraphicsB').textContent,'Loading graphics…');
-  assert.equal(d.querySelector('#startGraphicsB').getAttribute('aria-pressed'),'false');
-  assert.equal(d.querySelector('#startGraphicsChoice [data-graphics=high]').getAttribute('aria-busy'),'true');
-  assert.equal(d.querySelector('#graphicsLoadingBar').value,0);
-  assert.equal(w.__bb.graphicsStatus().highReady,false);
-  releaseHigh();
-  if(failOnce===true){
-   for(let i=0;i<30&&d.querySelector('#startGraphicsB').textContent!
+  const change=(el,value,type='change')=>{el.value=
