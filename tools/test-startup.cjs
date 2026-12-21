@@ -114,7 +114,7 @@ async function launch(input,failOnce=false,defaultHigh=false){
   change(resolution,'economy');assert(getPixel()<original);
   change(resolution,'sharp');assert(getPixel()>original);
   change(resolution,'standard');assert.equal(getPixel(),original);
-  change(d.querySelector('#brightness'),'115','input');assert.match(d.querySelector('#c').style.filter,/brightness\(115%\)/);
+  change(d.querySelector('#brightness'),'115','input');assert.match(d.querySelector('#c').style.filter,/brightness\(115\%\)/);
   d.querySelector('#displayReset').click();assert.equal(d.querySelector('#c').style.filter,'none');
   // Camera selector must not expose alternate views in Low.
   const cameraButton=d.querySelector('#cameraStartB');
@@ -142,46 +142,4 @@ async function launch(input,failOnce=false,defaultHigh=false){
   assert.equal(w.__bb.graphicsStatus().highReady,false);
   releaseHigh();
   if(failOnce===true){
-   for(let i=0;i<30&&d.querySelector('#startGraphicsB').textContent!=='Graphics: Low';i++)await new Promise(r=>setImmediate(r));
-   assert.equal(d.querySelector('#startGraphicsB').textContent,'Graphics: Low');
-   assert(!d.querySelector('#graphicsNotice').hidden,'visible fallback notice');
-   assert.equal(errors.length,1);errors.length=0;
-   d.querySelector('#startGraphicsB').click();
-  }
-  for(let i=0;i<30&&d.querySelector('#startGraphicsB').textContent!=='Graphics: High';i++)await new Promise(r=>setImmediate(r));
-  assert.equal(d.querySelector('#startGraphicsB').textContent,'Graphics: High','all High assets loaded');assert.equal(d.querySelector('#startGraphicsChoice [data-graphics=high]').getAttribute('aria-pressed'),'true');
-  drawFrame();assert.equal(d.querySelector('#startGraphicsB').textContent,'Graphics: High','High frame did not fall back: '+errors.map(String).join('; '));
-  assert(!cameraButton.hidden);assert(d.querySelector('#graphicsLoading').hidden);assert(streamUpdates>=10,'stream byte progress');assert(observedProgress.some(n=>n>0&&n<99),'intermediate byte progress visible');assert(w.__bb.graphicsStatus().menuHigh,'actual High menu active');
-  for(const id of ['cameraStartB','cameraMenuB'])assert.deepEqual([...d.querySelector('#'+id).querySelectorAll('option')].map(b=>b.value),['A','1','2','3','4']);
-  assert.deepEqual([...d.querySelector('#cameraModeB').querySelectorAll('option')].map(b=>b.value),['A','1','2','3','4','5']);
-  for(const mode of ['2','3','4','A','1']){
-    const b=cameraButton.querySelector("select");change(b,mode);
-    assert.equal(b.value,mode);
-    assert.equal(JSON.parse(w.localStorage.getItem('bb_settings')).cameraMode,mode);
-    drawFrame();
-  }
-  change(d.querySelector('#cameraModeB select'),'5'); // gameplay preference returning to the menu
-  for(const id of ['cameraStartB','cameraMenuB'])assert.equal(d.querySelector('#'+id+' select').value,'1');
-  assert.equal(d.querySelector('#cameraModeB select').value,'5');
-  drawFrame();
-  d.querySelector('#startGraphicsB').click();assert.equal(d.querySelector('#startGraphicsB').textContent,'Graphics: Low');
-  assert(cameraButton.hidden);assert.equal(JSON.parse(w.localStorage.getItem('bb_settings')).cameraMode,'5');
-  Object.assign(w.__bb.game,{on:true,paused:true,counting:false,pauseSt:12.3,pauseElapsed:12.4});
-  const prefs=()=>JSON.parse(w.localStorage.getItem("bb_settings")),baseOffset=prefs().offsetMs;
-  d.querySelector('#pauseSoundB').click();assert(!d.querySelector('#pauseSoundW').hidden);
-  change(d.querySelector('#pauseInput'),'25','input');assert.equal(prefs().touchMs,25);
-  change(d.querySelector('#pauseVideo'),'-15','input');assert.equal(prefs().videoMs,-15);
-  change(d.querySelector('#pauseMusic'),'55','input');assert.equal(prefs().mix.music,.55);
-  assert.equal(prefs().offsetMs,baseOffset);assert.equal(w.__bb.game.pauseSt,12.3);assert.equal(w.__bb.game.pauseElapsed,12.4);
-  Object.assign(w.__bb.game,{on:false,paused:false});
-  assert.match(w.localStorage.getItem('bb_profile'),/StartupTest/);
-  assert.deepEqual(errors.map(String),[]);
- }finally{dom.window.close()}
-}
-(async()=>{
- // Reintroduce the old ordering in memory: prove the full startup test detects it.
- const bad=html.replace(/\/\/ BEGIN HIGH GRAPHICS STATE[\s\S]*?\/\/ END HIGH GRAPHICS STATE/,m=>'').replace('const highSources=',html.match(/let highAssetsReady[^\n]+/)[0]+'\nconst highSources=');
- await assert.rejects(launch(bad),/Cannot access 'highGame' before initialization/);
- await launch(html,false,true);await launch(html);await launch(html,true);await launch(html,'repair');
- console.log('PASS: whole shipped script in original order; old TDZ regression fails; profile, default High, saved Low, visible download progress, streamed assets, corrupt response recovery, fallback and retry, actual menu switch');
-})().catch(err=>{console.error(err);process.exitCode=1});
+   for(let i=0;i<30&&d.querySelector('#startGraphicsB').textContent!
