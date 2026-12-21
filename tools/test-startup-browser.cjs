@@ -195,8 +195,13 @@ const server=http.createServer((req,res)=>{
   await page.emulateMedia({reducedMotion:'no-preference'});
   await page.locator('#bDemo').click();
   await page.locator('#demo.on [data-demo="short"]').click();
-  assert(await page.locator('#song.on .songPrimary #bSongGo').isVisible());
-  await page.locator('#song.on #bSongGo').click({timeout:60000});
+  // loadDemo() renders audio and loadSong() awaits drum analysis before
+  // showing the song screen. Do not equate clicking with finishing analysis.
+  const playButton=page.locator('#song.on .songPrimary #bSongGo');
+  try{await playButton.waitFor({state:'visible',timeout:120000})}
+  catch(e){const state=await page.evaluate(()=>({screen:document.querySelector('.scr.on')?.id,loading:document.querySelector('#loadS')?.textContent,demoError:document.querySelector('#demoMsg')?.textContent}));throw Error('Short Demo did not reach Play: '+JSON.stringify(state)+'; '+errors.join('; '),{cause:e})}
+  assert(await playButton.isVisible());
+  await playButton.click({timeout:60000});
   await page.locator('#hud.on #pauseB').waitFor({timeout:90000});
   await page.waitForTimeout(1400);
   assert.deepEqual(errors,[],'High gameplay and shader errors');
