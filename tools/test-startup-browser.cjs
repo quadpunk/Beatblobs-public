@@ -96,7 +96,7 @@ const server=http.createServer((req,res)=>{
   assert.equal(await page.locator('#themeSeg [data-t="kids"]').textContent(),'Kids');
   assert.equal(await page.locator('#startGraphicsB').textContent(),'Graphics: High');
   for(const mode of ['2','3','4','A','1']){
-    const b=page.locator('#cameraStartB [data-camera='+mode+']');await b.click();
+    const b=page.locator('#cameraStartB [data-camera="'+mode+'"]');await b.click();
     assert.equal(await b.getAttribute('aria-pressed'),'true');
     await page.waitForTimeout(150);
   }
@@ -154,7 +154,7 @@ const server=http.createServer((req,res)=>{
 
   if(process.env.BB_GAME_SCREENSHOT)await page.screenshot({path:process.env.BB_GAME_SCREENSHOT});
   for(const mode of ['2','3','4','5','A','1']){
-    const b=page.locator('#cameraModeB [data-camera='+mode+']');await b.click();
+    const b=page.locator('#cameraModeB [data-camera="'+mode+'"]');await b.click();
     assert.equal(await b.getAttribute('aria-pressed'),'true');
   }
   assert.deepEqual(errors,[],'alternate gameplay cameras');
