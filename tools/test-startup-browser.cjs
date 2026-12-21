@@ -164,6 +164,8 @@ const server=http.createServer((req,res)=>{
       if(viewport.width<viewport.height){
         assert(rects.nav.bottom<=rects.logo.top+1,'portrait navigation above title '+details);
         assert(rects.logo.bottom<=rects.panel.top+1,'portrait title above panel '+details);
+        const overflow=await page.locator('#menu .mbox').evaluate(el=>({scroll:el.scrollHeight>el.clientHeight+1,mode:getComputedStyle(el).overflowY}));
+        assert(!overflow.scroll||['auto','scroll'].includes(overflow.mode),'short portrait menu content must remain accessible '+details);
       }
     }
   }
