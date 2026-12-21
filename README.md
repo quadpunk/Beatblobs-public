@@ -31,7 +31,7 @@ A separate, full-size desktop editor with local AI drum analysis, chart import,
 editing and export. Open Chart Studio directly beside the language selector in the game and use Back to game to return. No game session or account required.
 
 [Source on GitHub](https://github.com/quadpunk/Midibeat) ·
-**[Download Android APK](https://github.com/quadpunk/Midibeat/releases/tag/Beatblobs)** ·
+**[Download Android APK](https://github.com/quadpunk/Midibeat/releases/latest)** ·
 [Android builds (CI)](https://github.com/quadpunk/Midibeat/actions) ·
 [Run locally](#run-the-web-version) ·
 [Game features](#game-features) ·
@@ -273,7 +273,7 @@ Web MIDI, vibration and PWA installation depend on the browser and device.
 
 ### Run locally
 
-**Android:** [Download the APK from the Beatblobs release](https://github.com/quadpunk/Midibeat/releases/tag/Beatblobs) once it has been published, and install it on your Android device.
+**Android:** [Download the APK from the latest MIDI-beat release](https://github.com/quadpunk/Midibeat/releases/latest) and install it on your Android device.
 
 **Web:** The canonical web source is `app/src/main/assets/www/`. No npm
 installation or web backend is required.
@@ -326,7 +326,7 @@ source or project documentation.
 
 ## Build Android
 
-Prefer a ready-to-install app? Find the APK on the [Beatblobs release page](https://github.com/quadpunk/Midibeat/releases/tag/Beatblobs) once it has been uploaded.
+Prefer a ready-to-install app? Find the APK on the [MIDI-beat release page](https://github.com/quadpunk/Midibeat/releases/latest).
 
 Install Android Studio with JDK 17 and Android SDK 34. Open this repository
 root as a Gradle project and let the sync finish.
@@ -484,4 +484,4 @@ Automated local checks: `python3 tools/check_public.py`, `node tools/test-tv.cjs
 
 **Graphics and menu controls (1.1.77):** Settings → Graphics offers independent Low/High scene quality, three render-resolution profiles and brightness/contrast/saturation (default 100%, reset available). Standard is the exact previous render-resolution policy, including dynamic resolution and the High venue tiers. Economy starts at 72% of that pixel scale; Sharp requests supersampling on capable hardware and a full-scale initial High venue, with adaptive tiers still active. TV and Versus retain their original upper limits. Additional Sharp supersampling is bounded by the render-target dimensions and 4K pixel budget; a pre-existing Standard scale above that limit is not reduced by choosing Sharp. The current render dimensions are shown in settings. Picture adjustments apply to the game canvas rather than text/UI; they do not alter timing or chart geometry. The song screen keeps a prominent Play button directly beneath difficulty, with timing, drum mode, sample editing and recording in More options. The last-used input is highlighted on the start screen. Nickname and Backup & restore are in Settings → Info (Profile). Camera mode is a single named selector, with the original available views preserved. During solo pause, Sound & sync provides music, hit and crowd volume, plus manual per-input and visual timing corrections without moving the audio playback position. The full calibration wizard remains outside active runs; Versus has its existing separate pause behavior. All preferences are local. Tests cover legacy render-scale parity, preference bindings, unchanged pause position, existing chart/scene/input policies and whole-script startup. Real browser layout and GPU verification are included in CI; real-device performance remains to be measured.
 
-**Name-change preview (1.1.78):** MIDI-beat replaces the player-facing Beat Blobs name in the menus, browser/PWA, Android app, Chart Studio, export filenames, TV banner and README artwork. The instrument-highway launcher icon already contains no text and remains unchanged. The Android package ID, signing requirements, service-worker scope and cache-key prefix, application storage keys, indexed databases, nickname and achievement data, backup format, .bbchart schema and legacy MIDI-track identifier stay compatible with the earlier name. The repository was renamed to Midibeat; its existing release tag is retained. The Android document-export bridge accepts both old and new filename prefixes. The name-change preview was the basis for this public release.
+**Name-change preview (1.1.78):** MIDI-beat replaces the player-facing Beat Blobs name in the menus, browser/PWA, Android app, Chart Studio, export filenames, TV banner and README artwork. The instrument-highway launcher icon already contains no text and remains unchanged. The Android package ID, signing requirements, service-worker scope and cache-key prefix, application storage keys, indexed databases, nickname and achievement data, backup format, .bbchart schema and legacy MIDI-track identifier stay compatible with the earlier name. The repository was renamed to Midibeat; the earlier release remains available and new signed APKs are published under versioned tags. The Android document-export bridge accepts both old and new filename prefixes. The name-change preview was the basis for this public release.

@@ -100,7 +100,7 @@ default branch when secrets are missing or wrong.
 
 Download the artifact **MIDI-beat-Public-release**. Extract it and use
 `MIDI-beat-Public-release.apk`. Upload only this verified APK to the existing
-[Beatblobs Releases page](https://github.com/quadpunk/Midibeat/releases/tag/Beatblobs).
+[MIDI-beat Releases page](https://github.com/quadpunk/Midibeat/releases/latest).
 No signing secrets are included in the artifact. The workflow does not modify
 the GitHub release automatically. Do not publish the
 `BeatBlobs-Public-debug-test-only` artifact as an app update.
