@@ -1,0 +1,73 @@
+name: Publish tested MIDI-beat v1.1.80
+
+on:
+  push:
+    branches: [publish-v1.1.80]
+    paths: [.github/workflows/publish-v1.1.80.yml]
+
+permissions: {}
+
+jobs:
+  publish:
+    if: github.repository == 'quadpunk/Midibeat' && github.event.repository.private == false && github.ref == 'refs/heads/publish-v1.1.80'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: quadpunk/Midibeat
+      SOURCE_SHA: b7888b20adb231c67d906676e4f04d18b70906bd
+      APK_RUN: '50847296462'
+      PAGES_RUN: '50847296520'
+      TAG: v1.1.80
+    steps:
+      - name: Verify the two successful main-branch runs
+        shell: bash
+        run: |
+          set -euo pipefail
+          for item in "$APK_RUN|Build Android APK" "$PAGES_RUN|Deploy MIDI-beat to GitHub Pages"; do
+            run_id="${item%%|*}"
+            workflow_name="${item#*|}"
+            gh api "repos/$REPO/actions/runs/$run_id" | jq -e --arg sha "$SOURCE_SHA" --arg name "$workflow_name" --arg repo "$REPO" '
+              .head_sha == $sha and .head_branch == "main" and .event == "push" and
+              .status == "completed" and .conclusion == "success" and
+              .name == $name and .head_repository.full_name == $repo
+            ' >/dev/null
+          done
+          gh api "repos/$REPO/contents/version.json?ref=$SOURCE_SHA" --jq .content | base64 --decode | jq -e '.name=="1.1.80" and .code==82' >/dev/null
+          # Never replace an already published version.
+          if gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1; then
+            echo "::error::Release $TAG already exists. Refusing to overwrite."
+            exit 1
+          fi
+      - name: Retrieve the APK that passed pinned-certificate verification
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/verified-apk"
+          mkdir -p "$out"
+          gh run download "$APK_RUN" --repo "$REPO" --name MIDI-beat-Public-release --dir "$out"
+          mapfile -t files < <(find "$out" -type f -name MIDI-beat-Public-release.apk)
+          test "${#files[@]}" -eq 1
+          test -s "${files[0]}"
+          cp "${files[0]}" "$RUNNER_TEMP/MIDI-beat-Public-release.apk"
+          sha256sum "$RUNNER_TEMP/MIDI-beat-Public-release.apk"
+      - name: Create the new public release from the tested source commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > "$RUNNER_TEMP/release-notes.md" <<'NOTES'
+          MIDI-beat v1.1.80 (5.41)
+          - Corrected portrait main-menu layout: navigation, title, controls and Back remain accessible on small screens.
+          - Added Note/Keyboard mode guidance for MIDI configuration.
+          - Updated CI and documentation for the renamed Midibeat repository.
+          - Both GitHub Pages and the signed Android APK passed startup, real Chromium/WebGL and regression tests.
+          - The APK retains the existing application ID and verified signing certificate. No reinstall is required for a compatible, previously signed public APK.
+          - Web app: https://quadpunk.github.io/Midibeat/
+          NOTES
+          gh release create "$TAG" "$RUNNER_TEMP/MIDI-beat-Public-release.apk" \
+            --repo "$REPO" --target "$SOURCE_SHA" --title "MIDI-beat v1.1.80" \
+            --notes-file "$RUNNER_TEMP/release-notes.md" --latest
+          gh release view "$TAG" --repo "$REPO" --json tagName,isDraft,assets,url
