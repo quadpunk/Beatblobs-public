@@ -70,7 +70,7 @@ async function launch(input,failOnce=false){
   // Camera buttons must not expose alternate views in Low.
   const cameraButton=d.querySelector('#cameraStartB');
   assert(cameraButton.hidden);
-  cameraButton.querySelector('[data-camera="5"]').click();
+  cameraButton.querySelector('[data-camera="4"]').click();
   assert.equal(JSON.parse(w.localStorage.getItem('bb_settings')).cameraMode,'1');
   // Kids High must work with zero downloaded Adult model scripts.
   d.querySelector('#themeSeg [data-t=kids]').click();
@@ -96,15 +96,20 @@ async function launch(input,failOnce=false){
   assert.equal(d.querySelector('#startGraphicsB').textContent,'Graphics: High','all High assets loaded');assert.equal(d.querySelector('#startGraphicsChoice [data-graphics=high]').getAttribute('aria-pressed'),'true');
   firstFrame(w.performance.now()+120);assert.equal(d.querySelector('#startGraphicsB').textContent,'Graphics: High','High frame did not fall back: '+errors.map(String).join('; '));
   assert(!cameraButton.hidden);
-  assert.deepEqual([...cameraButton.querySelectorAll('button')].map(b=>b.textContent),['A','1','2','3','4','5']);
-  for(const mode of ['2','3','4','5','A','1']){
+  for(const id of ['cameraStartB','cameraMenuB'])assert.deepEqual([...d.querySelector('#'+id).querySelectorAll('button')].map(b=>b.textContent),['A','1','2','3','4']);
+  assert.deepEqual([...d.querySelector('#cameraModeB').querySelectorAll('button')].map(b=>b.textContent),['A','1','2','3','4','5']);
+  for(const mode of ['2','3','4','A','1']){
     const b=cameraButton.querySelector('[data-camera="'+mode+'"]');b.click();
     assert.equal(b.getAttribute('aria-pressed'),'true');
     assert.equal(cameraButton.querySelectorAll('[aria-pressed="true"]').length,1);
     assert.equal(JSON.parse(w.localStorage.getItem('bb_settings')).cameraMode,mode);
     firstFrame(w.performance.now()+120);
   }
-  cameraButton.querySelector('[data-camera="5"]').click();
+  evalScript('setCameraMode("5")'); // simulate the gameplay preference returning to the menu
+  for(const id of ['cameraStartB','cameraMenuB'])assert.equal(d.querySelector('#'+id+' [aria-pressed="true"]').dataset.camera,'1');
+  assert.equal(d.querySelector('#cameraModeB [aria-pressed="true"]').dataset.camera,'5');
+  assert.equal(evalScript('selectedMenuCamera()'),1);
+  firstFrame(w.performance.now()+120);
   d.querySelector('#startGraphicsB').click();assert.equal(d.querySelector('#startGraphicsB').textContent,'Graphics: Low');
   assert(cameraButton.hidden);assert.equal(JSON.parse(w.localStorage.getItem('bb_settings')).cameraMode,'5');
   assert.match(w.localStorage.getItem('bb_profile'),/StartupTest/);

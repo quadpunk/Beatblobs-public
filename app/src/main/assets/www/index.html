@@ -8,7 +8,7 @@
 <meta name="claude:search" content="Beat Blobs is a rhythm game in the style of Guitar Hero for finger drumming. You load your own songs, which an AI drum model turns into notes for kick, snare, clap, hi-hats, toms and crash, or pick practice tracks that teach basic beats step by step. Notes roll down a 3D highway with 4 or 8 lanes and you hit them on USB MIDI drum pads, keys or touch, while cute blob characters play along in a club, studio, beach or space scene.">
 <meta name="theme-color" content="#1b1140">
 <link rel="stylesheet" href="fonts/fonts.css">
-<link rel="manifest" href="manifest.webmanifest?v=1.1.72">
+<link rel="manifest" href="manifest.webmanifest?v=1.1.73">
 <link rel="icon" href="icons/favicon.ico?v=1.1.55" sizes="16x16 32x32 48x48">
 <link rel="icon" type="image/png" sizes="16x16" href="icons/icon-16.png?v=1.1.55">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png?v=1.1.55">
@@ -141,7 +141,7 @@ body.adult[data-adult-style="metal"] #logo p{color:#d7d9da}
 <style>#graphicsNotice{position:fixed;z-index:90;top:max(8px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);max-width:min(420px,68vw);background:rgba(15,18,35,.96);color:#e2f5ff;border:1px solid #68b7d5;border-radius:12px;padding:8px 13px;font:600 13px system-ui;text-align:center;pointer-events:none;box-shadow:0 2px 12px #0006}#graphicsNotice[hidden]{display:none}</style>
 <div id="graphicsNotice" role="status" aria-live="polite" hidden></div>
 <div id="start" class="scr on">
-  <div id="startNav"><button class="alt" id="startLangB" aria-label="Byt språk / Change language">EN</button><button class="alt graphicsToggle" id="startGraphicsB" aria-pressed="false">Grafik: Låg</button><button class="alt" id="startStudioB">Chart Studio</button><div id="cameraStartB" class="cameraModeGroup" role="group" translate="no" aria-label="Kamera" hidden><button type="button" class="alt cameraModeButton" data-camera="A" aria-pressed="false">A</button><button type="button" class="alt cameraModeButton" data-camera="1" aria-pressed="true">1</button><button type="button" class="alt cameraModeButton" data-camera="2" aria-pressed="false">2</button><button type="button" class="alt cameraModeButton" data-camera="3" aria-pressed="false">3</button><button type="button" class="alt cameraModeButton" data-camera="4" aria-pressed="false">4</button><button type="button" class="alt cameraModeButton" data-camera="5" aria-pressed="false">5</button></div></div>
+  <div id="startNav"><button class="alt" id="startLangB" aria-label="Byt språk / Change language">EN</button><button class="alt graphicsToggle" id="startGraphicsB" aria-pressed="false">Grafik: Låg</button><button class="alt" id="startStudioB">Chart Studio</button><div id="cameraStartB" class="cameraModeGroup" role="group" translate="no" aria-label="Kamera" hidden><button type="button" class="alt cameraModeButton" data-camera="A" aria-pressed="false">A</button><button type="button" class="alt cameraModeButton" data-camera="1" aria-pressed="true">1</button><button type="button" class="alt cameraModeButton" data-camera="2" aria-pressed="false">2</button><button type="button" class="alt cameraModeButton" data-camera="3" aria-pressed="false">3</button><button type="button" class="alt cameraModeButton" data-camera="4" aria-pressed="false">4</button></div></div>
   <div class="panel" id="startP">
     <div class="startSetup"><div id="startLogo">BEAT BLOBS</div><div class="profileDisplay" data-profile-display translate="no"></div>
     <div class="graphicsChoiceWrap" id="startGraphicsChoice"><div class="graphicsChoiceLabel">Grafik</div><div class="seg graphicsQuality" role="group" aria-label="Grafik"><button type="button" class="sel" data-graphics="low" aria-pressed="true">Låg</button><button type="button" data-graphics="high" aria-pressed="false">Hög</button></div></div>
@@ -191,7 +191,7 @@ body.adult[data-adult-style="metal"] #logo p{color:#d7d9da}
 <script>try{var p=JSON.parse(localStorage.getItem('bb_profile')||'null');if(!p||typeof p.nick!=='string'||p.nick.length<2){document.getElementById('start').classList.remove('on');document.getElementById('nick').classList.add('on')}}catch(e){}</script>
 <div id="menu" class="scr">
   <div id="menuNav">
-    <button class="alt" id="bStartBack">Tillbaka</button><button class="alt" id="langB" aria-label="Byt språk / Change language">EN</button><button class="alt graphicsToggle" id="graphicsB" aria-pressed="false">Grafik: Låg</button><button class="alt" id="studioB">Chart Studio</button><button class="alt" id="musB" aria-label="Menymusik">♪</button><div id="cameraMenuB" class="cameraModeGroup" role="group" translate="no" aria-label="Kamera" hidden><button type="button" class="alt cameraModeButton" data-camera="A" aria-pressed="false">A</button><button type="button" class="alt cameraModeButton" data-camera="1" aria-pressed="true">1</button><button type="button" class="alt cameraModeButton" data-camera="2" aria-pressed="false">2</button><button type="button" class="alt cameraModeButton" data-camera="3" aria-pressed="false">3</button><button type="button" class="alt cameraModeButton" data-camera="4" aria-pressed="false">4</button><button type="button" class="alt cameraModeButton" data-camera="5" aria-pressed="false">5</button></div>
+    <button class="alt" id="bStartBack">Tillbaka</button><button class="alt" id="langB" aria-label="Byt språk / Change language">EN</button><button class="alt graphicsToggle" id="graphicsB" aria-pressed="false">Grafik: Låg</button><button class="alt" id="studioB">Chart Studio</button><button class="alt" id="musB" aria-label="Menymusik">♪</button><div id="cameraMenuB" class="cameraModeGroup" role="group" translate="no" aria-label="Kamera" hidden><button type="button" class="alt cameraModeButton" data-camera="A" aria-pressed="false">A</button><button type="button" class="alt cameraModeButton" data-camera="1" aria-pressed="true">1</button><button type="button" class="alt cameraModeButton" data-camera="2" aria-pressed="false">2</button><button type="button" class="alt cameraModeButton" data-camera="3" aria-pressed="false">3</button><button type="button" class="alt cameraModeButton" data-camera="4" aria-pressed="false">4</button></div>
   </div>
   <div id="logo"><h1 id="logoTxt">BEAT BLOBS</h1><div class="small profileDisplay" data-profile-display translate="no"></div><p>Fingertrumma till vilken låt som helst</p></div>
   <div class="mbox panel">
@@ -1227,7 +1227,7 @@ body.adult{--scroll-thumb:#425b6d;--scroll-hover:#6b9aa7}
 {
 /* ================= Data ================= */
 const $=id=>document.getElementById(id);
-const BUILD='v1.1.72-public';
+const BUILD='v1.1.73-public';
 // BEGIN HIGH GRAPHICS STATE
 // Declared here, not next to the High code: buildHighway() runs during startup and calls highGameOff(),
 // which reads these bindings (a later `let` would throw a ReferenceError and stop the whole script).
@@ -3046,6 +3046,9 @@ const darkAudienceBackground=new THREE.Color(0x05050d);
 const menuCameraDirector={source:null,start:0};
 const cameraModes=['A','1','2','3','4','5'];
 function cameraMode(){return cameraModes.includes(S.cameraMode)?S.cameraMode:'1'}
+// The reverse DJ view is a gameplay-only option. Preserve the saved choice
+// for solo play, but use the standard view and selected button in the menu.
+function menuCameraMode(){const m=cameraMode();return m==='5'?'1':m}
 function cameraEnabled(){return ADULT()&&!VS_ROLE&&!(typeof vsHost!=='undefined'&&vsHost?.active)&&highAvailable()}
 function syncCameraButtons(){
   const m=cameraMode(),sv=S.lang==='sv',names=sv?{A:'Automatisk',1:'Standard',2:'Balkong',3:'Från sidan',4:'Nära scenen',5:'Från DJ:n'}:{A:'Automatic',1:'Standard',2:'Balcony',3:'Side view',4:'Near stage',5:'From the DJ'};
@@ -3054,7 +3057,7 @@ function syncCameraButtons(){
     b.setAttribute('aria-label',sv?'Kamera':'Camera');
     for(const choice of b.querySelectorAll?.('[data-camera]')||[]){
       const v=choice.dataset.camera,label=(sv?'Kamera: ':'Camera: ')+v+' · '+names[v];
-      choice.setAttribute('aria-pressed',String(m===v));choice.setAttribute('aria-label',label);choice.title=label;
+      choice.setAttribute('aria-pressed',String((id==='cameraModeB'?m:menuCameraMode())===v));choice.setAttribute('aria-label',label);choice.title=label;
     }
   }
 }
@@ -3106,11 +3109,11 @@ function selectedGameCamera(animation){
 // then a 9s cinematic cut. Restart the schedule when menu audio restarts.
 function autoMenuShot(elapsed){
   const t=Math.max(0,elapsed),epoch=Math.floor(t/22),part=t%22;
-  return part>=13?2+epoch%4:1;
+  return part>=13?2+epoch%3:1;
 }
 function selectedMenuCamera(){
   if(!cameraEnabled()){menuCameraDirector.source=null;return 1}
-  const m=cameraMode();if(m!=='A'){menuCameraDirector.source=null;return +m}
+  const m=menuCameraMode();if(m!=='A'){menuCameraDirector.source=null;return +m}
   if(speakerReduced?.matches||!MB.on||!MB.src||S.menuMusic===false||ctx?.state!=='running'){menuCameraDirector.source=null;return 1}
   if(menuCameraDirector.source!==MB.src){menuCameraDirector.source=MB.src;menuCameraDirector.start=ctx.currentTime;}
   return autoMenuShot(ctx.currentTime-menuCameraDirector.start);
@@ -5285,7 +5288,6 @@ function adultMenuCameraPose(shot,t,aspect,reduced,E=null){
   if(shot===2)return downwardStagePose(anchor,3.8,12,40,portrait?82:75,.29);
   if(shot===3)return downwardStagePose(anchor,-6.5,10,37,portrait?85:78,.25);
   if(shot===4)return downwardStagePose(anchor,2.4,7.8,28,portrait?82:72,.17);
-  if(shot===5)return fromDJPose(E?.performerStage?E.performerStage.localToWorld(new THREE.Vector3(0,E.stageDeckY+1.35,3.4)):{x:0,y:3.88,z:-2.7},aspect);
   const phase=reduced?0:t,a=Math.sin(phase*.18)*.1;
   return {x:Math.sin(a)*11*k,y:3.6+Math.sin(phase*.27)*.2,z:11*k,aimX:0,aimY:portrait?2.4:3.3,aimZ:-6,fov:portrait?64:48};
 }
@@ -10292,7 +10294,7 @@ function renderLaneOnly(renderer,world,camera,E){
 function sceneDrawStats(r){const i=r.info?.render;return i?{calls:i.calls,triangles:i.triangles}:null;}
 function renderSelectedVenue(renderer,world,camera,E,shot){
   if(!E||shot===1){renderer.render(world,camera);return null;}
-  if(world!==gameScene){if(shot===5)renderTowardAudience(renderer,world,camera,E);else renderer.render(world,camera);return null;}
+  if(world!==gameScene){renderer.render(world,camera);return null;}
   renderVenueOnly(renderer,world,venueCam,E,shot);const extra=sceneDrawStats(renderer);
   renderLaneOnly(renderer,world,camera,E);return extra;
 }

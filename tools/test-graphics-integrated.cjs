@@ -43,17 +43,8 @@ const source=slice('const INS=','// Svårighet =')+
   globalThis.cameraStep=(E,mode,sec,asp,reduced=false)=>{
     cam.aspect=asp;setPerformerShotScale(E,mode);const shot=adultMenuCameraPose(mode,sec,asp,reduced,E);
     setShotCamera(cam,shot);E.g.updateMatrixWorld(true);E.cameraShot=mode;E.cameraZ=cam.position.z-E.g.position.z;
-    const point=mode===5?new THREE.Vector3(0,1.3,3):E.performerStage.localToWorld(new THREE.Vector3(0,E.stageFloorY+2.7,-1.85));
-    const actor=point.project(cam);
-    let audienceVisible=0;
-    if(mode===5){
-      const mt=new THREE.Matrix4(),pt=new THREE.Vector3(),a=E.audience;
-      for(let i=0;i<a.people.length;i++){
-        a.mesh.getMatrixAt(i,mt);pt.set(0,1.35,0).applyMatrix4(mt).applyMatrix4(a.mesh.matrixWorld).project(cam);
-        if(Math.abs(pt.x)<.95&&Math.abs(pt.y)<.95&&Math.abs(pt.z)<1)audienceVisible++;
-      }
-    }
-    return {shot,actor:actor.toArray(),same:ensureNeonMenu()===E,audienceVisible};
+    const actor=E.performerStage.localToWorld(new THREE.Vector3(0,E.stageFloorY+2.7,-1.85)).project(cam);
+    return {shot,actor:actor.toArray(),same:ensureNeonMenu()===E};
   };
   globalThis.autoShot=autoGameShot;globalThis.autoMenu=autoMenuShot;globalThis.menuSelected=selectedMenuCamera;
   globalThis.gameSnapshot=()=>({E:ENVS[envNow].built,cam,venueCam,world:gameScene,hw:hwGroup,projection:Array.from({length:NL},(_,i)=>laneBlob(i).userData.top.getWorldPosition(new THREE.Vector3()).project(cam).toArray()),hit:hitZ()});
@@ -253,11 +244,11 @@ for(const style of ['neon','ibiza','metal']){
   assert(crowdFrame(.85,true).flights.every(h=>h===0),'landed');
   assert(crowdFrame(.85,false).flights.every(h=>h===0),'reduced motion');
   context.menuCrowdJump=()=>null;
-  // Five perspectives of the identical cached scene at five aspect ratios.
+  // Four menu perspectives of the identical cached scene at five aspect ratios.
   for(const asp of [.45,.75,1,1.78,2.4]){
-    for(const mode of [1,2,3,4,5]){
+    for(const mode of [1,2,3,4]){
       const v=context.cameraStep(E,mode,12,asp);
-      assert(v.same&&v.actor.every(Number.isFinite));if(mode===5)assert(v.audienceVisible>20,'menu reverse camera shows real crowd '+style+' '+asp+' '+v.audienceVisible);
+      assert(v.same&&v.actor.every(Number.isFinite));
       assert(Math.abs(v.actor[0])<.9&&Math.abs(v.actor[1])<.9&&Math.abs(v.actor[2])<1,'target clipped '+style+' '+asp+' '+mode+' '+v.actor);
     }
     assert(context.cameraStep(E,2,12,asp).shot.y>7);
@@ -266,11 +257,9 @@ for(const style of ['neon','ibiza','metal']){
   }
   context.cameraStep(E,3,23,1.78);q.update(1,.8,true,true);
   assert(q.count>0&&q.count<400);
-  context.cameraStep(E,5,23,1.78);q.update(1,.8,true,true);
-  assert(q.count>0&&q.count<600);assert(E.audience.uniforms.uLabNearEnd.value<1000);
   const oldBackground=E.g.parent.background;
-  renderer.trace=[];context.renderMenu();assert(renderer.trace.some(x=>x.scene===E.g.parent&&x.rear&&x.bg===0x05050d));renderer.trace=null;
-  assert.equal(E.g.parent.background,oldBackground);assert.equal(E.reverseWall.visible,false);
+  renderer.trace=[];context.renderMenu();assert(renderer.trace.some(x=>x.scene===E.g.parent&&!x.rear));renderer.trace=null;
+  assert.equal(E.g.parent.background,oldBackground);assert(!E.reverseWall?.visible);
   context.cameraStep(E,1,0,1.78);q.update(1,.8,true,true);
   const qsh={uniforms:{},vertexShader:THREE.ShaderLib.standard.vertexShader,fragmentShader:THREE.ShaderLib.standard.fragmentShader};
   q.material.onBeforeCompile(qsh);assert(qsh.vertexShader.includes('attribute vec2 qHop'));assert(qsh.vertexShader.includes('transformed.z-=qCrouch'));assert(qsh.vertexShader.includes('transformed.y+=qHop.y'));
@@ -348,7 +337,9 @@ for(const style of ['neon','metal','ibiza'])for(const high of [false,true])for(c
   }
 }
 console.log('PASS: projected DJ height (above worktop) '+[...frameHeights].map(([m,v])=>m+': '+(Math.min(...v)*100).toFixed(1)+'–'+(Math.max(...v)*100).toFixed(1)+'% of viewport').join('; '));
-context.S.cameraMode='A';context.S.graphics='high';context.S.theme='adult';
+context.S.cameraMode='5';context.S.graphics='high';context.S.theme='adult';
+assert.equal(context.menuSelected(),1,'saved gameplay camera 5 falls back only in menus');assert.equal(context.S.cameraMode,'5');
+context.S.cameraMode='A';
 context.MB.on=true;context.MB.src={};context.ctx={state:'running',currentTime:20};
 assert.equal(context.menuSelected(),1);context.ctx.currentTime=32.99;assert.equal(context.menuSelected(),1);
 context.ctx.currentTime=33;assert.equal(context.menuSelected(),2);context.ctx.currentTime=41.99;assert.equal(context.menuSelected(),2);
@@ -365,8 +356,8 @@ g.paused=true;assert.equal(context.autoShot(g,d,false),1);g.paused=false;
 assert.equal(context.autoShot(g,d,true),1);
 for(let epoch=0;epoch<8;epoch++){
   assert.equal(context.autoMenu(epoch*22+12.99),1);
-  assert.equal(context.autoMenu(epoch*22+13),2+epoch%4);
-  assert.equal(context.autoMenu(epoch*22+21.99),2+epoch%4);
+  assert.equal(context.autoMenu(epoch*22+13),2+epoch%3);
+  assert.equal(context.autoMenu(epoch*22+21.99),2+epoch%3);
   assert.equal(context.autoMenu((epoch+1)*22),1);
 }
 // The safe empty-lane interval excludes upcoming display time and holds.

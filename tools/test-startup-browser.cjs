@@ -40,7 +40,7 @@ const server=http.createServer((req,res)=>{
     for(const viewport of [{width:360,height:640},{width:640,height:360},{width:960,height:600},{width:1280,height:800}]){
       await page.setViewportSize(viewport);await page.waitForTimeout(350);
       const buttons=await page.locator(selector+' [data-camera]').all(),rects=[];
-      assert.equal(buttons.length,6);
+      assert.equal(buttons.length,selector==='#cameraModeB'?6:5);
       for(const b of buttons){assert(await b.isVisible());assert(await b.isEnabled());const r=await b.boundingBox();assert(r&&r.x>=-1&&r.y>=-1&&r.x+r.width<=viewport.width+1&&r.y+r.height<=viewport.height+1,'camera button in viewport');rects.push(r)}
       for(let i=1;i<rects.length;i++){assert(Math.abs(rects[i].y-rects[0].y)<2,'all camera buttons in one row');assert(rects[i].x>=rects[i-1].x+rects[i-1].width-1,'camera buttons do not overlap');}
       if(selector==='#cameraModeB'){
@@ -81,6 +81,7 @@ const server=http.createServer((req,res)=>{
   assert.match(await page.locator('#start .profileDisplay').textContent(),/StartupTest/);
   await checkPickerLayout('#startGraphicsChoice');
   await checkCameraLayout('#cameraStartB');
+  assert.equal(await page.locator('#cameraStartB [data-camera="5"], #cameraMenuB [data-camera="5"]').count(),0);
 
   assert.equal(await page.locator('#startGraphicsChoice [data-graphics="high"]').getAttribute('aria-pressed'),'true');
   await page.locator('#startLangB').click();
@@ -94,7 +95,7 @@ const server=http.createServer((req,res)=>{
   assert.equal(await page.locator('#themeSeg [data-t="adult"]').textContent(),'Adult');
   assert.equal(await page.locator('#themeSeg [data-t="kids"]').textContent(),'Kids');
   assert.equal(await page.locator('#startGraphicsB').textContent(),'Graphics: High');
-  for(const mode of ['2','3','4','5','A','1']){
+  for(const mode of ['2','3','4','A','1']){
     const b=page.locator('#cameraStartB [data-camera='+mode+']');await b.click();
     assert.equal(await b.getAttribute('aria-pressed'),'true');
     await page.waitForTimeout(150);
@@ -157,6 +158,7 @@ const server=http.createServer((req,res)=>{
     assert.equal(await b.getAttribute('aria-pressed'),'true');
   }
   assert.deepEqual(errors,[],'alternate gameplay cameras');
+  await page.locator('#cameraModeB [data-camera="5"]').click();
 
   await page.locator('#pauseB').click();
   await page.locator('#pause.on').waitFor({timeout:30000});
@@ -168,6 +170,8 @@ const server=http.createServer((req,res)=>{
   await page.waitForFunction(()=>typeof document.querySelector('#startGraphicsB').onclick==='function');
   assert.match(await page.evaluate(()=>localStorage.getItem('bb_profile')),/StartupTest/);
   await page.waitForFunction(()=>document.querySelector('#startGraphicsChoice [data-graphics="high"]').getAttribute('aria-pressed')==='true');
+  assert.equal(await page.locator('#cameraStartB [data-camera="1"]').getAttribute('aria-pressed'),'true');
+  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('bb_settings')).cameraMode),'5');
   assert.equal(devicePrompts,0,'no automatic graphics prompts even on simulated weak hardware');
   assert.deepEqual(errors,[],'main script / browser-render errors');
   console.log('PASS: full index.html startup, actual browser/WebGL, nickname, High/Low, menu, Short Demo, pause and reload');
