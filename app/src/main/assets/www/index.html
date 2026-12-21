@@ -8,7 +8,7 @@
 <meta name="claude:search" content="MIDI-beat is a rhythm game in the style of Guitar Hero for finger drumming. You load your own songs, which an AI drum model turns into notes for kick, snare, clap, hi-hats, toms and crash, or pick practice tracks that teach basic beats step by step. Notes roll down a 3D highway with 4 or 8 lanes and you hit them on USB MIDI drum pads, keys or touch, while cute blob characters play along in a club, studio, beach or space scene.">
 <meta name="theme-color" content="#1b1140">
 <link rel="stylesheet" href="fonts/fonts.css">
-<link rel="manifest" href="manifest.webmanifest?v=1.1.78">
+<link rel="manifest" href="manifest.webmanifest?v=1.1.79">
 <link rel="icon" href="icons/favicon.ico?v=1.1.55" sizes="16x16 32x32 48x48">
 <link rel="icon" type="image/png" sizes="16x16" href="icons/icon-16.png?v=1.1.55">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png?v=1.1.55">
@@ -817,6 +817,7 @@ input[type=range]{width:100%;height:32px;accent-color:var(--yel)}
     <div id="midiSettings">
     <div class="small" id="devList">Inga MIDI-enheter</div>
     <div id="lastMidi">Slå på en pad för att se vad den skickar</div>
+    <div class="small" id="midiNoteMode">Välj Note/Keyboard-läge på MIDI-instrumentet så att padsen skickar MIDI-noter (Note On). Lägen som bara skickar CC fungerar inte.</div>
     <button class="pu" id="bWiz" style="width:100%;margin-top:10px">Koppla pads steg för steg (1–8, vänster till höger)</button>
     <p class="small" style="margin:12px 0 0">Tryck <b>Lär in</b> och slå sedan på den pad som ska spela ljudet. Ge gärna varje pad (1–8) ett eget ljud.</p>
     <div class="lanes" id="laneBox"></div>
@@ -912,6 +913,7 @@ input[type=range]{width:100%;height:32px;accent-color:var(--yel)}
 <div id="wiz" class="scr" style="justify-content:flex-end">
   <div class="panel">
     <div class="small" id="wizDev"></div>
+    <div class="small" id="wizNoteMode">Välj Note/Keyboard-läge på MIDI-instrumentet så att padsen skickar MIDI-noter (Note On). Lägen som bara skickar CC fungerar inte.</div>
     <div id="wizBig">Slå på pad 1</div>
     <div class="small" id="wizSub">Börja längst till vänster och gå åt höger, en pad i taget.</div>
     <div id="wizCells"></div>
@@ -1240,7 +1242,7 @@ body.adult{--scroll-thumb:#425b6d;--scroll-hover:#6b9aa7}
 {
 /* ================= Data ================= */
 const $=id=>document.getElementById(id);
-const BUILD='v1.1.78-public';
+const BUILD='v1.1.79-public';
 // BEGIN HIGH GRAPHICS STATE
 // Declared here, not next to the High code: buildHighway() runs during startup and calls highGameOff(),
 // which reads these bindings (a later `let` would throw a ReferenceError and stop the whole script).
@@ -1461,6 +1463,7 @@ const EN={'Förbereder trummorna…':'Preparing the drums…','Analyserar låten
 'Tryck':'Tap','Lär in':'Learn','och slå sedan på den pad som ska spela ljudet. Ge gärna varje pad (1–8) ett eget ljud.':'then hit the pad that should play the sound. Ideally give each pad (1–8) its own sound.','Lär in alla 8 i tur och ordning':'Learn all 8 in order','Rensa pads':'Clear pads',
 'Miljö runt notbanan':'Scenery around the note highway','Klubb':'Club','Strand':'Beach','Rymden':'Space','Slumpa':'Random','Nothastighet:':'Note speed:','Timing-justering:':'Timing adjustment:','Träffljud från appen':'Hit sounds from the app',
 'Bara för tangenter och touch':'Only for keys and touch','Alltid (även MIDI)':'Always (MIDI too)','Aldrig':'Never','Klar':'Done','Slå på pad 1':'Hit pad 1',
+'Välj Note/Keyboard-läge på MIDI-instrumentet så att padsen skickar MIDI-noter (Note On). Lägen som bara skickar CC fungerar inte.':'Select Note/Keyboard mode on your MIDI instrument so the pads send MIDI notes (Note On). Modes that only send CC will not work.',
 'Börja längst till vänster och gå åt höger, en pad i taget.':'Start at the far left and move right, one pad at a time.','Hoppa över':'Skip','Ångra senaste':'Undo last',
 'Slå på valfri pad (eller tangent) i takt med klicket. 12 slag räcker.':'Hit any pad (or key) in time with the click. 12 hits is enough.','Spara':'Save','Avbryt':'Cancel',
 'Virvel':'Snare','Öppen hat':'Open hat','Låg tom':'Low tom','Hög tom':'High tom','Virvel\n+ clap':'Snare\n+ clap','Hi-hat\n+ crash':'Hi-hat\n+ crash',

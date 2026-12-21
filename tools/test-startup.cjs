@@ -77,11 +77,22 @@ async function launch(input,failOnce=false,defaultHigh=false){
   assert.equal(d.querySelector('#nickGraphicsChoice [data-graphics=high]').textContent,'Hög');
   assert.equal(d.querySelector('#themeSeg [data-t=adult]').textContent,'Vuxen');
   assert.equal(d.querySelector('#themeSeg2 [data-t=kids]').textContent,'Barn');
+  for(const id of ['midiNoteMode','wizNoteMode'])assert.match(d.getElementById(id).textContent,/Välj Note\/Keyboard-läge.*Note On.*CC/);
+
   assert.equal(d.querySelector('#startGraphicsB').textContent,defaultHigh?'Laddar grafik…':'Grafik: Låg');
   d.querySelector('#nickLangB').click();
   assert.equal(d.querySelector('#nickGraphicsChoice [data-graphics=high]').textContent,'High');
   assert.equal(d.querySelector('#themeSeg [data-t=adult]').textContent,'Adult');
   assert.equal(d.querySelector('#themeSeg2 [data-t=kids]').textContent,'Kids');
+  for(const id of ['midiNoteMode','wizNoteMode'])assert.match(d.getElementById(id).textContent,/Select Note\/Keyboard mode.*Note On.*CC/);
+  assert(d.querySelector('#midiSettings #midiNoteMode'));assert(d.querySelector('#wiz #wizNoteMode'));
+  // An ordinary CC message and a zero-velocity Note On must not teach a pad.
+  const midiMsg=d.querySelector('#lastMidi'),beforeMidi=midiMsg.textContent;
+  const midiPacket=data=>w.__bb.onMidi({data:new w.Uint8Array(data),timeStamp:w.performance.now(),target:{id:'test'}});
+  midiPacket([0xB0,36,127]);assert.equal(midiMsg.textContent,beforeMidi);
+  midiPacket([0x90,36,0]);assert.equal(midiMsg.textContent,beforeMidi);
+  midiPacket([0x90,36,100]);assert.match(midiMsg.textContent,/36/);
+
   assert.equal(d.querySelector('#startGraphicsB').textContent,defaultHigh?'Loading graphics…':'Graphics: Low');
   d.querySelector('#nickInput').value='StartupTest';d.querySelector('#nickOkFirst').click();assert(d.querySelector('#start.on'),'name form reaches start');
   const firstFrame=frames.find(f=>f.name==='frame');assert(firstFrame,'actual animation loop scheduled');let frameTime=w.performance.now();const drawFrame=(delta=120)=>firstFrame(frameTime=Math.max(frameTime+delta,w.performance.now()));drawFrame();assert(renders>0,'actual scene renderer was invoked');
