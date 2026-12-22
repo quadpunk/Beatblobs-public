@@ -3,10 +3,14 @@ name: Deploy MIDI-beat to GitHub Pages
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - 'README.md'
+      - 'docs/images/**'
   workflow_dispatch:
 
 permissions:
   contents: read
+  actions: read
   pages: write
   id-token: write
 
@@ -55,6 +59,24 @@ jobs:
         with:
           name: github-pages-${{ github.run_attempt }}
           path: app/src/main/assets/www
+
+      - name: Wait for Pages artifact to become visible
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_NAME: github-pages-${{ github.run_attempt }}
+        run: |
+          for attempt in $(seq 1 30); do
+            if count=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" -f name="$ARTIFACT_NAME" --method GET --jq '[.artifacts[] | select(.expired == false)] | length'); then
+              if [ "$count" = 1 ]; then
+                echo "Pages artifact visible; waiting for propagation"
+                sleep 10
+                exit 0
+              fi
+            fi
+            sleep 5
+          done
+          echo "::error::Pages artifact did not become uniquely visible"
+          exit 1
 
       - name: Deploy to GitHub Pages
         id: deployment
