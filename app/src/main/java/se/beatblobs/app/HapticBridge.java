@@ -37,7 +37,7 @@ public final class HapticBridge {
 
     @JavascriptInterface
     public void streak(int tier) {
-        if (tier < 1 || tier > 4) return;
+        if (tier < 1 || tier > 5) return;
         activity.runOnUiThread(() -> play(tier));
     }
 
@@ -56,20 +56,24 @@ public final class HapticBridge {
             final int[] amplitudes;
             switch (tier) {
                 case 1:
-                    timing = new long[]{0, 28};
-                    amplitudes = new int[]{0, 100};
+                    timing = new long[]{0, 70};
+                    amplitudes = new int[]{0, 200};
                     break;
                 case 2:
-                    timing = new long[]{0, 24, 38, 35};
-                    amplitudes = new int[]{0, 105, 0, 150};
+                    timing = new long[]{0, 65, 40, 80};
+                    amplitudes = new int[]{0, 180, 0, 220};
                     break;
                 case 3:
-                    timing = new long[]{0, 38, 45, 58};
+                    timing = new long[]{0, 80, 45, 110};
                     amplitudes = new int[]{0, 155, 0, 200};
                     break;
                 case 4:
-                    timing = new long[]{0, 42, 34, 42, 38, 70};
+                    timing = new long[]{0, 90, 40, 90, 40, 130};
                     amplitudes = new int[]{0, 180, 0, 210, 0, 255};
+                    break;
+                case 5:
+                    timing = new long[]{0, 150};
+                    amplitudes = new int[]{0, 255};
                     break;
                 default:
                     return;
