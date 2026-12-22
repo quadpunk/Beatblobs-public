@@ -844,8 +844,8 @@ input[type=range]{width:100%;height:32px;accent-color:var(--yel)}
       <div class="seg" id="mirSeg"><button data-v="0">Vanlig ordning</button><button data-v="1">Spegla (vänsterhänt)</button></div>
       <div class="seg" id="unlSeg"><button data-v="0">Banor låses upp</button><button data-v="1">Alla banor öppna</button></div>
     </div>
-    </div><div class="optionGroup"><label class="f">Vibration vid streaks (Virtuellt)
-      <select id="hapticSel"><option value="1">På</option><option value="0">Av</option></select></label>
+    </div><div class="optionGroup"><label class="f">Vibration vid streaks
+      <select id="hapticSel"><option value="1">På</option><option value="0">Av</option></select></label><button id="hapticTest" type="button">Testa vibration</button>
     <label class="f">Blixtar vid streaks
       <select id="streakFxSel"><option value="1">På</option><option value="0">Av</option></select></label>
     <label class="f">Visa prestanda (bilder/s och längsta ryck)
@@ -1512,9 +1512,9 @@ const EN={'Förbereder trummorna…':'Preparing the drums…','Analyserar låten
 'Du slår i snitt {0} ms efter klicket. Spara för att justera.':'On average you hit {0} ms after the click. Save to adjust.','Timing sparad: {0} ms':'Timing saved: {0} ms','Grundrock':'Basic rock','Fill med toms':'Tom fill','KLOCKRENT!':'SPOT ON!','MITT I PRICK!':'BULLSEYE!','EXAKT!':'FLAWLESS!','SNYGGT!':'NICE!','NÄSTAN!':'ALMOST!','tidig':'early','sen':'late','På gång!':'Heating up!','Blobtastiskt!':'Blobtastic!','Legendariskt!':'Legendary!','GROOVE-LÄGE!':'GROOVE MODE!','dubbla poäng':'double points','Groove-lägen: {0}':'Groove modes: {0}'};
 Object.assign(EN,{'På linjen':'On line','På padsen':'On pads','Slå när noten passerar linjen.':'Hit as the note crosses the timing line.','Slå när noten når padden.':'Hit as the note reaches the pad.','Kalibrering: slå när noten når padden':'Calibration: hit when the note reaches the pad','För få träffar för en mätning. Försök igen och slå när noten når padden.':'Too few hits to measure. Try again and hit when the note reaches the pad.'});
 Object.assign(EN,{'Spara inspelning':'Save recording','Spara och avsluta':'Save and finish','Spela in på nytt':'Record again','Inspelning · {0} noter':'Recording · {0} notes','Sparar {0} noter…':'Saving {0} notes…','{0} egna noter sparade!':'{0} own notes saved!','Kunde inte spara noterna. De kan spelas nu, men försvinner om du byter låt eller stänger spelet.':'Could not save the notes. You can play them now, but they will disappear if you change song or close the game.','Försök spara igen':'Try saving again','Inga slag spelades in. Tidigare noter finns kvar.':'No hits were recorded. Your previous notes are unchanged.','Inga noter i den valda delen. Välj en annan del av låten.':'No notes in the selected part. Choose another part of the song.','{0} egna noter':'{0} own notes','Låtinställningar':'Song settings'});
-Object.assign(EN,{'Vibration vid streaks (Virtuellt)':'Streak vibration (Virtual)','Blixtar vid streaks':'Streak lightning'});
+Object.assign(EN,{'Vibration vid streaks':'Streak vibration','Blixtar vid streaks':'Streak lightning','Testa vibration':'Test vibration'});
 Object.assign(EN,{'Timing-justering':'Timing adjustment','Plus om dina slag räknas som för sena, minus om de räknas som för tidiga. Touch har egen timing, skild från pads och tangenter.':'Plus if your hits count as too late, minus if they count as too early. Touch has its own timing, separate from pads and keys.','Menymusik':'Menu music','Byt språk / Change language':'Change language','Kalibrering':'Calibration','tempo':'tempo','modellfil saknas':'model file missing','ingen MIDI-fil':'not a MIDI file','trasig zip':'corrupt ZIP file','inte en .sng-fil':'not an .sng file','bilder/s':'fps','värst':'worst','Bumm':'Boom','Pang':'Bang','Klapp':'Clap','Tiss':'Tss','Krasch':'Crash','Pads, tangenterna A S D F J K L Ö (eller 1–8), eller tryck på blobbarna':'Pads, keys A S D F J K L ; (or 1–8), or tap the blobs','Pads, tangenterna D F J K, eller tryck på blobbarna':'Pads, keys D F J K, or tap the blobs'});
-Object.assign(EN,{"Spela direkt på pekskärmen":"Play directly on the touchscreen","Tangentbord":"Keyboard","Koppla egna tangenter till padsen":"Map your own keys to the pads","Byt styrning":"Change controls","Styrning: {0}":"Controls: {0}","Låtens trummor":"Song's drums","Egna samples":"Custom samples","Redigera egna samples":"Edit custom samples","Koppla tangenter":"Map keyboard keys","Återställ standard":"Reset defaults","Spara tangenter":"Save keys","Tryck en tangent för pad {0}":"Press a key for pad {0}","Välj en pad för att ändra dess tangent, eller tryck en bunden tangent för att testa.":"Select a pad to change its key, or press a mapped key to test it.","Tryck tangenten du vill använda. Esc går tillbaka eller pausar spelet.":"Press the key you want to use. Esc goes back or pauses the game.","Tangenten är inte kopplad. Välj en pad för att ändra den.":"That key is not mapped. Select a pad to change it.","Välj en bokstav, siffra, piltangent eller annan speltangent.":"Choose a letter, digit, arrow key or another play key.","Tangentbord kopplat ({0} pads).":"Keyboard mapped ({0} pads).","Välj ett ljud per instrument. Saknade ljud använder spelets vanliga samples.":"Choose one sound per instrument. Missing sounds use the game's built-in samples.","Läs in ljud":"Load sound","Byt ljud":"Replace sound","Provlyssna":"Preview","Standardljud":"Built-in sample","Läser in sparade samples…":"Loading saved samples…","Sparar ljud…":"Saving sound…","Ljudet sparades.":"Sound saved.","Ljudet togs bort.":"Sound removed.","Kunde inte spara ljudet: {0}":"Could not save the sound: {0}","Kunde inte läsa sparade samples: {0}":"Could not load saved samples: {0}","Ljudfilen måste vara max 20 MB och högst 30 sekunder.":"Sound files must be at most 20 MB and 30 seconds long.","Spelar låtens trummor. Missar dämpar dem till nästa träff.":"Play the song's drums. Misses reduce them until the next hit.","Spelar spelets vanliga trumljud på varje pad.":"Play the game's built-in drum sounds on every pad.","Spelar dina egna samples. Saknade ljud ersätts med standardljud.":"Play your own samples. Missing sounds use built-in samples.","{0} av 8 egna samples sparade.":"{0} of 8 custom samples saved.","Ljudformatet stöds inte eller filen är skadad.":"Unsupported audio format or damaged file.","Kunde inte ta bort ljudet: {0}":"Could not remove the sound: {0}","Välj ett ljud som är högst 30 sekunder.":"Choose a sound no longer than 30 seconds.","Tryck valfri kopplad tangent i takt med klicket. 12 slag räcker.":"Press any mapped key in time with the click. 12 hits are enough.","Slå på valfri MIDI-pad i takt med klicket. 12 slag räcker.":"Hit any MIDI pad in time with the click. 12 hits are enough.","Spela med tangentbordet":"Play with the keyboard","Tryck på padsen på skärmen":"Tap the pads on screen","Spela med dina MIDI-pads":"Play with your MIDI pads","Virtuellt":"Virtual","Vibration vid streaks (Virtuellt)":"Streak vibration (Virtual)"});
+Object.assign(EN,{"Spela direkt på pekskärmen":"Play directly on the touchscreen","Tangentbord":"Keyboard","Koppla egna tangenter till padsen":"Map your own keys to the pads","Byt styrning":"Change controls","Styrning: {0}":"Controls: {0}","Låtens trummor":"Song's drums","Egna samples":"Custom samples","Redigera egna samples":"Edit custom samples","Koppla tangenter":"Map keyboard keys","Återställ standard":"Reset defaults","Spara tangenter":"Save keys","Tryck en tangent för pad {0}":"Press a key for pad {0}","Välj en pad för att ändra dess tangent, eller tryck en bunden tangent för att testa.":"Select a pad to change its key, or press a mapped key to test it.","Tryck tangenten du vill använda. Esc går tillbaka eller pausar spelet.":"Press the key you want to use. Esc goes back or pauses the game.","Tangenten är inte kopplad. Välj en pad för att ändra den.":"That key is not mapped. Select a pad to change it.","Välj en bokstav, siffra, piltangent eller annan speltangent.":"Choose a letter, digit, arrow key or another play key.","Tangentbord kopplat ({0} pads).":"Keyboard mapped ({0} pads).","Välj ett ljud per instrument. Saknade ljud använder spelets vanliga samples.":"Choose one sound per instrument. Missing sounds use the game's built-in samples.","Läs in ljud":"Load sound","Byt ljud":"Replace sound","Provlyssna":"Preview","Standardljud":"Built-in sample","Läser in sparade samples…":"Loading saved samples…","Sparar ljud…":"Saving sound…","Ljudet sparades.":"Sound saved.","Ljudet togs bort.":"Sound removed.","Kunde inte spara ljudet: {0}":"Could not save the sound: {0}","Kunde inte läsa sparade samples: {0}":"Could not load saved samples: {0}","Ljudfilen måste vara max 20 MB och högst 30 sekunder.":"Sound files must be at most 20 MB and 30 seconds long.","Spelar låtens trummor. Missar dämpar dem till nästa träff.":"Play the song's drums. Misses reduce them until the next hit.","Spelar spelets vanliga trumljud på varje pad.":"Play the game's built-in drum sounds on every pad.","Spelar dina egna samples. Saknade ljud ersätts med standardljud.":"Play your own samples. Missing sounds use built-in samples.","{0} av 8 egna samples sparade.":"{0} of 8 custom samples saved.","Ljudformatet stöds inte eller filen är skadad.":"Unsupported audio format or damaged file.","Kunde inte ta bort ljudet: {0}":"Could not remove the sound: {0}","Välj ett ljud som är högst 30 sekunder.":"Choose a sound no longer than 30 seconds.","Tryck valfri kopplad tangent i takt med klicket. 12 slag räcker.":"Press any mapped key in time with the click. 12 hits are enough.","Slå på valfri MIDI-pad i takt med klicket. 12 slag räcker.":"Hit any MIDI pad in time with the click. 12 hits are enough.","Spela med tangentbordet":"Play with the keyboard","Tryck på padsen på skärmen":"Tap the pads on screen","Spela med dina MIDI-pads":"Play with your MIDI pads","Virtuellt":"Virtual","Vibration vid streaks":"Streak vibration"});
 Object.assign(EN,{'Ogiltigt sample – byt ljud':'Invalid sample – replace sound','Auto – touch, tangentbord och egna samples':'Auto – touch, keyboard and custom samples'});
 Object.assign(EN,{'Byt svårighetsgrad':'Change difficulty','Välj en ny nivå för att starta om låten.':'Choose a new difficulty to restart the song.','Mina noter behålls exakt; svårigheten ändrar noternas hastighet.':'Your own notes stay unchanged; difficulty changes note speed.','Inga noter på denna nivå i den valda delen. Välj en annan svårighetsgrad.':'No notes at this difficulty in the selected part. Choose another difficulty.','Spelet kunde inte starta eller fortsätta. Försök igen.':'The game could not start or continue. Please try again.'});
 Object.assign(EN,{'Fortsätt med nuvarande styrning':'Continue with current controls'});
@@ -4552,6 +4552,8 @@ mesh.instanceMatrix.setUsage(THREE.StaticDrawUsage);mesh.frustumCulled=false;gro
   return {group,bands:[{tex,mesh}],mesh,people,uniforms,layout,reset,animate,get activeCount(){return activeCount},total:people.length};
 }
 
+const crowdPoolGLSL=`uniform vec4 uCrowdPools[12]; uniform vec3 uCrowdColors[12];
+vec3 crowdPool(vec2 pos){vec3 light=vec3(0.);for(int i=0;i<12;i++){vec2 d=(pos-uCrowdPools[i].xy)/max(uCrowdPools[i].zw,vec2(.1));float w=exp(-2.2*dot(d,d));light+=uCrowdColors[i]*w;}return min(light,vec3(1.15));}`;
 function buildAdultAudienceHigh(style,g,tick,groundAt,menu=false){
   const group=new THREE.Group();group.name='adult-audience';g.add(group);
   // The portrait menu camera can retreat to z=23.1. Populate the rear of
@@ -4575,6 +4577,7 @@ function buildAdultAudienceHigh(style,g,tick,groundAt,menu=false){
   const tex=makeAudienceAtlas(style),mat=new THREE.MeshBasicMaterial({map:tex,color:0xffffff,side:THREE.DoubleSide,transparent:false,depthWrite:true});
   const palette=({metal:[0xd95d70,0xb075e3,0xe3aa55,0xd66a7f],ibiza:[0xf2a355,0xff7c9c,0x6fdddd,0xf4ca75],neon:[0xa684f6,0xff7da7,0x75d9f9,0xc0a1f4]})[style];
   const colors=palette.map(c=>new THREE.Color(c)),uniforms={uLabBillboard:{value:0},uLabVisual:{value:0},uLabBeat:{value:0},uLabNearZ:{value:1000},uLabNearEnd:{value:1000},uLabNearFlag:{value:0},uLabPeople:{value:0},uLabModel:{value:0},uLabJumpAge:{value:10},uLabJumpSeed:{value:0},uLabJumpDuration:{value:.5},uA2C:{value:0},uBeat:{value:0},uJumpAge:{value:10},uDance:{value:0},uEnergy:{value:0},uMotion:{value:1},uRim:{value:colors[0].clone()},uInk:{value:new THREE.Color(style==='ibiza'?0x141015:0x101018)}};
+  uniforms.uCrowdPools={value:Array.from({length:12},()=>new THREE.Vector4(0,0,.1,.1))};uniforms.uCrowdColors={value:Array.from({length:12},()=>new THREE.Color(0))};
   const data=new Float32Array(populationCapacity*3);people.forEach((p,i)=>data.set([p.variant,p.phase,p.rank],i*3));
   geometry.setAttribute('aCrowd',new THREE.InstancedBufferAttribute(data,3).setUsage(THREE.DynamicDrawUsage));
   // aNear=1 -> this person is drawn as a real 3D model, so the flat card is hidden. Filled by makeQuaternius09().
@@ -4655,7 +4658,7 @@ function buildAdultAudienceHigh(style,g,tick,groundAt,menu=false){
       if((uLabNearFlag > .5 && aNear > .5) || (instanceMatrix[3].z > uLabNearZ && instanceMatrix[3].z <= uLabNearEnd)) transformed.y -= 2000.0;
     `);
     shader.uniforms.uVenueHit=venueHitUniform;shader.uniforms.uVenueShow=venueShowUniform;
-    shader.fragmentShader='uniform vec3 uVenueHit; uniform float uVenueShow; uniform vec3 uRim; uniform vec3 uInk; uniform float uA2C; uniform float uLabVisual; uniform float uLabBeat; uniform float uLabPeople; varying vec2 vCrowdStyle; varying float vLY; varying float vDepth; varying vec2 vCrowdXZ;\n'+shader.fragmentShader;
+    shader.fragmentShader=crowdPoolGLSL+'\n uniform vec3 uVenueHit; uniform float uVenueShow; uniform vec3 uRim; uniform vec3 uInk; uniform float uA2C; uniform float uLabVisual; uniform float uLabBeat; uniform float uLabPeople; varying vec2 vCrowdStyle; varying float vLY; varying float vDepth; varying vec2 vCrowdXZ;\n'+shader.fragmentShader;
     shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`
       #ifdef USE_MAP
         vec4 mask=texture2D(map,vUv);
@@ -4690,7 +4693,7 @@ function buildAdultAudienceHigh(style,g,tick,groundAt,menu=false){
           shade*=mix(.70,1.0,smoothstep(.04,.64,vLY));
           float stageRim=clamp(mask.a-texture2D(map,vUv+vec2(.00067,.00069)).a,0.,1.);
           shade+=${style==='metal'?'vec3(.85,.48,.33)':style==='ibiza'?'vec3(.95,.59,.31)':'vec3(.89,.42,.13)'}*stageRim*(.10+.15*pool)*smoothstep(.30,.72,vLY);
-          diffuseColor.rgb*=shade;diffuseColor.rgb+=uLabVisual*(uVenueHit+wash*uVenueShow*.045)*stageRim;
+          shade+=crowdPool(vCrowdXZ)*(.16+.48*neutral)*mix(.25,1.,smoothstep(.05,.85,vLY)); diffuseColor.rgb*=shade;diffuseColor.rgb+=uLabVisual*(uVenueHit+wash*uVenueShow*.045)*stageRim;
         }else diffuseColor.rgb*=mix(body,vec3(.95,.95,.92),smoothstep(.72,.93,mask.g));
       #endif
     `);
@@ -4987,6 +4990,20 @@ function buildAudienceTruss(g,dz,dy,style,audience,tick){
   tick.push((t,bass)=>{const ph=Math.max(0,neonPhase(t)),col=audience.uniforms.uRim.value;for(const u of spots){const side=Math.sign(u.x),tx=side*Math.max(NL*LW/2+2,Math.abs(u.x)+(reduced.matches?0:Math.sin(ph*.16+Math.abs(u.x)) *1.8)),tz=z+5+(reduced.matches?0:Math.cos(ph*.12+Math.abs(u.x))*2);dir.set(tx-u.x,1-u.head.position.y,tz-z);const len=dir.length();dir.normalize();u.head.quaternion.setFromUnitVectors(up,dir);u.beam.position.copy(u.head.position).addScaledVector(dir,(len+.6)/2);view.copy(venueViewCamera.position).sub(u.beam.position);right.crossVectors(dir,view).normalize();normal.crossVectors(right,dir).normalize();basis.makeBasis(right,down.copy(dir).negate(),normal.negate());u.beam.quaternion.setFromRotationMatrix(basis);u.beam.scale.set(4.5,len-.6,1);u.lens.material.color.copy(col);u.beam.material.color.copy(col);u.beam.material.opacity=(style==='ibiza'?.12:.20)+Math.min(.10,Math.max(0,bass||0)*.10)}});
 }
 
+function buildCrowdPoolRig(g,a,tick,style,menu){
+  const root=new THREE.Group();root.name='high-crowd-pool-rig';root.visible=false;g.add(root);
+  const palette=[0x52cfff,0xf25aa8,0xffcb76,0x806aff,0x56e5a5].map(x=>new THREE.Color(x));
+  const tex=ctex(64,128,(c,w,h)=>{for(let j=0;j<h;j++){const u=j/(h-1),r=w*(.04+.45*u),gr=c.createLinearGradient(w/2-r,0,w/2+r,0);gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(.5,`rgba(255,255,255,${.5*(1-u*.65)})`);gr.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=gr;c.fillRect(w/2-r,j,r*2,1)}});
+  const units=[],up=new THREE.Vector3(0,1,0),dir=new THREE.Vector3(),right=new THREE.Vector3(),normal=new THREE.Vector3(),view=new THREE.Vector3(),basis=new THREE.Matrix4();
+  for(const side of [-1,1])for(let row=0;row<3;row++)for(let col=0;col<2;col++){
+    const x=side*(menu?4+col*5:7+col*9),z=menu?3+row*7:-34+row*15,y=menu?7.2:13.8;
+    const head=new THREE.Group();head.position.set(x,y,z);root.add(head);head.add(M(new THREE.CylinderGeometry(.19,.28,.55,10),basic(0x25232c)));const lens=M(new THREE.CylinderGeometry(.22,.22,.05,10),basic(0xffffff),[0,.31,0]);head.add(lens);
+    const beam=M(new THREE.PlaneGeometry(1,1),basic(0xffffff,{map:tex,transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending}));root.add(beam);units.push({head,lens,beam,x,y,z});
+  }
+  tick.push((t,bass)=>{const enabled=a.uniforms.uLabVisual.value>.5;root.visible=enabled;if(!enabled)return;const ph=Math.max(0,neonPhase(t)),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches,step=Math.floor(ph/8),f=ph/8-step,blend=f*f*(3-2*f),energy=menu?.3:Math.max(0,Math.min(1,game.meter||0));
+    units.forEach((u,i)=>{const tx=u.x+(reduced?0:Math.sin(ph*.12+i)*1.5),tz=u.z+(reduced?0:Math.cos(ph*.10+i)*2.1);const c=a.uniforms.uCrowdColors.value[i];c.copy(palette[(step+i*2)%palette.length]).lerp(palette[(step+i*2+1)%palette.length],blend);if(!menu)c.setRGB(c.r+venueHitUniform.value.r*1.1,c.g+venueHitUniform.value.g*1.1,c.b+venueHitUniform.value.b*1.1);if(!menu&&performance.now()-crowdBombAt<450)c.lerp(crowdBombColor,Math.max(0,1-(performance.now()-crowdBombAt)/450)*.8);u.lens.material.color.copy(c);u.beam.material.color.copy(c);c.multiplyScalar(.72+.18*energy+.10*Math.max(0,bass||0)+(menu?0:.18*venueShowUniform.value));a.uniforms.uCrowdPools.value[i].set(tx,tz,menu?4.8:6.7,menu?5.8:9.5);dir.set(tx-u.x,1-u.y,tz-u.z);const len=dir.length();dir.normalize();u.head.quaternion.setFromUnitVectors(up,dir);u.beam.position.copy(u.head.position).addScaledVector(dir,len/2);view.copy(venueViewCamera.position).sub(u.beam.position);right.crossVectors(dir,view).normalize();if(right.lengthSq()<.001)right.set(1,0,0);normal.crossVectors(right,dir).normalize();basis.makeBasis(right,view.copy(dir).negate(),normal.negate());u.beam.quaternion.setFromRotationMatrix(basis);u.beam.scale.set(menu?4.5:6.5,len,1);u.beam.material.opacity=.09+.05*energy;});});
+}
+let crowdBombAt=-Infinity;const crowdBombColor=new THREE.Color(0xff3030);
 function buildNeon(opt={}){const g=new THREE.Group(),tick=[],menu=!!opt.menu,dz=opt.djZ??-49,dy=opt.djY??3.2;
   const style=Object.hasOwn(ADULT_STYLES,opt.style)?opt.style:"neon",P=ADULT_STYLES[style],NEON=P.pal;
   // Golvet får en mjuk nivåskillnad bakom notbanan. Annars skär den
@@ -5294,6 +5311,7 @@ function buildNeon(opt={}){const g=new THREE.Group(),tick=[],menu=!!opt.menu,dz=
   const scenery=addAdultScenery(style,g,st,dy,menu,tick,P.pal);
   const audience=(opt.high?buildAdultAudienceHigh:buildAdultAudience)(style,g,tick,z=>{if(menu)return 0;const u=Math.max(0,Math.min(1,(dz+35-z)/30));return groundLevel*u*u*(3-2*u)},menu);
   if(!menu)buildAudienceTruss(g,dz,dy,style,audience,tick);
+  if(opt.high)buildCrowdPoolRig(g,audience,tick,style,menu);
   const performerStage=opt.high?new THREE.Group():st;
   if(opt.high){
     performerStage.name='dj-setup-scale';st.add(performerStage);
@@ -5580,10 +5598,10 @@ function tickStreakBolts(dt){
   const fade=Math.pow(fx.left/fx.total,.85);
   fx.meshes.forEach((m,i)=>m.material.opacity=(i===1?.93:fx.tier===4?.43:.32)*fade);
 }
-const STREAK_HAPTICS={1:[28],2:[24,38,35],3:[38,45,58],4:[42,34,42,38,70]};
+const STREAK_HAPTICS={1:[70],2:[65,40,80],3:[80,45,110],4:[90,40,90,40,130],5:[150]};
 let streakHapticActive=false;
 function vibrateStreak(tier){
-  if(S.input!=='virtual'||S.haptics===false)return;
+  if(S.haptics===false||VS_ROLE)return;
   try{
     if(typeof window!=='undefined'&&window.BBHaptics?.streak){window.BBHaptics.streak(tier);streakHapticActive=true}
     else if(typeof navigator!=='undefined'&&typeof navigator.vibrate==='function'){streakHapticActive=!!navigator.vibrate(STREAK_HAPTICS[tier])}
@@ -6419,7 +6437,7 @@ function addMeter(v){
   if(game.meter>=1)startGroove();
 }
 function startGroove(){djTrigger('open',2);game.groove=true;game.grooveN++;hostReact('happy');bigText(T('GROOVE-LÄGE!'),T('dubbla poäng'));sfx(7);
-  for(let l=0;l<NL;l++)burst(l,laneCol(l),14);crowd.forEach((c,i)=>{if(c.visible)runLater(()=>jump(c,3.8),i*25)});updHud()}
+  crowd.forEach((c,i)=>{if(c.visible)runLater(()=>jump(c,3.8),i*25)});updHud()}
 const MILE={10:'På gång!',50:'Blobtastiskt!',100:'Legendariskt!'};
 function judge(ins,t,vel,inputId=null,src=null,laneOverride=null){
   if(game.mode==='cal'){if(cal.src!=='touch')calTap(t);return}
@@ -6458,7 +6476,7 @@ function awardNote(best,t,vel,bd,lane,b){
   if(best.star){const ph=game.phr[best.star];if(ph&&!ph.broken&&--ph.left===0){bigText(T('FRAS KLAR!'),T('+ groove'));addMeter(.3);sfx(7)}}
   game.cnt[ci]++;game.combo++;game.maxCombo=Math.max(game.maxCombo,game.combo);
   game.rawScore=(game.rawScore||0)+pts*mult();game.score=Math.round(game.rawScore*runScoreFactor(game));addMeter(gain);
-  if(ADULT()&&S.graphics==='high')venueHit(lane);bonk(b,1.2);burst(lane,INS[best.ins].col,ci===0?20:12);judgeText(txt,bd<=.025?'pp':ci===0?'p':ci===1?'g':'a',best.holdEnd?T('Hållnot klar!'):hasExtra(game.extraRun,'timing')?timingFeedback(best.errorMs):sub?(early?'◀ ':'')+sub+(early?'':' ▶'):'');
+  if(ADULT()&&S.graphics==='high')venueHit(lane);bonk(b,1.2);if(game.combo===10||game.combo===25||game.combo%50===0)burst(lane,INS[best.ins].col,ci===0?20:12);judgeText(txt,bd<=.025?'pp':ci===0?'p':ci===1?'g':'a',best.holdEnd?T('Hållnot klar!'):hasExtra(game.extraRun,'timing')?timingFeedback(best.errorMs):sub?(early?'◀ ':'')+sub+(early?'':' ▶'):'');
   const ms=MILE[game.combo]||(game.combo%50===0||game.combo===25?'{0} i rad!':null);
   game.missRow=0;
   streakFeedback(game.combo);
@@ -6471,12 +6489,12 @@ function avoidBomb(n){if(n.st)return;n.st=6;game.bombsAvoided=(game.bombsAvoided
 function hitBomb(n,lane,b){
   n.st=5;game.bombsHit=(game.bombsHit||0)+1;if(n.mesh){n.mesh.visible=false;n.mesh=null}
   game.combo=0;game.party=0;addMeter(-.4);resetStreakFeedback();padMiss(b);hostReact('oops');
-  bombExplosion(lane);judgeText(T('BOMB!'),'m',T('−40 % groove · streak nollställd'));updHud();
+  crowdBombAt=performance.now();bombExplosion(lane);judgeText(T('BOMB!'),'m',T('−40 % groove · streak nollställd'));updHud();
   if(ctx){const play=()=>{if(!game.on||game.paused||ctx.state!=='running')return;const t=ctx.currentTime+.008;
     sweep(ctx,ctx.destination,t,125,35,.18,.38,.32);noise(ctx,noiseBuf||makeNoise(ctx),env(ctx,ctx.destination,t,.38,.28),t,.30,'lowpass',1600);noise(ctx,noiseBuf||makeNoise(ctx),env(ctx,ctx.destination,t,.16,.07),t,.09,'highpass',2200);};
     if(ctx.state==='running')play();else ctx.resume().then(play).catch(()=>{});
   }
-  if(S.input==='virtual'&&S.haptics!==false){try{if(window.BBHaptics?.streak)window.BBHaptics.streak(2);else navigator.vibrate?.([65,25,35]);}catch(e){}}
+  vibrateStreak(5);
 
 }
 function miss(n){if(game.failed)return;if(n.bomb){avoidBomb(n);return}hideHoldVisual(n);n.st=2;game.cnt[3]++;if(game.drumOn)drumGroupGain(n.ins,false);
@@ -7700,6 +7718,7 @@ $('mixReset').onclick=()=>{S.mix=JSON.parse(JSON.stringify(MIXDEF));saveS();if(m
 $('crowdSel').onchange=e=>{S.crowdEnabled=e.target.value==='1';saveS();crowdAudio?.sync()};
 $('crowdVol').oninput=e=>{S.crowdVolume=Number(e.target.value);$('crowdVolValue').textContent=crowdVolume()+'%';saveS();crowdAudio?.sync()};
 $('uiSel').onchange=e=>{S.uiSfx=e.target.value==='1';saveS()};
+$('hapticTest').onclick=()=>vibrateStreak(3);
 $('hapticSel').onchange=e=>{S.haptics=e.target.value==='1';if(!S.haptics)cancelStreakHaptics();saveS()};
 $('streakFxSel').onchange=e=>{S.streakFx=e.target.value==='1';if(!S.streakFx)clearStreakBolts();saveS()};
 $('paletteSel').onchange=e=>{S.palette=e.target.value==='accessible'?'accessible':'standard';saveS();buildHighway(S.lanes)};
@@ -9339,6 +9358,11 @@ function makeQuaternius09(E,crowd04,cinema07,onReady){
   mat.onBeforeCompile=sh=>{
     baseCompile(sh);
     sh.uniforms.uVenueHit=venueHitUniform;sh.uniforms.uVenueShow=venueShowUniform;sh.fragmentShader='uniform vec3 uVenueHit; uniform float uVenueShow;\n'+sh.fragmentShader;sh.fragmentShader=sh.fragmentShader.replace('gl_FragColor = vec4( outgoingLight, diffuseColor.a );','outgoingLight+=(uVenueHit+castWash*uVenueShow*.09)*castEdge; gl_FragColor = vec4( outgoingLight, diffuseColor.a );');
+    sh.uniforms.uCrowdPools=a.uniforms.uCrowdPools;sh.uniforms.uCrowdColors=a.uniforms.uCrowdColors;
+    sh.fragmentShader=crowdPoolGLSL+'\n varying vec3 vCrowdWorld;\n'+sh.fragmentShader;
+    sh.fragmentShader=sh.fragmentShader.replace('gl_FragColor = vec4( outgoingLight, diffuseColor.a );',`vec3 pool=crowdPool(vCrowdWorld.xz);float top=max(0.,dot(normal,normalize(mat3(viewMatrix)*vec3(0.,1.,0.))));float height=smoothstep(.15,1.55,vCrowdWorld.y);outgoingLight+=pool*(.12+.55*diffuseColor.rgb)*(.28+.72*top)*(.35+.65*height);gl_FragColor = vec4( outgoingLight, diffuseColor.a );`);
+    sh.vertexShader='varying vec3 vCrowdWorld;\n'+sh.vertexShader;
+    sh.vertexShader=sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n vCrowdWorld=(modelMatrix*instanceMatrix*vec4(transformed,1.)).xyz;');
     sh.vertexShader='attribute vec3 qNextPosition; attribute vec3 qNextNormal; attribute float qMix; attribute float qCloth; attribute vec3 qTint; attribute vec2 qHop;\n'+sh.vertexShader;
     sh.vertexShader=sh.vertexShader.replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nobjectNormal=normalize(mix(normal,qNextNormal,qMix));')
       .replace('#include <begin_vertex>',`#include <begin_vertex>
@@ -9356,7 +9380,7 @@ transformed.y+=qRise*.05*mix(qHeel,1.0,smoothstep(.06,.14,transformed.y));
 transformed.y+=qHop.y;`)
       .replace('#include <color_vertex>','#include <color_vertex>\n#ifdef USE_COLOR\nfloat qLuma=dot(color,vec3(.299,.587,.114));\nvec3 qFabric=qTint*(.52+.48*qLuma);\n#ifdef USE_INSTANCING_COLOR\nqFabric*=instanceColor.xyz;\n#endif\nvColor.rgb=mix(vColor.rgb,qFabric,qCloth);\n#endif');
   };
-  mat.customProgramCacheKey=()=> 'beatblobs-quaternius-09j'+'-'+E.style;
+  mat.customProgramCacheKey=()=> 'beatblobs-quaternius-09k-pools'+'-'+E.style;
   const batches=[],pmap=[],shapes=[];
   // Allocate per-model capacity only; a visitor never moves to a different
   // model. Each batch is one pair of adjacent baked poses.
@@ -11003,7 +11027,7 @@ function renderFrame(now){
     for(let i=game.next;i<game.notes.length;i++){
       const n=game.notes[i];if(n.t-sv>ahead)break;if(n.st)continue;
       if(!n.fb&&n.t-st<.15)sendFb(n,now,st);
-      if(n.demo&&st>=n.t){n.st=3;if(n.mesh){n.mesh.visible=false;n.mesh=null}const b=laneBlob(n.lane);padHit(b,n.acc>0?1.4:n.acc<0?.5:1);laneFlash[n.lane]=1;burst(n.lane,INS[n.ins].col,8);continue}
+      if(n.demo&&st>=n.t){n.st=3;if(n.mesh){n.mesh.visible=false;n.mesh=null}const b=laneBlob(n.lane);padHit(b,n.acc>0?1.4:n.acc<0?.5:1);laneFlash[n.lane]=1;continue}
       if(!n.demo&&n.t<missT){if(n.mesh){n.mesh.visible=false;n.mesh=null}miss(n);if(game.failed)return;continue}
       if(blindHidesNote(game.extraRun,n,sv)){if(n.holdEnd)drawHold(n,sv,spdU,targetZ,pads);if(n.mesh){n.mesh.visible=false;n.mesh=null}continue}
       if(!n.mesh)n.mesh=getGem(n.ins,!!n.bomb);
