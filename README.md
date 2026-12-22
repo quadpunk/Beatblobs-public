@@ -14,8 +14,6 @@
   <a href="https://github.com/quadpunk/Midibeat/releases/latest"><img src="https://img.shields.io/badge/DOWNLOAD_ANDROID_APP-087F5B?style=for-the-badge&amp;logo=android&amp;logoColor=white" alt="Download Android App" height="42"></a>
 </p>
 
-> MIDI-beat (formerly Beat Blobs). The repository is now quadpunk/Midibeat. Existing save and backup/chart formats, Android package ID and signing continuity are retained. The screenshots below were captured from the actual MIDI-beat preview in Chromium with WebGL.
-
 **Turn your own music into a rhythm game.** Play drum parts to your favourite
 songs, build streaks and chase a high score with a touchscreen, computer
 keyboard, a gamepad mapped to keyboard keys, or connected MIDI controller.
