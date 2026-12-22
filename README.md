@@ -2,7 +2,7 @@
 
 # MIDI-beat
 
-> MIDI-beat (formerly Beat Blobs). The repository is now quadpunk/Midibeat. Existing save and backup/chart formats, Android package ID and signing continuity are retained. Some earlier screenshots below still show the previous graphics; images with an outdated visible name are omitted until the [capture workflow](docs/README-SCREENSHOTS.md) produces new ones.
+> MIDI-beat (formerly Beat Blobs). The repository is now quadpunk/Midibeat. Existing save and backup/chart formats, Android package ID and signing continuity are retained. The screenshots below were captured from the actual MIDI-beat preview in Chromium with WebGL.
 
 **Turn your own music into a rhythm game.** Play drum parts to your favourite
 songs, build streaks and chase a high score with a touchscreen, computer
@@ -41,35 +41,30 @@ editing and export. Open Chart Studio directly beside the language selector in t
 
 ## Environments
 
-### Adult
+### Adult — High graphics
 
 | Neon | Ibiza | Metal |
 | :---: | :---: | :---: |
-| ![Neon DJ stage with a raised catwalk, crowd and eight pads](docs/images/adult-gameplay.png) | ![Ibiza sunset festival with palm trees, boats and four pads](docs/images/ibiza-gameplay.png) | ![Metal stage with guitars, torches, pentagrams and eight pads](docs/images/metal-gameplay.png) |
-| The original neon nightclub. | A sunset beach party. | A heavy metal-inspired stage. |
+| ![High neon gameplay](docs/images/high-neon-gameplay.png) | ![High ibiza gameplay](docs/images/high-ibiza-gameplay.png) | ![High metal gameplay](docs/images/high-metal-gameplay.png) |
+| ![MIDI-beat High neon menu](docs/images/high-neon-menu.png) | ![MIDI-beat High ibiza menu](docs/images/high-ibiza-menu.png) | ![MIDI-beat High metal menu](docs/images/high-metal-menu.png) |
 
-### Adult — optional High graphics
+![MIDI-beat start screen in High Neon](docs/images/high-neon-start.png)
+
+![MIDI-beat start screen on a portrait display](docs/images/high-neon-start-portrait.png)
+
+### Adult — Low graphics
 
 | Neon | Ibiza | Metal |
 | :---: | :---: | :---: |
-| ![High Neon game](docs/images/high-neon-gameplay.png) | ![High Ibiza game](docs/images/high-ibiza-gameplay.png) | ![High Metal game](docs/images/high-metal-gameplay.png) |
-| New MIDI-beat menu screenshot pending | ![High Ibiza menu room](docs/images/high-ibiza-menu.png) | ![High Metal menu room](docs/images/high-metal-menu.png) |
+| ![Low graphics gameplay](docs/images/adult-gameplay.png) | ![Low graphics gameplay](docs/images/ibiza-gameplay.png) | ![Low graphics gameplay](docs/images/metal-gameplay.png) |
 
-Neon images are actual screenshots of the High renderer in Chromium (1.1.62–1.1.64)
-(software WebGL), including the restored segmented wall equalizers and game UI.
-Ibiza and Metal images are offline visual previews of the integrated 1.1.60
-scene geometry and model data, without menu/HUD overlays.
-
-New MIDI-beat start and menu screenshots: see [README screenshot capture](docs/README-SCREENSHOTS.md).
-
-### Kids
+### Kids — High graphics
 
 | Club | Beach |
 | :---: | :---: |
-| New MIDI CLUB screenshot pending | ![Kids beach stage with Blobs watching the four-pad catwalk](docs/images/kids-beach-gameplay.png) |
+| ![Kids club gameplay](docs/images/kids-gameplay.png) | ![Kids beach gameplay](docs/images/kids-beach-gameplay.png) |
 
-*Offline scene previews rendered from v1.1.42 using the actual game geometry and
-a generated demo chart. In-game HUD overlays are not included.*
+*Actual screenshots from MIDI-beat 1.1.81, captured with Chromium and software WebGL. Each image uses the game itself, not a reconstruction.*
 
 ## Chart editor
 
@@ -94,14 +89,17 @@ sections from the analysis, and playtest any section without losing your edits.
 - The separate Section tools still support replacing entire time ranges.
   Undo/Redo works for group moves, paste, cut and deletion.
 
-![Overview of the note grid at 12.5 bars, with absolute 0:10, 0:20 and 0:30 time labels](docs/images/chart-editor-time-ruler.png)
+![Note grid shown at 16 bars with absolute time labels](docs/images/chart-editor-time-ruler.png)
 
-![Chart editor on a phone in portrait and landscape, showing the touch-friendly layout](docs/images/chart-editor-mobile.png)
+![Chart editor on a phone in portrait](docs/images/chart-editor-mobile.png)
 
-*Editor previews (v1.1.44) illustrate the desktop and mobile layouts with the game's actual
-rendered note grid; the surrounding interface is reconstructed for these images.*
+![Chart editor on a phone in landscape](docs/images/chart-editor-landscape.png)
+
+*Actual in-game editor screenshots from the MIDI-beat preview.*
 
 ## Chart Studio (desktop)
+
+![MIDI-beat Chart Studio with Glory Days loaded](docs/images/chart-studio-desktop.png)
 
 Open [Chart Studio](https://quadpunk.github.io/Midibeat/editor.html) directly.
 
