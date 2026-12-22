@@ -2,7 +2,17 @@
 
 # MIDI-beat
 
-[![Play MIDI-beat](https://img.shields.io/badge/PLAY_MIDI--BEAT-16803C?style=for-the-badge&logo=googleplay&logoColor=white)](https://quadpunk.github.io/Midibeat/) [![Open Chart Editor](https://img.shields.io/badge/OPEN_CHART_EDITOR-2563EB?style=for-the-badge&logo=musicbrainz&logoColor=white)](https://quadpunk.github.io/Midibeat/editor.html) [![Download Android App](https://img.shields.io/badge/DOWNLOAD_ANDROID_APP-087F5B?style=for-the-badge&logo=android&logoColor=white)](https://github.com/quadpunk/Midibeat/releases/latest)
+<p align="center">
+  <a href="https://quadpunk.github.io/Midibeat/"><img src="https://img.shields.io/badge/PLAY_MIDI--BEAT-16803C?style=for-the-badge&amp;logo=googleplay&amp;logoColor=white" alt="Play MIDI-beat" height="42"></a>
+</p>
+
+<p align="center">
+  <a href="https://quadpunk.github.io/Midibeat/editor.html"><img src="https://img.shields.io/badge/OPEN_CHART_EDITOR-2563EB?style=for-the-badge&amp;logo=musicbrainz&amp;logoColor=white" alt="Open Chart Editor" height="42"></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/quadpunk/Midibeat/releases/latest"><img src="https://img.shields.io/badge/DOWNLOAD_ANDROID_APP-087F5B?style=for-the-badge&amp;logo=android&amp;logoColor=white" alt="Download Android App" height="42"></a>
+</p>
 
 > MIDI-beat (formerly Beat Blobs). The repository is now quadpunk/Midibeat. Existing save and backup/chart formats, Android package ID and signing continuity are retained. The screenshots below were captured from the actual MIDI-beat preview in Chromium with WebGL.
 
