@@ -1,0 +1,44 @@
+name: Cleanup old workflow runs
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Preview only (no deletions)
+        type: boolean
+        default: true
+permissions:
+  actions: write
+  contents: read
+concurrency:
+  group: cleanup-workflow-runs
+  cancel-in-progress: false
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Delete old completed runs except latest per workflow
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cutoff=$(date -u -d '72 hours ago' +%Y-%m-%dT%H:%M:%SZ)
+          gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs?per_page=100" --jq '.workflow_runs[] | {id, workflow_id, created_at, updated_at, status}' > runs.jsonl
+          jq -s --arg cutoff "$cutoff" '
+            group_by(.workflow_id) |
+            map(sort_by(.created_at, .id) | reverse | .[1:] |
+              map(select(.status == "completed" and .created_at < $cutoff and .updated_at < $cutoff))) |
+            flatten | .[].id
+          ' runs.jsonl > candidates.txt
+          while IFS= read -r id; do
+            if [[ "$DRY_RUN" == "true" ]]; then
+              echo "Would delete run $id"
+            else
+              status=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id" --jq '.status')
+              if [[ "$status" == "completed" ]]; then
+                gh api --method DELETE "repos/$GITHUB_REPOSITORY/actions/runs/$id"
+                echo "Deleted run $id"
+              fi
+            fi
+          done < candidates.txt
