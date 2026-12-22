@@ -39,6 +39,6 @@ if git diff --cached --quiet; then
 fi
 git config user.name "github-actions[bot]"
 git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-git commit -m "docs: refresh MIDI-beat screenshots"
+git commit -m "docs: refresh MIDI-Beat screenshots"
 # A normal, non-force push rejects a competing commit that arrived since the check above.
 git push origin "HEAD:$target"

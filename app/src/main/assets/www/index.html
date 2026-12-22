@@ -4,8 +4,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>MIDI-beat</title>
-<meta name="claude:search" content="MIDI-beat is a rhythm game in the style of Guitar Hero for finger drumming. You load your own songs, which an AI drum model turns into notes for kick, snare, clap, hi-hats, toms and crash, or pick practice tracks that teach basic beats step by step. Notes roll down a 3D highway with 4 or 8 lanes and you hit them on USB MIDI drum pads, keys or touch, while cute blob characters play along in a club, studio, beach or space scene.">
+<title>MIDI-Beat</title>
+<meta name="claude:search" content="MIDI-Beat is a rhythm game in the style of Guitar Hero for finger drumming. You load your own songs, which an AI drum model turns into notes for kick, snare, clap, hi-hats, toms and crash, or pick practice tracks that teach basic beats step by step. Notes roll down a 3D highway with 4 or 8 lanes and you hit them on USB MIDI drum pads, keys or touch, while cute blob characters play along in a club, studio, beach or space scene.">
 <meta name="theme-color" content="#1b1140">
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="manifest" href="manifest.webmanifest?v=1.1.81">
@@ -84,7 +84,7 @@ body.adult .ll{text-shadow:0 0 8px currentColor}
 #sceneLoading{position:fixed;inset:0;z-index:2147483640;background:radial-gradient(ellipse at 50% 40%,#202346,#090b18 70%);display:flex;align-items:center;justify-content:center;color:#fff;text-align:center;font-family:system-ui,sans-serif;touch-action:none}
 #sceneLoading[hidden]{display:none!important}#sceneLoading .slBrand{font-size:clamp(28px,6vw,48px);font-weight:900;letter-spacing:.04em}#sceneLoading .slPads{display:flex;justify-content:center;gap:9px;margin:25px 0}#sceneLoading .slPads i{width:24px;height:24px;border-radius:6px;background:var(--pad);box-shadow:0 0 15px var(--pad);animation:slPulse 1s infinite alternate;animation-delay:var(--delay)}#sceneLoading .slLabel{font-size:16px;color:#dce5ff}#sceneLoading .slTrack{height:3px;width:180px;margin:18px auto;background:#ffffff20;overflow:hidden;border-radius:3px}#sceneLoading .slTrack i{display:block;width:40%;height:100%;background:#76e6ff;animation:slSlide 1.2s infinite ease-in-out}@keyframes slPulse{from{opacity:.35;transform:scale(.85)}to{opacity:1;transform:scale(1)}}@keyframes slSlide{from{transform:translateX(-100%)}to{transform:translateX(350%)}}@media(prefers-reduced-motion:reduce){#sceneLoading i{animation:none!important}}
 </style>
-<div id="sceneLoading" role="status" aria-live="polite"><div><div class="slBrand">MIDI-beat</div><div class="slPads" aria-hidden="true"><i style="--pad:#ff528d;--delay:0s"></i><i style="--pad:#55dcff;--delay:.15s"></i><i style="--pad:#ffd35a;--delay:.3s"></i><i style="--pad:#72f2ad;--delay:.45s"></i></div><div class="slLabel" id="sceneLoadingLabel">Loading game…</div><div class="slTrack" aria-hidden="true"><i></i></div></div></div>
+<div id="sceneLoading" role="status" aria-live="polite"><div><div class="slBrand">MIDI-Beat</div><div class="slPads" aria-hidden="true"><i style="--pad:#ff528d;--delay:0s"></i><i style="--pad:#55dcff;--delay:.15s"></i><i style="--pad:#ffd35a;--delay:.3s"></i><i style="--pad:#72f2ad;--delay:.45s"></i></div><div class="slLabel" id="sceneLoadingLabel">Loading game…</div><div class="slTrack" aria-hidden="true"><i></i></div></div></div>
 <script>(function(){var sv=(navigator.language||'').toLowerCase().startsWith('sv');try{var s=JSON.parse(localStorage.getItem('bb_settings')||'{}');if(s.lang)sv=s.lang==='sv'}catch(e){}document.getElementById('sceneLoadingLabel').textContent=sv?'Startar spelet…':'Loading game…';window.sceneBootGuard=setTimeout(function(){document.getElementById('sceneLoading').hidden=true},30000)})();</script>
 <canvas id="c" tabindex="-1" style="outline:none"></canvas>
 
@@ -151,7 +151,7 @@ body.adult[data-adult-style="metal"] #logo p{color:#d7d9da}
 <div id="start" class="scr on">
   <div id="startNav"><button class="alt" id="startLangB" aria-label="Byt språk / Change language">EN</button><button class="alt graphicsToggle" id="startGraphicsB" aria-pressed="false">Grafik: Låg</button><button class="alt" id="startStudioB">Chart Studio</button><div id="cameraStartB" class="cameraModeGroup" hidden><select class="cameraModeSelect" aria-label="Kamera" translate="no"><option value="A">Kamera: Automatisk</option><option value="1">Kamera: Standard</option><option value="2">Kamera: Balkong</option><option value="3">Kamera: Från sidan</option><option value="4">Kamera: Nära scenen</option></select></div></div>
   <div class="panel" id="startP">
-    <div class="startSetup"><div id="startLogo">MIDI-beat</div><div class="profileDisplay" data-profile-display translate="no"></div>
+    <div class="startSetup"><div id="startLogo">MIDI-Beat</div><div class="profileDisplay" data-profile-display translate="no"></div>
     <div class="graphicsChoiceWrap" id="startGraphicsChoice"><div class="graphicsChoiceLabel">Grafik</div><div class="seg graphicsQuality" role="group" aria-label="Grafik"><button type="button" class="sel" data-graphics="low" aria-pressed="true">Låg</button><button type="button" data-graphics="high" aria-pressed="false">Hög</button></div></div>
     <div class="seg" id="themeSeg"><button data-t="kids">Barn</button><button data-t="adult">Vuxen</button></div>
     <div class="adultThemePick" id="adultStyleStartBox" hidden><div class="lbl">Vuxentema</div><div class="seg" id="adultStyleStart"><button data-a="neon">Neon</button><button data-a="ibiza">Ibiza</button><button data-a="metal">Metal</button></div></div>
@@ -186,7 +186,7 @@ body.adult[data-adult-style="metal"] #logo p{color:#d7d9da}
 <div id="nick" class="scr">
   <div id="nickNav"><button class="alt" id="nickLangB" aria-label="Byt språk / Change language">EN</button></div>
   <div class="panel" id="nickP">
-    <div id="nickLogo">MIDI-beat</div>
+    <div id="nickLogo">MIDI-Beat</div>
     <h2 id="nickFirstT">Välj ditt smeknamn</h2><h2 id="nickEditT" hidden>Byt smeknamn</h2>
     <p class="small">Smeknamnet hör ihop med dina achievements, high scores och din utveckling på den här enheten, och följer med i säkerhetskopior.</p>
     <input id="nickInput" type="text" maxlength="16" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="Smeknamn" aria-describedby="nickErr">
@@ -201,7 +201,7 @@ body.adult[data-adult-style="metal"] #logo p{color:#d7d9da}
   <div id="menuNav">
     <button class="alt" id="bStartBack">Tillbaka</button><button class="alt" id="langB" aria-label="Byt språk / Change language">EN</button><button class="alt graphicsToggle" id="graphicsB" aria-pressed="false">Grafik: Låg</button><button class="alt" id="studioB">Chart Studio</button><button class="alt" id="musB" aria-label="Menymusik">♪</button><div id="cameraMenuB" class="cameraModeGroup" hidden><select class="cameraModeSelect" aria-label="Kamera" translate="no"><option value="A">Kamera: Automatisk</option><option value="1">Kamera: Standard</option><option value="2">Kamera: Balkong</option><option value="3">Kamera: Från sidan</option><option value="4">Kamera: Nära scenen</option></select></div>
   </div>
-  <div id="logo"><h1 id="logoTxt">MIDI-beat</h1><div class="small profileDisplay" data-profile-display translate="no"></div><p>Fingertrumma till vilken låt som helst</p></div>
+  <div id="logo"><h1 id="logoTxt">MIDI-Beat</h1><div class="small profileDisplay" data-profile-display translate="no"></div><p>Fingertrumma till vilken låt som helst</p></div>
   <div class="mbox panel">
     <div class="menuHead"><div style="display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap"><button class="chip alt" id="inputChip" style="box-shadow:none;min-height:36px">Byt styrning</button><button class="chip alt" id="midiChip" hidden style="box-shadow:none;min-height:36px;color:var(--ink);background:rgba(0,0,0,.35)"><span class="dot" id="midiDot"></span><span id="midiTxt">MIDI: söker…</span></button></div>
     <div id="dailyStatus" role="status"></div><div id="songname"></div>
@@ -301,7 +301,7 @@ body.adult[data-adult-style="metal"] #logo p{color:#d7d9da}
 <div id="backup" class="scr">
   <div class="panel">
     <h2>Säkerhetskopiering</h2>
-    <div class="small">Spara en fil i Dokument eller Hämtade filer, utanför MIDI-beat. Behåll den även om du avinstallerar appen.</div>
+    <div class="small">Spara en fil i Dokument eller Hämtade filer, utanför MIDI-Beat. Behåll den även om du avinstallerar appen.</div>
     <div class="lbl">Skapa säkerhetskopia</div>
     <button class="pk" id="bBackupFull">Komplett backup</button>
     <div class="small">Alla egna låtar inklusive ljudfiler, noter, samples, high scores, utmärkelser och inställningar.</div>
@@ -331,7 +331,7 @@ body.adult[data-adult-style="metal"] #logo p{color:#d7d9da}
     <div class="seg" id="chartSeg"><button data-c="auto">Automatiska</button><button data-c="mine">Mina noter</button></div>
     <div class="seg" id="cmodeSeg"><button data-k="accurate">Accurate</button><button data-k="arcade">Arcade</button></div>
     <div class="small" id="cmodeHint"></div>
-    <button class="cy" id="bChartEdit">Öppna noteditor</button><div class="small">Ändra en kopia av analysen eller Mina noter.</div></div><div class="optionGroup"><button class="alt" id="bImp" style="width:100%;margin-top:6px">Importera notfil (MIDI-beat, MIDI eller .chart)</button><input type="file" id="impFile" accept=".bbchart,.mid,.midi,.chart" hidden><div class="row"><button class="alt" id="bChartExport">Exportera .bbchart</button><button class="alt" id="bChartMidi">Exportera MIDI</button></div><div class="small">Hela notarket utan ljudfil.</div>
+    <button class="cy" id="bChartEdit">Öppna noteditor</button><div class="small">Ändra en kopia av analysen eller Mina noter.</div></div><div class="optionGroup"><button class="alt" id="bImp" style="width:100%;margin-top:6px">Importera notfil (MIDI-Beat, MIDI eller .chart)</button><input type="file" id="impFile" accept=".bbchart,.mid,.midi,.chart" hidden><div class="row"><button class="alt" id="bChartExport">Exportera .bbchart</button><button class="alt" id="bChartMidi">Exportera MIDI</button></div><div class="small">Hela notarket utan ljudfil.</div>
     <div class="small" id="impInfo"></div>
     </div></div><div class="tabPage" data-menu-page="section" id="song-page-section" role="tabpanel" aria-labelledby="song-tab-section" hidden=""><div class="optionGroup wide"><div class="lbl">Del av låten</div>
     <canvas id="segCv"></canvas>
@@ -1503,7 +1503,7 @@ const EN={'Förbereder trummorna…':'Preparing the drums…','Analyserar låten
 'MIDI går inte inuti claude.ai – lägg upp spelet på egen adress (t.ex. Wasmer) och öppna det där':'MIDI can\'t work inside claude.ai – host the game at its own address (e.g. Wasmer) and open it there','MIDI saknas i webbläsaren – använd Chrome':'No MIDI in this browser – use Chrome',
 'Ditt rekord här: {0}':'Your best here: {0}','Kunde inte läsa filen: {0}':'Could not read the file: {0}','{0} – {1} noter':'{0} – {1} notes',
 'Avkodar ljudet…':'Decoding the audio…','Letar efter kickar, virvlar, hats, toms och cymbaler…':'Looking for kicks, snares, hats, toms and cymbals…','Klart!':'Done!','Blobbarna stämmer trummorna…':'The blobs are tuning their drums…',
-'{0} BPM · {1} steg':'{0} BPM · {1} steps','Rekord {0}':'Best {0}','Installerad! Starta MIDI-beat från hemskärmen.':'Installed! Launch MIDI-beat from your home screen.',
+'{0} BPM · {1} steg':'{0} BPM · {1} steps','Rekord {0}':'Best {0}','Installerad! Starta MIDI-Beat från hemskärmen.':'Installed! Launch MIDI-Beat from your home screen.',
 'Slå på pad…':'Hit a pad…','standard (GM)':'default (GM)','Klart! Slå på padsen för att testa':'Done! Hit the pads to test','Slå på pad {0}':'Hit pad {0}',
 'Rätt blob ska lysa upp och hoppa. Fel? Tryck Börja om.':'The right blob should light up and jump. Wrong? Press Restart.','Nästa pad till höger.':'Next pad to the right.','överhoppad':'skipped',
 'Den padden (kanal {0}, not {1}) är inte kopplad.':'That pad (channel {0}, note {1}) is not mapped.','Den padden är redan kopplad till {0}. Slå på nästa pad.':'That pad is already mapped to {0}. Hit the next pad.',
@@ -1541,7 +1541,7 @@ Object.assign(EN,{
   'No Fail + {0}':'No Fail + {0}'
 });
 Object.assign(EN,{'Noter':'Notes','Chartens tempokarta bevaras (redigeras i Studio).':'The chart tempo map is preserved (edit it in Studio).','Testa & spara':'Test & save','Synliga banor':'Visible lanes','Flytta vy':'Pan','Redigera vy':'Edit','8 banor':'8 lanes','1 slag':'1 beat','1/2 takt':'1/2 bar','1 takt':'1 bar','2 takter':'2 bars','4 takter':'4 bars','8 takter':'8 bars','16 takter':'16 bars'});
-Object.assign(EN,{"Noteditor": "Chart editor", "Öppna noteditor": "Open chart editor", "Ändra en kopia av analysen eller Mina noter.": "Edit a copy of the analysis or My notes.", "Importera notfil (MIDI-beat, MIDI eller .chart)": "Import chart (MIDI-beat, MIDI or .chart)", "Exportera .bbchart": "Export .bbchart", "Exportera MIDI": "Export MIDI", "Hela notarket utan ljudfil.": "Full chart, without audio.", "Ångra": "Undo", "Gör om": "Redo", "Spela upp": "Listen", "Stoppa": "Stop", "Föregående fönster": "Previous window", "Nästa fönster": "Next window", "Notrutnät": "Note grid", "Position i låten": "Song position", "Rutnät": "Grid", "Taktstart (s)": "Beat offset (s)", "Tid ↑": "Time ↑", "Tryck för att sätta eller ta bort en not. Dra en not för att flytta den. Scrolla eller dra tidslinjalen.": "Tap to add or remove a note. Drag a note to move it. Scroll or drag the time ruler.", "Start (s)": "Start (s)", "Slut (s)": "End (s)", "Synligt avsnitt": "Visible range", "Hela låten": "Whole song", "Kopiera": "Copy", "Ersätt vid markören": "Replace at cursor", "Radera avsnitt": "Delete range", "Kvantisera": "Quantize", "Bygg om från analys": "Rebuild from analysis", "Ersätt avsnitt": "Replace range", "Spara som Mina noter": "Save as My notes", "Testa avsnitt": "Test range", "Testa hela låten": "Test whole song", "Tillbaka till editorn": "Back to editor", "Avsluta provkörning": "Finish test", "Ogiltig notfil": "Invalid chart file", "Notfilen har en annan låtlängd. Kontrollera att du valt rätt ljudfil.": "The chart has a different song duration. Check that you selected the correct audio file.", "Inga noter att exportera.": "No notes to export.", "Välj var notfilen ska sparas…": "Choose where to save the chart…", "Notfil sparad: {0}": "Chart saved: {0}", "Kunde inte spara notfilen: {0}": "Could not save chart: {0}", "Kunde inte spela upp låten.": "Could not play audio.", "Lämna editorn utan att spara ändringarna?": "Leave the editor without saving your changes?", "Noterna kunde inte sparas. Exportera notfilen för att behålla ändringarna.": "Could not save notes. Export the chart to keep your changes.", "{0} noter kopierade.": "Copied {0} notes.", "Kunde inte bygga om avsnittet.": "Could not rebuild range.", "Inga noter i det valda avsnittet.": "No notes in the selected range.", "Kunde inte starta provkörningen.": "Could not start the playtest.", "Provkörning · {0} träffar, {1} missar.": "Playtest · {0} hits, {1} misses.", "Provkörning": "Playtest", "{0} noter importerade utan tidsförskjutning.": "Imported {0} notes without a time shift.", "Notfilen är för stor.": "Chart file is too large.", "Vill du ersätta dina befintliga egna noter?": "Replace your existing custom notes?", "noter": "notes"});
+Object.assign(EN,{"Noteditor": "Chart editor", "Öppna noteditor": "Open chart editor", "Ändra en kopia av analysen eller Mina noter.": "Edit a copy of the analysis or My notes.", "Importera notfil (MIDI-Beat, MIDI eller .chart)": "Import chart (MIDI-Beat, MIDI or .chart)", "Exportera .bbchart": "Export .bbchart", "Exportera MIDI": "Export MIDI", "Hela notarket utan ljudfil.": "Full chart, without audio.", "Ångra": "Undo", "Gör om": "Redo", "Spela upp": "Listen", "Stoppa": "Stop", "Föregående fönster": "Previous window", "Nästa fönster": "Next window", "Notrutnät": "Note grid", "Position i låten": "Song position", "Rutnät": "Grid", "Taktstart (s)": "Beat offset (s)", "Tid ↑": "Time ↑", "Tryck för att sätta eller ta bort en not. Dra en not för att flytta den. Scrolla eller dra tidslinjalen.": "Tap to add or remove a note. Drag a note to move it. Scroll or drag the time ruler.", "Start (s)": "Start (s)", "Slut (s)": "End (s)", "Synligt avsnitt": "Visible range", "Hela låten": "Whole song", "Kopiera": "Copy", "Ersätt vid markören": "Replace at cursor", "Radera avsnitt": "Delete range", "Kvantisera": "Quantize", "Bygg om från analys": "Rebuild from analysis", "Ersätt avsnitt": "Replace range", "Spara som Mina noter": "Save as My notes", "Testa avsnitt": "Test range", "Testa hela låten": "Test whole song", "Tillbaka till editorn": "Back to editor", "Avsluta provkörning": "Finish test", "Ogiltig notfil": "Invalid chart file", "Notfilen har en annan låtlängd. Kontrollera att du valt rätt ljudfil.": "The chart has a different song duration. Check that you selected the correct audio file.", "Inga noter att exportera.": "No notes to export.", "Välj var notfilen ska sparas…": "Choose where to save the chart…", "Notfil sparad: {0}": "Chart saved: {0}", "Kunde inte spara notfilen: {0}": "Could not save chart: {0}", "Kunde inte spela upp låten.": "Could not play audio.", "Lämna editorn utan att spara ändringarna?": "Leave the editor without saving your changes?", "Noterna kunde inte sparas. Exportera notfilen för att behålla ändringarna.": "Could not save notes. Export the chart to keep your changes.", "{0} noter kopierade.": "Copied {0} notes.", "Kunde inte bygga om avsnittet.": "Could not rebuild range.", "Inga noter i det valda avsnittet.": "No notes in the selected range.", "Kunde inte starta provkörningen.": "Could not start the playtest.", "Provkörning · {0} träffar, {1} missar.": "Playtest · {0} hits, {1} misses.", "Provkörning": "Playtest", "{0} noter importerade utan tidsförskjutning.": "Imported {0} notes without a time shift.", "Notfilen är för stor.": "Chart file is too large.", "Vill du ersätta dina befintliga egna noter?": "Replace your existing custom notes?", "noter": "notes"});
 Object.assign(EN,{'Dubbeltryck för att lägga till eller ta bort noter. Långtryck för att markera och dra. Dra tom yta för att navigera, eller markera en grupp i markeringsläget.':'Double-tap to add or remove a note. Hold to select and drag. Drag empty space to navigate, or draw a box in Select mode.','Markera':'Select','Markera noter':'Select notes','Klipp ut':'Cut','Klistra in':'Paste','Radera':'Delete','{0} markerade':'{0} selected','{0} noter kopierade. Tryck på tidslinjalen eller en tom ruta där du vill klistra in.':'{0} notes copied. Tap the time ruler or an empty cell to position the paste.','{0} noter utklippta.':'{0} notes cut.','{0} noter inklistrade.':'{0} notes pasted.','Notgruppen får inte plats här.':'The note group does not fit here.','Notgruppen överlappar befintliga noter. Välj en annan position.':'The note group overlaps existing notes. Choose another position.','Tryck för att lägga till eller ta bort en not. Dra tom yta för att navigera. Markera flera noter genom att dra en ruta i markeringsläget.':'Tap to add or remove a note. Drag empty space to navigate. Draw a box in Select mode to select multiple notes.'});
 Object.assign(EN,{'1/4 slag':'1/4 beat','1/2 slag':'1/2 beat','32 takter':'32 bars','Anpassad':'Custom','{0} slag':'{0} beats','{0} takter':'{0} bars','Dubbelklicka/dubbeltryck för att lägga till eller ta bort. Klicka eller håll en not för att markera. Mus: dra tom yta för markeringsruta, dra noter för att flytta, Shift-klick för att välja fler. Flytta vy eller högerdra för att navigera. På touch: använd Markera för markeringsruta. Nyp eller använd mushjulet för zoom.':'Double-click/tap to add or remove. Click or hold a note to select. Mouse: drag empty space to box-select, drag notes to move, Shift-click to select more. Use Pan or right-drag to navigate. Touch: use Select to box-select. Pinch or use the mouse wheel to zoom.'});
 Object.assign(EN,{'Fler val':'More options','Renderingsupplösning':'Render resolution','Låg – spara prestanda':'Low – save performance','Standard – originalupplösning':'Standard – original resolution','Hög – skarpare bild':'High – sharper image','Ljusstyrka':'Brightness','Kontrast':'Contrast','Färgmättnad':'Saturation','Återställ bild':'Reset picture','Profil':'Profile','Ljud & synk':'Audio & sync','Låtvolym':'Music volume','Träffljud':'Hit sounds','Bildjustering':'Visual sync','Timing för {0}':'Timing for {0}','Aktuell upplösning: {0} × {1}':'Current resolution: {0} × {1}'});
@@ -1813,7 +1813,7 @@ $('statsList').onclick=e=>{const i=e.target.dataset.scoreIndex;if(i==null||!stat
 // ---- User-owned offline backup: BB 1, framed JSON + original binary audio ----
 Object.assign(EN,{
   'Säkerhetskopiering':'Backup & restore','Skapa säkerhetskopia':'Create a backup',
-  'Spara en fil i Dokument eller Hämtade filer, utanför MIDI-beat. Behåll den även om du avinstallerar appen.':'Save a file in Documents or Downloads, outside MIDI-beat. Keep it even if you uninstall the app.',
+  'Spara en fil i Dokument eller Hämtade filer, utanför MIDI-Beat. Behåll den även om du avinstallerar appen.':'Save a file in Documents or Downloads, outside MIDI-Beat. Keep it even if you uninstall the app.',
   'Komplett backup':'Full backup','Liten backup (utan ljud)':'Small backup (no audio)',
   'Alla egna låtar inklusive ljudfiler, noter, samples, high scores, utmärkelser och inställningar.':'All your songs including audio, notes, samples, high scores, achievements and settings.',
   'Noter, låtregister, övningar, high scores, utmärkelser och inställningar. Koppla sedan originalens ljudfiler igen.':'Notes, song library, practice patterns, high scores, achievements and settings. Relink the original audio files afterwards.',
@@ -1973,7 +1973,7 @@ async function bbRestore(p){
 let bbTarget=null;
 window.__bbBackupTarget=(token,status)=>{if(bbTarget?.token===token){const cb=bbTarget;bbTarget=null;cb.resolve(status)}};
 function bbBase64(a){let s='';for(let i=0;i<a.length;i+=16384)s+=String.fromCharCode(...a.subarray(i,i+16384));return btoa(s)}
-async function bbWriter(name,description='MIDI-beat backup',mime='application/octet-stream'){
+async function bbWriter(name,description='MIDI-Beat backup',mime='application/octet-stream'){
   if(window.BBBackup){
     const token='b'+Date.now()+Math.random().toString(36).slice(2);
     const target=new Promise(resolve=>{bbTarget={token,resolve}});
@@ -1994,7 +1994,7 @@ function bbReset(){bbPending=null;$('bBackupRestore').hidden=true;$('bBackupRelo
 function openBackup(from){bbOrigin=from;bbReset();game.mode='backup';show('backup')}
 async function bbSave(full){
   if(bbBusy)return;bbReset();bbLock(true);bbStatus(T('Välj var backupen ska sparas…'));
-  const name='MIDI-beat-'+(full?'full':'small')+'-'+new Date().toISOString().replace(/[:.]/g,'-')+'.bbbackup';let w;
+  const name='MIDI-Beat-'+(full?'full':'small')+'-'+new Date().toISOString().replace(/[:.]/g,'-')+'.bbbackup';let w;
   try{w=await bbWriter(name);await bbExport(w,full,(i,n)=>bbStatus(T('Sparar backup ({0}/{1})…',i,n)));await w.close();bbStatus(T(w.download?'Nedladdning startad: {0}. Kontrollera att filen har sparats.':'Backup sparad: {0}',name))}
   catch(e){if(w)try{await w.abort()}catch(_){}bbStatus(e.name==='AbortError'?T('Avbrutet.'):T('Backup misslyckades: {0}',e.message||e))}
   finally{bbLock(false)}
@@ -6866,9 +6866,9 @@ async function cdbInfo(){const own=(await allCharts()).filter(c=>c.own).length;$
 $('bCdb').onclick=()=>$('cdbFile').click();$('bCdbDir').onclick=()=>$('cdbDir').click();
 for(const id of ['cdbFile','cdbDir'])$(id).onchange=async e=>{const fl=[...e.target.files];e.target.value='';if(!fl.length)return;$('cdbInfo').textContent=T('Läser notark…');
   try{const r=await importChartLib(fl);await cdbInfo();$('cdbInfo').textContent=T('{0} notark importerade, {1} hoppades över.',r.ok,r.skip)+' '+$('cdbInfo').textContent}catch(err){$('cdbInfo').textContent=T('Kunde inte läsa filen: {0}',err.message||err)}};
-// MIDI-beat note-only chart exchange and local editor. Absolute seconds preserve
+// MIDI-Beat note-only chart exchange and local editor. Absolute seconds preserve
 // timing, including non-quantized hits; difficulty and speed modifiers are not baked twice.
-const BBCHART_VERSION=2,CHART_LIMIT=100000,CHART_MIDI_TRACK='Beat Blobs Drum Chart';
+const BBCHART_VERSION=2,CHART_LIMIT=100000,CHART_MIDI_TRACK='MIDI-Beat Drum Chart';
 const CHART_GM=[36,38,39,42,46,45,50,49];
 function chartClean(notes,dur,strict=false){
   if(!Array.isArray(notes)||notes.length>CHART_LIMIT)throw Error(T('Ogiltig notfil'));
@@ -6980,11 +6980,11 @@ async function chartExport(notes,midi=false,grid=null,statusId='impInfo'){
   try{
     if(midi?!notes.length:!chartHasProjectNotes(notes,game,grid))throw Error(T('Inga noter att exportera.'));
     const suffix=midi?'mid':'bbchart',label=String(game.song||'Chart').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9_-]+/g,'-').replace(/^-+|-+$/g,'').slice(0,70)||'Chart';
-    const name='MIDI-beat-'+label+'-'+(!midi&&chartProjectLevels(notes,game,grid)?'all-levels':S.diff)+'.'+suffix;
+    const name='MIDI-Beat-'+label+'-'+(!midi&&chartProjectLevels(notes,game,grid)?'all-levels':S.diff)+'.'+suffix;
     const eg=grid||(game.useCustom?game.songRec?.chartGrid:null),tl=chartGridTempoList(eg),segs=tl?tmBuild([{...tl[0],t:0},...tl.slice(1)]):null,mOffset=Number.isFinite(eg?.offset)?eg.offset:Number.isFinite(game.beat0)?game.beat0:0;
     const bytes=midi?chartMidiBytes(notes,game.dur,eg?.beat||game.beatDur,segs,chartGridMarkerList(eg)||[],mOffset):new TextEncoder().encode(JSON.stringify(chartDocument(notes,game,grid)));
     status(T('Välj var notfilen ska sparas…'));
-    writer=await bbWriter(name,midi?'MIDI drum chart':'MIDI-beat chart',midi?'audio/midi':'application/json');await writer.write(bytes);await writer.close();
+    writer=await bbWriter(name,midi?'MIDI drum chart':'MIDI-Beat chart',midi?'audio/midi':'application/json');await writer.write(bytes);await writer.close();
     status(T(writer.download?'Nedladdning startad: {0}. Kontrollera att filen har sparats.':'Notfil sparad: {0}',name))
   }catch(e){if(writer)try{await writer.abort()}catch(_){}status(e.name==='AbortError'?T('Avbrutet.'):T('Kunde inte spara notfilen: {0}',e.message||e))}
   finally{chartFileBusy=false;ceSync()}
@@ -7461,7 +7461,7 @@ $('impFile').onchange=async e=>{
     else{
       if(/\.chart$/i.test(f.name))notes=parseChartText(await f.text());
       else{const m=readMidi(await f.arrayBuffer()),tempos=m.tracks.flatMap(t=>t.ev.filter(e=>e.tempo)),tt=tickTimer(tempos,m.div),rb=m.tracks.find(t=>/PART DRUMS$/i.test(t.name.trim()));
-        exact=m.tracks.some(t=>t.name===CHART_MIDI_TRACK);notes=rb?rbDrums(rb,tt):gmDrums(m.tracks,tt)}
+        exact=m.tracks.some(t=>(t.name===CHART_MIDI_TRACK||t.name==='Beat Blobs Drum Chart'));notes=rb?rbDrums(rb,tt):gmDrums(m.tracks,tt)}
       notes=(notes||[]).sort((a,b)=>a.t-b.t);
       if(!notes.length||!exact&&notes.length<16)throw Error(T('hittade inga trumnoter i filen'));
       if(!exact)al=alignChart(notes,raw);
@@ -7673,7 +7673,7 @@ $('bLesGo').onclick=startLesson;
 // Installera som app (PWA): Chrome skickar beforeinstallprompt när sidan går att installera
 let instEv=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;$('bInstall').hidden=false});
-addEventListener('appinstalled',()=>{$('bInstall').hidden=true;$('songname').textContent=T('Installerad! Starta MIDI-beat från hemskärmen.')});
+addEventListener('appinstalled',()=>{$('bInstall').hidden=true;$('songname').textContent=T('Installerad! Starta MIDI-Beat från hemskärmen.')});
 $('bInstall').onclick=async()=>{if(!instEv)return;instEv.prompt();await instEv.userChoice.catch(()=>{});instEv=null;$('bInstall').hidden=true};
 if(!VS_ROLE&&!window.BBNative&&'serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')&&document.querySelector('link[rel=manifest]'))navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
 
@@ -7709,7 +7709,7 @@ function syncDisplayUI(){const sel=$('resolutionSel');sel.value=S.resolution;for
 $('resolutionSel').onchange=e=>{S.resolution=e.target.value;saveS();resetResolutionPolicy();syncDisplayUI()};
 for(const k of ['brightness','contrast','saturation'])$(k).oninput=e=>{S[k]=+e.target.value;$(k+'V').textContent=S[k]+'%';applyDisplayFilter();saveS()};
 $('displayReset').onclick=()=>{S.brightness=S.contrast=S.saturation=100;applyDisplayFilter();syncDisplayUI();saveS()};
-function updSet(){syncDisplayUI();$('crowdSel').value=S.crowdEnabled===false?'0':'1';$('crowdVol').value=crowdVolume();$('crowdVolValue').textContent=crowdVolume()+'%';$('paletteSel').value=S.palette==='accessible'?'accessible':'standard';syncDrumUI();updateInputUI();setTimeout(updLat,50);$('uiSel').value=S.uiSfx===false?'0':'1';$('hapticSel').value=S.haptics===false?'0':'1';$('streakFxSel').value=lightningEnabled()?'1':'0';$('perfSel').value=S.perf?'1':'0';$('fixSel').value=S.fix===false?'0':'1';renderMixer();$('buildInfo').textContent='MIDI-beat '+BUILD;updOff();spd.value=S.speed;off.value=S.offsetMs;$('spdV').textContent=S.speed;$('offV').textContent=(S.offsetMs>0?'+':'')+S.offsetMs+' ms';$('snd').value=S.snd}
+function updSet(){syncDisplayUI();$('crowdSel').value=S.crowdEnabled===false?'0':'1';$('crowdVol').value=crowdVolume();$('crowdVolValue').textContent=crowdVolume()+'%';$('paletteSel').value=S.palette==='accessible'?'accessible':'standard';syncDrumUI();updateInputUI();setTimeout(updLat,50);$('uiSel').value=S.uiSfx===false?'0':'1';$('hapticSel').value=S.haptics===false?'0':'1';$('streakFxSel').value=lightningEnabled()?'1':'0';$('perfSel').value=S.perf?'1':'0';$('fixSel').value=S.fix===false?'0':'1';renderMixer();$('buildInfo').textContent='MIDI-Beat '+BUILD;updOff();spd.value=S.speed;off.value=S.offsetMs;$('spdV').textContent=S.speed;$('offV').textContent=(S.offsetMs>0?'+':'')+S.offsetMs+' ms';$('snd').value=S.snd}
 spd.oninput=()=>{S.speed=+spd.value;saveS();updSet()};off.oninput=()=>{S.offsetMs=+off.value;saveS();updSet()};
 $('snd').onchange=e=>{S.snd=e.target.value;saveS()};
 const vid=$('vid');vid.oninput=()=>{S.videoMs=+vid.value;saveS();$('vidV').textContent=(S.videoMs>0?'+':'')+S.videoMs+' ms'};
@@ -7901,7 +7901,7 @@ $('bCalSave').onclick=()=>{if(cal.demo){applyCalDemo();return}setOff(cal.src==='
 $('bCalBack').onclick=calEnd;
 
 Object.assign(EN,{'Demobana: se noterna och tryck':'Demo track: watch the notes and tap','Kalibrering: slå när noten är på ringen':'Calibration: hit when the note is on the ring','För få träffar för en mätning. Försök igen och slå när noten är på ringen.':'Too few hits to measure. Try again and hit when the note is on the ring.','Din timing sitter redan bra: {0} ms från noterna i snitt.':'Your timing is already good: {0} ms from the notes on average.','Du slog i snitt {0} ms efter noterna. Spara för att justera.':'You hit {0} ms after the notes on average. Save to adjust.','Du slog i snitt {0} ms före noterna. Spara för att justera.':'You hit {0} ms before the notes on average. Save to adjust.','Slagen varierade en del, kör gärna en gång till.':'Your hits varied quite a bit, try once more.','Sparat. Kör demobanan igen för att kontrollera.':'Saved. Run the demo track again to check.','Pads / tangenter':'Pads / keys','Touch (skärm)':'Touch (screen)','Tryck här i takt med klicket':'Tap here in time with the click','Tryck på rutan i takt med klicket. 12 tryck räcker.':'Tap the box in time with the click. 12 taps is enough.'});
-$('logoTxt').innerHTML=[...'MIDI-beat'].map((c,i)=>c===' '?' ':`<span style="animation-delay:${i*.09}s;color:${INS[[0,1,3,4,5,6,7,2,0,1][i]].css}">${c}</span>`).join('');
+$('logoTxt').innerHTML=[...'MIDI-Beat'].map((c,i)=>c===' '?' ':`<span style="animation-delay:${i*.09}s;color:${INS[[0,1,3,4,5,6,7,2,0,1][i]].css}">${c}</span>`).join('');
 
 /* PROFILE-BEGIN */
 /* ================= Spelarprofil: smeknamn =================

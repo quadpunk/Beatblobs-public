@@ -1,0 +1,15 @@
+name: Windows EXE
+on:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo build --release --manifest-path windows/Cargo.toml
+        env:
+          RUSTFLAGS: -C target-feature=+crt-static
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MIDI-Beat-windows
+          path: windows/target/release/midi-beat.exe

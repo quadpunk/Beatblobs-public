@@ -79,7 +79,7 @@ function cePlay(){if(ce.src){ceStop();ceDraw();return}const loop=$('ceLoop').che
 let bbTarget=null;
 window.__bbBackupTarget=(token,status)=>{if(bbTarget?.token===token){const cb=bbTarget;bbTarget=null;cb.resolve(status)}};
 function bbBase64(a){let s='';for(let i=0;i<a.length;i+=16384)s+=String.fromCharCode(...a.subarray(i,i+16384));return btoa(s)}
-async function bbWriter(name,description='MIDI-beat backup',mime='application/octet-stream'){
+async function bbWriter(name,description='MIDI-Beat backup',mime='application/octet-stream'){
   if(window.BBBackup){
     const token='b'+Date.now()+Math.random().toString(36).slice(2);
     const target=new Promise(resolve=>{bbTarget={token,resolve}});

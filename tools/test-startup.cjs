@@ -66,9 +66,9 @@ async function launch(input,failOnce=false,defaultHigh=false){
   }
   assert.equal(typeof d.getElementById('startGraphicsB').onclick,'function','main script finished binding its UI');
   assert(d.querySelector('#nick.on'),'fresh profile opens nickname');
-  assert.equal(d.title,'MIDI-beat');
-  for(const id of ['nickLogo','startLogo','logoTxt'])assert.equal(d.getElementById(id).textContent,'MIDI-beat');
-  assert.match(d.querySelector('#bImp').textContent,/MIDI-beat/);
+  assert.equal(d.title,'MIDI-Beat');
+  for(const id of ['nickLogo','startLogo','logoTxt'])assert.equal(d.getElementById(id).textContent,'MIDI-Beat');
+  assert.match(d.querySelector('#bImp').textContent,/MIDI-Beat/);
 
   assert.equal(w.__bb.graphicsStatus().requested,defaultHigh?'high':'low','new profiles default to High; saved Low is retained');
   assert.equal(w.__bb.graphicsStatus().loading,defaultHigh);

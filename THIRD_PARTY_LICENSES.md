@@ -1,6 +1,6 @@
 # License scope
 
-The original Beat Blobs game code uses the root MIT license. This is not
+The original MIDI-Beat game code uses the root MIT license. This is not
 a blanket license for every file in the distribution.
 
 The separately licensed web assets are listed in

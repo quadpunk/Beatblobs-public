@@ -55,7 +55,7 @@ readme = capture / "README.md"
 if not readme.is_file() or readme.is_symlink():
     fail("Capture README.md is missing")
 text = readme.read_text(encoding="utf-8")
-if "# MIDI-beat" not in text or "New MIDI-beat menu screenshot pending" in text or "New MIDI CLUB screenshot pending" in text:
+if "# MIDI-Beat" not in text or "New MIDI-Beat menu screenshot pending" in text or "New MIDI CLUB screenshot pending" in text:
     fail("Capture README is not finalized")
 refs = set(re.findall(r"\]\((docs/images/[^)]+)\)", text))
 if not refs or any(not re.fullmatch(r"docs/images/[A-Za-z0-9._-]+\.png", name) for name in refs):

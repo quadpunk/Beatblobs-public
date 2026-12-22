@@ -24,7 +24,7 @@ final class BackupBridge {
     @JavascriptInterface
     public synchronized boolean begin(String id, String name) {
         if (closed || token != null || id == null || !id.matches("[A-Za-z0-9_-]{1,100}") ||
-            name == null || !name.matches("(?:BeatBlobs|MIDI-beat)-[A-Za-z0-9_-]{1,100}\\.(bbbackup|bbchart|mid)")) return false;
+            name == null || !name.matches("(?:BeatBlobs|MIDI-Beat)-[A-Za-z0-9_-]{1,100}\\.(bbbackup|bbchart|mid)")) return false;
         token = id;
         activity.runOnUiThread(() -> {
             synchronized (BackupBridge.this) {

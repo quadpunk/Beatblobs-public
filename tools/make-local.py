@@ -57,7 +57,7 @@ shutil.copy2(project/'tools/start-local.py',dst/'start-local.py')
 (dst/'START-MIDI-BEAT.bat').write_bytes(b'@echo off\r\ncd /d "%~dp0"\r\nwhere py >nul 2>nul\r\nif not errorlevel 1 (\r\n  py -3 start-local.py %*\r\n) else (\r\n  python start-local.py %*\r\n)\r\nif errorlevel 1 pause\r\n')
 (dst/'START-MIDI-BEAT.sh').write_text('#!/bin/sh\ncd "$(dirname "$0")" || exit 1\nexec python3 start-local.py "$@"\n')
 (dst/'START-MIDI-BEAT.sh').chmod(0o755)
-(dst/'README-LOKALT.txt').write_text("""MIDI-beat – LOKAL VERSION
+(dst/'README-LOKALT.txt').write_text("""MIDI-Beat – LOKAL VERSION
 ========================
 
 Packa upp HELA ZIP-filen i en mapp. Flytta inte ut index.html ensam.

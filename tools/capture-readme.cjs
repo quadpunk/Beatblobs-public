@@ -38,13 +38,13 @@ async function shot(page,name){
 async function openGame(page,prefs){
  await page.goto(url,{waitUntil:'domcontentloaded',timeout:60000});
  await page.locator('#nick.on #nickInput').fill('Demo');
- assert.equal(await page.title(),'MIDI-beat');
+ assert.equal(await page.title(),'MIDI-Beat');
  await page.locator('#nickOkFirst').click();
  await page.locator('#start.on #stVirt').waitFor();
  const high=prefs.graphics==='high';
  await page.waitForFunction(high=>document.querySelector('#startGraphicsB').textContent==='Graphics: '+(high?'High':'Low'),high,{timeout:90000});
  if(high)await page.waitForFunction(kids=>kids?window.__bb.graphicsStatus().kidsMenu:window.__bb.graphicsStatus().menuHigh,prefs.theme==='kids',{timeout:90000});
- assert.equal(await page.locator('#startLogo').textContent(),'MIDI-beat');
+ assert.equal(await page.locator('#startLogo').textContent(),'MIDI-Beat');
 }
 async function demoSong(page){
  await page.locator('#menu.on #bDemo').click();
@@ -71,7 +71,7 @@ async function captureScene(scene){
   }
   await page.locator('#stVirt').click();
   await page.locator('#menu.on #bDemo').waitFor();
-  assert.equal(await page.locator('#logoTxt').textContent(),'MIDI-beat');
+  assert.equal(await page.locator('#logoTxt').textContent(),'MIDI-Beat');
   if(scene.menuImage)await shot(page,scene.menuImage);
   await demoSong(page);
   if(scene.editor){
@@ -104,7 +104,7 @@ async function captureStudio(){
  const {ctx,page,errors}=await context({}, {width:1440,height:900});
  try{
   await page.goto(url+'editor.html',{waitUntil:'domcontentloaded',timeout:60000});
-  assert.equal(await page.title(),'MIDI-beat · Chart Studio');
+  assert.equal(await page.title(),'MIDI-Beat · Chart Studio');
   await page.locator('#studioDemo').click();
   await page.waitForFunction(()=>document.querySelector('#ceSong').textContent.includes('Glory Days')&&!document.querySelector('#studioDemo').disabled,null,{timeout:90000});
   await shot(page,'chart-studio-desktop');
@@ -114,22 +114,22 @@ async function captureStudio(){
 function finalize(){
  fs.copyFileSync(path.join(project,'docs/images/banner.png'),path.join(imgs,'banner.png'));
  let readme=fs.readFileSync(path.join(project,'README.md'),'utf8');
- readme=readme.replace(/Some earlier screenshots below still show the previous[^\n]*?\.(?=\n)/,'The screenshots below were captured from the actual MIDI-beat preview in Chromium with WebGL.');
+ readme=readme.replace(/Some earlier screenshots below still show the previous[^\n]*?\.(?=\n)/,'The screenshots below were captured from the actual MIDI-Beat preview in Chromium with WebGL.');
  const a=readme.indexOf('## Environments'),b=readme.indexOf('## Chart editor',a);
  assert(a>=0&&b>a);
  const img=(n,alt)=>'!['+alt+'](docs/images/'+n+'.png)';
  let section='## Environments\n\n### Adult — High graphics\n\n| Neon | Ibiza | Metal |\n| :---: | :---: | :---: |\n';
  section+='| '+['neon','ibiza','metal'].map(n=>img('high-'+n+'-gameplay','High '+n+' gameplay')).join(' | ')+' |\n';
- section+='| '+['neon','ibiza','metal'].map(n=>img('high-'+n+'-menu','MIDI-beat High '+n+' menu')).join(' | ')+' |\n\n';
- section+=img('high-neon-start','MIDI-beat start screen in High Neon')+'\n\n'+img('high-neon-start-portrait','MIDI-beat start screen on a portrait display')+'\n\n';
+ section+='| '+['neon','ibiza','metal'].map(n=>img('high-'+n+'-menu','MIDI-Beat High '+n+' menu')).join(' | ')+' |\n\n';
+ section+=img('high-neon-start','MIDI-Beat start screen in High Neon')+'\n\n'+img('high-neon-start-portrait','MIDI-Beat start screen on a portrait display')+'\n\n';
  section+='### Adult — Low graphics\n\n| Neon | Ibiza | Metal |\n| :---: | :---: | :---: |\n| '+['adult-gameplay','ibiza-gameplay','metal-gameplay'].map(n=>img(n,'Low graphics gameplay')).join(' | ')+' |\n\n';
  section+='### Kids — High graphics\n\n| Club | Beach |\n| :---: | :---: |\n| '+img('kids-gameplay','Kids club gameplay')+' | '+img('kids-beach-gameplay','Kids beach gameplay')+' |\n\n';
- section+='*Actual screenshots from MIDI-beat '+version+', captured with Chromium and software WebGL. Each image uses the game itself, not a reconstruction.*\n\n';
+ section+='*Actual screenshots from MIDI-Beat '+version+', captured with Chromium and software WebGL. Each image uses the game itself, not a reconstruction.*\n\n';
  readme=readme.slice(0,a)+section+readme.slice(b);
  readme=readme.replace('Overview of the note grid at 12.5 bars, with absolute 0:10, 0:20 and 0:30 time labels','Note grid shown at 16 bars with absolute time labels');
  readme=readme.replace('Chart editor on a phone in portrait and landscape, showing the touch-friendly layout','Chart editor on a phone in portrait');
- readme=readme.replace(/\*Editor previews \(v1\.1\.44\)[\s\S]*?for these images\.\*/,'![Chart editor on a phone in landscape](docs/images/chart-editor-landscape.png)\n\n*Actual in-game editor screenshots from the MIDI-beat preview.*');
- if(!readme.includes('(docs/images/chart-studio-desktop.png)'))readme=readme.replace('## Chart Studio (desktop)\n','## Chart Studio (desktop)\n\n![MIDI-beat Chart Studio with Glory Days loaded](docs/images/chart-studio-desktop.png)\n');
+ readme=readme.replace(/\*Editor previews \(v1\.1\.44\)[\s\S]*?for these images\.\*/,'![Chart editor on a phone in landscape](docs/images/chart-editor-landscape.png)\n\n*Actual in-game editor screenshots from the MIDI-Beat preview.*');
+ if(!readme.includes('(docs/images/chart-studio-desktop.png)'))readme=readme.replace('## Chart Studio (desktop)\n','## Chart Studio (desktop)\n\n![MIDI-Beat Chart Studio with Glory Days loaded](docs/images/chart-studio-desktop.png)\n');
  // The artifact is self-contained: no broken relative image references.
  for(const m of readme.matchAll(/\]\((docs\/images\/[^)]+)\)/g))assert(fs.existsSync(path.join(output,m[1])),'Missing image '+m[1]);
  fs.writeFileSync(path.join(output,'README.md'),readme);

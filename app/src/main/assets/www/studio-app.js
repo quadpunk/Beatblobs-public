@@ -68,7 +68,7 @@ function studioStats(){
   })
 }
 function studioApplyLang(){
-  document.documentElement.lang=S.lang;document.title='MIDI-beat · Chart Studio';
+  document.documentElement.lang=S.lang;document.title='MIDI-Beat · Chart Studio';
   for(const el of document.querySelectorAll('[data-t]'))el.textContent=T(el.dataset.t);
   $('studioLang').textContent=S.lang==='sv'?'EN':'SV';$('studioLang').setAttribute('aria-label',S.lang==='sv'?'Switch to English':'Byt till svenska');
   $('studioRec').title=T('Spela in')+' (R)';$('studioRec').setAttribute('aria-label',T('Spela in')+' (R)');
@@ -572,7 +572,7 @@ function studioChartText(notes,segs,markers=[],res=192){
   const sync=segs.flatMap(s=>{const k=Math.round(s.b*res);return [k+' = B '+Math.round(s.bpm*1000),k+' = TS '+s.num+(s.den===4?'':' '+Math.log2(s.den))]});
   return '[Song]\n{\n'+(chartExportNick()?'  Charter = \"'+chartExportNick()+'\"\n':'')+'  Resolution = '+res+'\n}\n[SyncTrack]\n{\n'+sync.map(l=>'  '+l).join('\n')+'\n}\n'+(sections.length?'[Events]\n{\n'+sections.map(([t,n])=>'  '+t+' = E "section '+n+'"').join('\n')+'\n}\n':'')+'[ExpertDrums]\n{\n'+events.map(([t,n])=>'  '+t+' = N '+n+' 0').join('\n')+'\n}\n'
 }
-$('studioExportChart').onclick=async()=>{if(!studioConfirm(T('Clone Hero kan slå ihop instrument och ändra taktstarten. Exportera .bbchart för att bevara alla detaljer. Fortsätta?')))return;ceStop();const text=studioChartText(ce.notes,studioChartSegs(),studioMarkers),name='MIDI-beat-'+S.diff+'.chart';try{const writer=await bbWriter(name,'Clone Hero chart','text/plain');await writer.write(new TextEncoder().encode(text));await writer.close();studioMessage('Clone Hero .chart sparad: {0}',name)}catch(e){studioMessage('Kunde inte spara notfilen: {0}',e.message)}};
+$('studioExportChart').onclick=async()=>{if(!studioConfirm(T('Clone Hero kan slå ihop instrument och ändra taktstarten. Exportera .bbchart för att bevara alla detaljer. Fortsätta?')))return;ceStop();const text=studioChartText(ce.notes,studioChartSegs(),studioMarkers),name='MIDI-Beat-'+S.diff+'.chart';try{const writer=await bbWriter(name,'Clone Hero chart','text/plain');await writer.write(new TextEncoder().encode(text));await writer.close();studioMessage('Clone Hero .chart sparad: {0}',name)}catch(e){studioMessage('Kunde inte spara notfilen: {0}',e.message)}};
 addEventListener('keydown',e=>{if(ce.busy||/INPUT|SELECT|TEXTAREA/.test(e.target?.tagName||'')||e.target?.isContentEditable)return;if(studioMenu.contains(e.target)&&!studioMenuList.hidden)return;let handled=true;if(e.code==='KeyR'&&!e.ctrlKey&&!e.metaKey)studioToggleRec();else if(studioRecording&&/^Digit[1-8]$/.test(e.code)&&!e.altKey&&!e.ctrlKey&&!e.metaKey){if(!e.repeat)studioCapture(+e.code.slice(-1)-1)}else if(e.altKey&&['ArrowUp','ArrowDown'].includes(e.code))studioNudge(e.code==='ArrowUp'?1:-1);else if(['ArrowLeft','ArrowRight'].includes(e.code))studioTransform(0,e.code==='ArrowLeft'?-1:1);else handled=false;if(handled){e.preventDefault();e.stopImmediatePropagation()}},true);
 
 // Sektionsmarkörer (F9). Sparas som extra fält `markers` i .bbchart (äldre läsare ignorerar det) och som [Events] i .chart.

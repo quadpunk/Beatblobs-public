@@ -5,9 +5,9 @@
    Trumdetektering med ADTOF-modellen (M. Zehren, M. Alunno, P. Bientinesi; CC BY-NC-SA 4.0),
    viktkonvertering från ADTOF-pytorch (X. Riley). Nätet körs i egen JavaScript, fördelat på Web Workers. */
 const ADTOF_MAN=[["c00w",[32,1,3,3]],["c00b",[32]],["c00s",[32]],["c00t",[32]],["c03w",[32,32,3,3]],["c03b",[32]],["c03s",[32]],["c03t",[32]],["c10w",[64,32,3,3]],["c10b",[64]],["c10s",[64]],["c10t",[64]],["c13w",[64,64,3,3]],["c13b",[64]],["c13s",[64]],["c13t",[64]],["g0fWi",[180,640]],["g0fWh",[180,60]],["g0fbi",[180]],["g0fbh",[180]],["g0bWi",[180,640]],["g0bWh",[180,60]],["g0bbi",[180]],["g0bbh",[180]],["g1fWi",[180,120]],["g1fWh",[180,60]],["g1fbi",[180]],["g1fbh",[180]],["g1bWi",[180,120]],["g1bWh",[180,60]],["g1bbi",[180]],["g1bbh",[180]],["g2fWi",[180,120]],["g2fWh",[180,60]],["g2fbi",[180]],["g2fbh",[180]],["g2bWi",[180,120]],["g2bWh",[180,60]],["g2bbi",[180]],["g2bbh",[180]],["ow",[5,120]],["ob",[5]]];
-/* Beat Blobs trummotor: JavaScript-version av ADTOF Frame_RNN (Zehren m.fl., ADTOF, CC BY-NC-SA 4.0,
+/* MIDI-Beat trummotor: JavaScript-version av ADTOF Frame_RNN (Zehren m.fl., ADTOF, CC BY-NC-SA 4.0,
    via ADTOF-pytorch). Ljud 44,1 kHz mono -> 84-bands log-spektrogram (100 fps) -> CNN + 3x BiGRU -> 5 klasser. */
-/* Beat Blobs trummotor: JavaScript-version av ADTOF Frame_RNN (Zehren m.fl., ADTOF, CC BY-NC-SA 4.0,
+/* MIDI-Beat trummotor: JavaScript-version av ADTOF Frame_RNN (Zehren m.fl., ADTOF, CC BY-NC-SA 4.0,
    via ADTOF-pytorch). Ljud 44,1 kHz mono -> 84-bands log-spektrogram (100 fps) -> CNN + 3x BiGRU -> 5 klasser. */
 function adtofCore(){
  function createADTOF(buf,manifest){

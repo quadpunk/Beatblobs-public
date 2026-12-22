@@ -1,6 +1,6 @@
 {
- "name": "MIDI-beat",
- "short_name": "MIDI-beat",
+ "name": "MIDI-Beat",
+ "short_name": "MIDI-Beat",
  "description": "Fingertrumma till vilken låt som helst med USB-MIDI-pads.",
  "lang": "sv",
  "start_url": "./",

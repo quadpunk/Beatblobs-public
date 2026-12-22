@@ -1,6 +1,6 @@
 # License scope and third-party notices
 
-Beat Blobs is a mixed-license distribution. The original game code and
+MIDI-Beat is a mixed-license distribution. The original game code and
 documentation are MIT-licensed (LICENSE-BEATBLOBS.txt). The MIT license
 does **not** override any of the licenses below.
 
