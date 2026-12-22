@@ -44,7 +44,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: browser-smoke-${{ github.job }}
+          name: browser-smoke-${{ github.job }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/beatblobs-screens
           if-no-files-found: warn
       - name: Setup Pages
@@ -53,8 +53,11 @@ jobs:
       - name: Upload web files
         uses: actions/upload-pages-artifact@v5
         with:
+          name: github-pages-${{ github.run_attempt }}
           path: app/src/main/assets/www
 
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
