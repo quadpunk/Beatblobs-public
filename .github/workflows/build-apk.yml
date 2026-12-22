@@ -39,6 +39,7 @@ jobs:
           node tools/test-scene-aspect.cjs
           node tools/test-crowd-audio.cjs
           node tools/test-graphics-integrated.cjs
+          node tools/test-crowd-visible-3d.cjs
           node tools/test-high-cache.cjs
           node tools/test-render-policy.cjs
           python3 tools/set-version.py --check
@@ -139,6 +140,7 @@ jobs:
           node tools/test-scene-aspect.cjs
           node tools/test-crowd-audio.cjs
           node tools/test-graphics-integrated.cjs
+          node tools/test-crowd-visible-3d.cjs
           node tools/test-high-cache.cjs
           node tools/test-render-policy.cjs
           python3 tools/set-version.py --check

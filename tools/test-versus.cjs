@@ -43,12 +43,13 @@ const host={settings:()=>({lang:'en',input:'keyboard',diff:'medium',keyMaps:{4:k
   song:async()=>({song:{seg:{a:0,b:20,rate:1,loops:1}},buffer:{duration:20}}),valid:()=>true,returned:()=>hostReturn++,keyboardCode:e=>e.code,validKey:()=>true,keyboardLabel:k=>k,midiDefault:()=>['1:36','1:38','1:40','1:41'],translate:k=>k};
 async function run(){
  const controller=BB.create(host),root=body.children[0],find=k=>root.querySelector(k);
- controller.open();assert(controller.active);let cards=find('.vsCards');let guest=cards.children[1];
+ controller.open(true);assert(controller.active);await find('.vsGo').onclick();assert(controller.active);await find('.vsGo').onclick();assert(!controller.active);assert.equal(audioSources.length,0);assert(local.has('bb_versusSettingsV1'));hostReturn=0;
+ controller.open();assert(controller.active);find('.vsLayout').value='above';find('.vsLayout').onchange();assert.equal(local.get('bb_versusSettingsV1:layout'),'above');let cards=find('.vsCards');let guest=cards.children[1];
  // Select the guest keyboard and leave the primary's own four keys.
  guest.children[2].children[1].value='Bob';guest.children[2].children[1].oninput();
  guest.children[3].children[1].value='keyboard';guest.children[3].children[1].onchange();guest=cards.children[1];
  guest.children[4].children[1].value='easy';guest.children[4].children[1].onchange();
- await find('.vsGo').onclick();assert.equal(controllers.length,2);
+ await find('.vsGo').onclick();assert.equal(controllers.length,2);assert(find('.vsStage').classList.contains('vsAbove'));
  assert.equal(controllers[0].prep[0][1].playerName,'Alice');assert.equal(controllers[1].prep[0][1].playerName,'Bob');
  assert.equal(controllers[0].prep[0][1].diff,'medium');assert.equal(controllers[1].prep[0][1].diff,'easy');
  assert.equal(audioSources.length,1);assert.equal(audioSources[0].started[1],0);

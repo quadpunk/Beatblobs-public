@@ -36,13 +36,13 @@ function validate(configs){
 }
 function create(host){
   const tvMode=host.tvMode===true,KEY=tvMode?'bb_tvVersusSettingsV1':BASE_KEY;
-  let active=false,phase='closed',configs=[],data=null,frames=[],players=[],results=[],learn=null,cal=null,
+  let setupOnly=false,setupStep=0,layout='side',active=false,phase='closed',configs=[],data=null,frames=[],players=[],results=[],learn=null,cal=null,
     source=null,sourceGain=null,startAt=0,frozen=-2.5,serial=0,raf=0,padDown=new Map(),resumeTimer=0,lockMidi=false;
   const en=()=>host.settings().lang==='en',tr=(sv,english)=>en()?english:sv, t=host.translate;
   const cleanGuest=v=>typeof v==='string'?Array.from(v.replace(/[\x00-\x1f\x7f]/g,'').trim()).slice(0,16).join(''):'';
   const name=i=>i===0?host.profile()||tr('Spelare 1','Player 1'):cleanGuest(configs[1]?.guestName)||tr('Gäst','Guest');
   const root=document.createElement('section');root.id='bbVersusRoot';root.hidden=true;
-  root.innerHTML='<div class="vsSetup"><div class="vsPanel"><h2>Versus</h2><p class="vsIntro"></p><div class="vsCards"></div><p class="vsStatus" role="status" aria-live="polite"></p><div class="vsActions"><button class="alt vsBack"></button><button class="vsGo"></button></div></div></div><div class="vsStage" hidden><div class="vsBar"><b class="vsName1"></b><span class="vsTitle">Versus</span><button class="alt vsPause"></button><b class="vsName2"></b></div><div class="vsFrames"></div><div class="vsOverlay" hidden><div class="vsPanel"><h2 class="vsOverlayTitle"></h2><p class="vsOverlayStatus"></p><div class="vsActions"></div></div></div></div>';
+  root.innerHTML='<div class="vsSetup"><div class="vsPanel"><h2>Versus</h2><p class="vsIntro"></p><label class="vsField vsLayoutRow"><span class="vsLayoutLabel"></span><select class="vsLayout"><option value="side">Side-by-side</option><option value="above">Above-below</option></select></label><div class="vsCards"></div><p class="vsStatus" role="status" aria-live="polite"></p><div class="vsActions"><button class="alt vsBack"></button><button class="vsGo"></button></div></div></div><div class="vsStage" hidden><div class="vsBar"><b class="vsName1"></b><span class="vsTitle">Versus</span><button class="alt vsPause"></button><b class="vsName2"></b></div><div class="vsFrames"></div><div class="vsOverlay" hidden><div class="vsMirror"></div><div class="vsPanel"><h2 class="vsOverlayTitle"></h2><p class="vsOverlayStatus"></p><div class="vsActions"></div></div></div></div>';
   document.body.append(root);
   const el=s=>root.querySelector(s), setup=el('.vsSetup'),stage=el('.vsStage'),cards=el('.vsCards'),status=el('.vsStatus'),overlay=el('.vsOverlay'),overlayActions=overlay.querySelector('.vsActions'),frameBox=el('.vsFrames');
   function stopAudio(){if(source){try{source.stop()}catch(e){}try{source.disconnect()}catch(e){}source=null}if(sourceGain){try{sourceGain.disconnect()}catch(e){}sourceGain=null}}
@@ -89,6 +89,7 @@ function create(host){
   function render(){
     cards.replaceChildren();
     configs.forEach((c,i)=>{
+      if(setupOnly&&i!==setupStep)return;
       const card=document.createElement('div');card.className='vsCard';
       const title=document.createElement('h3');title.textContent=(i+1)+' · '+name(i);card.append(title);
       const note=document.createElement('small');note.textContent=i?tr('Gästresultatet sparas inte','Guest results are not saved'):tr('Resultat sparas på ditt smeknamn','Results are saved to your nickname');card.append(note);
@@ -197,18 +198,22 @@ function create(host){
     for(const [label,fn] of defs){const b=document.createElement('button');b.textContent=label;b.onclick=fn;overlayActions.append(b)}
   }
   function overlayShow(title,desc,defs=[]){
-    overlay.classList.remove('vsResult');overlay.hidden=false;el('.vsOverlayTitle').textContent=title;el('.vsOverlayStatus').textContent=desc;buttons(defs)
+    overlay.classList.remove('vsResult');overlay.hidden=false;el('.vsOverlayTitle').textContent=title;el('.vsOverlayStatus').textContent=desc;buttons(defs);
+    const mirror=el('.vsMirror');mirror.replaceChildren();if(layout==='above'){const panel=document.createElement('div');panel.className='vsPanel';const h=document.createElement('h2');h.textContent=title;const p=document.createElement('p');p.className='vsMirrorStatus';p.textContent=desc;const a=document.createElement('div');a.className='vsActions';for(const [label,fn] of defs){const b=document.createElement('button');b.textContent=label;b.onclick=fn;a.append(b)}panel.append(h,p,a);mirror.append(panel)}
   }
   function destroyFrames(){for(const p of players)try{p?.dispose()}catch(e){}players=[];frames=[];frameBox.replaceChildren()}
   function close(){
     if(!active)return;serial++;clearTimeout(resumeTimer);cancelCal();stopAudio();destroyFrames();cancelAnimationFrame(raf);padDown.clear();learn=null;active=false;phase='closed';root.hidden=true;overlay.hidden=true;data=null;
     document.body.classList.remove('bb-versus-host');host.returned()
   }
-  function open(){
-    if(active||host.mode()!=='song')return;
+  function open(configure=false){
+    if(active||(!configure&&host.mode()!=='song'))return;
+    setupOnly=configure;setupStep=0;setup.classList[setupOnly?'add':'remove']('vsWizard');try{layout=localStorage.getItem(KEY+':layout')==='above'?'above':'side'}catch(e){layout='side'}
+    if(tvMode)layout='side';
+    el('.vsLayoutRow').hidden=tvMode||setupOnly;el('.vsLayoutLabel').textContent=tr('Spelplaner','Playfields');el('.vsLayout').value=layout;
     host.audio();active=true;phase='setup';host.stopMenu();root.hidden=false;stage.hidden=true;setup.hidden=false;configs=loadConfigs();learn=null;
     el('.vsIntro').textContent=tr('Samma låt, två spelplaner med fyra pads var. Välj styrning och svårighet för varje spelare.','One song, two playfields with four pads each. Choose controls and difficulty for each player.');
-    el('.vsBack').textContent=tr('Tillbaka','Back');el('.vsGo').textContent=tr('Starta Versus','Start Versus');message('');render();
+    el('.vsBack').textContent=tr('Tillbaka','Back');el('.vsGo').textContent=setupOnly?tr('Nästa: spelare 2','Next: player 2'):tr('Starta Versus','Start Versus');message('');render();
     if(configs.some(c=>c.mode==='midi'))connectMidi();if(!tvMode)poll()
   }
   function waitPlayers(token){
@@ -221,14 +226,26 @@ function create(host){
       };tick()
     })
   }
+  function badOrientation(){return layout==='above'&&typeof window.innerHeight==='number'&&window.innerHeight<520&&window.innerWidth>window.innerHeight}
+  function rotationPause(){
+    overlayShow(tr('Vänd enheten','Rotate device'),tr('Vänd tillbaka till stående läge för att fortsätta.','Rotate back to portrait to continue.'),[[tr('Fortsätt','Resume'),resume],[tr('Avsluta','Quit'),close]]);
+  }
+  function checkOrientation(){
+    if(!active||!badOrientation())return;
+    if(phase==='running'||phase==='resume'){pause();rotationPause()}
+  }
   async function start(){
     if(phase!=='setup')return;
+    if(!setupOnly&&badOrientation()){message(tr('Vänd enheten till stående läge eller välj Side-by-side.','Rotate your device to portrait or choose Side-by-side.'));return}
+    if(setupOnly&&setupStep===0){cancelCal();learn=null;setupStep=1;el('.vsGo').textContent=tr('Spara kontroller','Save controls');message('');render();return}
     const err=validate(configs);
-    if(err){message(tr('Spelare ','Player ')+(err.player+1)+': '+(err.reason==='shared'?tr('Kontrollerna överlappar. Välj olika pads eller enheter.','Controls overlap. Choose separate pads or devices.'):tr('Koppla fyra olika pads och välj giltig timing.','Map four distinct pads and choose valid timing.')));return}
-    if(configs.some(c=>!host.valid(c))){message(tr('En spelare har inga noter i avsnittet. Byt svårighet eller chart.','One player has no notes in this section. Change difficulty or chart.'));return}
+    if(err){if(setupOnly){setupStep=err.player;el('.vsGo').textContent=setupStep===0?tr('Nästa: spelare 2','Next: player 2'):tr('Spara kontroller','Save controls');render()}message(tr('Spelare ','Player ')+(err.player+1)+': '+(err.reason==='shared'?tr('Kontrollerna överlappar. Välj olika pads eller enheter.','Controls overlap. Choose separate pads or devices.'):tr('Koppla fyra olika pads och välj giltig timing.','Map four distinct pads and choose valid timing.')));return}
+    if(!setupOnly&&configs.some(c=>!host.valid(c))){message(tr('En spelare har inga noter i avsnittet. Byt svårighet eller chart.','One player has no notes in this section. Change difficulty or chart.'));return}
     if(configs.some(c=>c.mode==='midi')){const a=await host.midi();if(!active||phase!=='setup')return;if(!a?.inputs?.size){message(tr('Ingen MIDI-enhet ansluten.','No MIDI device connected.'));return}
       for(const c of configs.filter(c=>c.mode==='midi'))if(c.maps.midi.some(b=>b.device!=='*'&&!a.inputs.has(b.device))){message(tr('En inlärd MIDI-enhet saknas. Lär in på nytt.','A mapped MIDI device is missing. Learn again.'));return}}
     if(configs.some(c=>c.mode==='gamepad')){const gp=tvMode?host.tvControllers():Array.from(navigator.getGamepads?.()||[]);if(configs.filter(c=>c.mode==='gamepad').some(c=>c.maps.gamepad.some(b=>!gp[b.device]?.buttons[b.button]))){message(tr('Aktivera handkontrollen och lär in fyra knappar.','Activate the gamepad and learn four buttons.'));return}}
+    if(setupOnly){try{localStorage.setItem(KEY,JSON.stringify(configs))}catch(e){message(tr('Kunde inte spara','Could not save'));return}close();host.configured?.();return}
+    if(layout==='above')stage.classList.add('vsAbove');else stage.classList.remove('vsAbove');
     host.audio();cancelCal();learn=null;phase='loading';const token=++serial;message('');setup.hidden=true;stage.hidden=false;document.body.classList.add('bb-versus-host');
     el('.vsName1').textContent='1 · '+name(0);el('.vsName2').textContent='2 · '+name(1);el('.vsPause').textContent=tr('Paus','Pause');el('.vsPause').disabled=true;
     overlayShow(tr('Laddar Versus…','Loading Versus…'),tr('Förbereder båda spelplanerna.','Preparing both playfields.'),[[tr('Avbryt','Cancel'),close]]);
@@ -246,7 +263,7 @@ function create(host){
     if(!await host.readyAudio()||token!==serial||document.hidden){if(token===serial)throw Error('Audio unavailable');return}
     players.forEach((p,i)=>{p.prepare(data,{...configs[i],playerName:name(i)})});
     if(token!==serial)return;
-    audioStart(-2.5,.1);phase='running';players.forEach(p=>p.begin());overlay.hidden=true;el('.vsPause').disabled=false;
+    audioStart(-2.5,.1);phase='running';players.forEach(p=>p.begin());overlay.hidden=true;el('.vsPause').disabled=false;checkOrientation();
   }
   function error(e){console.error('Versus',e);stopAudio();phase='error';el('.vsPause').disabled=true;overlayShow(tr('Versus kunde inte starta','Versus could not start'),String(e?.message||e),[[tr('Tillbaka','Back'),close]])}
   function pause(){
@@ -259,12 +276,13 @@ function create(host){
   }
   async function resume(){
     if(phase!=='paused')return;
+    if(badOrientation()){rotationPause();return}
     const token=++serial;phase='resume';overlayShow(tr('Fortsätter…','Resuming…'),'3');
     if(!await host.readyAudio()||token!==serial||phase!=='resume'){if(token===serial&&phase==='resume'){phase='paused';overlayShow(tr('Ljudet kunde inte starta','Audio unavailable'),tr('Försök igen.','Try again.'),[[tr('Fortsätt','Resume'),resume],[tr('Avsluta','Quit'),close]])}return}
     try{audioStart(frozen,3)}catch(e){error(e);return}
     function tick(){
       if(phase!=='resume'||token!==serial)return;
-      const left=frozen-position();el('.vsOverlayStatus').textContent=String(Math.max(1,Math.ceil(left)));
+      const left=frozen-position();el('.vsOverlayStatus').textContent=String(Math.max(1,Math.ceil(left)));const mirrorStatus=el('.vsMirror').querySelector('.vsMirrorStatus');if(mirrorStatus)mirrorStatus.textContent=el('.vsOverlayStatus').textContent;
       if(left>0){resumeTimer=setTimeout(tick,40);return}
       phase='running';players.forEach(p=>p?.resume());el('.vsPause').disabled=false;overlay.hidden=true
     }tick()
@@ -290,8 +308,11 @@ function create(host){
     else if(phase==='paused')resume();
     else close()
   }
-  el('.vsBack').onclick=close;el('.vsGo').onclick=start;el('.vsPause').onclick=pause;
+  el('.vsLayout').onchange=()=>{layout=el('.vsLayout').value==='above'?'above':'side';try{localStorage.setItem(KEY+':layout',layout)}catch(e){}};
+  el('.vsBack').onclick=()=>{if(setupOnly&&setupStep===1){cancelCal();learn=null;setupStep=0;el('.vsGo').textContent=tr('Nästa: spelare 2','Next: player 2');message('');render()}else close()};el('.vsGo').onclick=start;el('.vsPause').onclick=pause;
   window.addEventListener('keydown',e=>key(e,true),true);window.addEventListener('keyup',e=>key(e,false),true);
+  window.addEventListener('resize',checkOrientation);
+  window.addEventListener('orientationchange',checkOrientation);
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&active)pause()});
   window.__bbVersus={accept:(n,w)=>active&&frames[n-1]?.contentWindow===w,audio:host.audio,output:host.output,heard:host.heard,position,
     ready:(n,p)=>{if(active&&frames[n-1])players[n-1]=p},key,pause,done,fail:(n,e)=>{if(active&&phase!=='error')error(Error('Player '+n+': '+e))}};

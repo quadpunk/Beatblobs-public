@@ -291,3 +291,28 @@ logic, or note camera projection.
   across all styles and graphics modes. No notes, controls, chart editor,
   audio or saved data changes. Actual browser GPU verification remains
   pending.
+
+## High crowd: visible-first 3D selection
+
+Real Quaternius models are no longer chosen by a z-slab, except for the standard camera (shot 1): it looks along the crowd, where the flat
+cards already read as people from behind, so it keeps the original z window and its cost (180 models in Metal High). `makeQuaternius09().update()` calls `pickNear()` with the camera
+that actually renders (`venueViewCamera`: the venue camera for shots 2-5, the game/menu camera otherwise):
+
+- a person is a candidate only if the camera sees them (inside the screen +6 %) and they are at least 7 % of the screen height tall;
+- candidates are ranked by projected height (biggest first, +12 % bonus for people already chosen, so the boundary does not flicker);
+- the first `NEAR_BUDGET` (high 320, ultra 380; the integrated test requires < 400) get a model;
+- the choice is written to the per-instance attribute `aNear`; the flat card shader hides exactly those instances
+  (`uLabNearFlag`=1). The legacy `uLabNearZ/uLabNearEnd` window stays for the procedural/original crowd and is parked at 1e4 here;
+- `refresh()` is called from `highRender` before drawing, so a shot or aspect change (also while paused) never shows a frame
+  chosen for the previous camera.
+
+`tools/test-crowd-visible-3d.cjs` checks, for neon/metal/ibiza, 7 viewport sizes, 4 and 8 lanes, every game shot, menu cameras
+at six aspect ratios, resize while paused and procedural/model switching: one model per hidden card, budget held, nothing spent
+off-screen, biggest-on-screen first, and no large visible card while budget remains.
+
+### Visible-first crowd follow-up
+- Performance overlay reports camera and active 3D crowd count alongside existing draw calls and triangles.
+- Visible selection is cached by camera, quality, adaptive budget, layout version and world transform; pose matrices/colors are cached per person and uploaded only when batch membership or layout changes. Pose-pair changes still require batch updates.
+- High budget 320 (338 for camera 5), Ultra 380 (398 for camera 5); adaptive venue levels reduce by 40 per level, capped at three steps, minimum 200. No decimated geometry.
+- Adult High combo boosts existing lights and crowd rim; successful hits add a short lane-colored pulse to crowd and enhanced floors. Existing vignette retained. Front-facing atlas and dither transition are not implemented.
+- CPU-side geometry tests do not establish GPU shader compilation, frame time, thermal behavior or visual quality on real devices.

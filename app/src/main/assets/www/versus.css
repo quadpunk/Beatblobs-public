@@ -32,3 +32,30 @@
 body.bb-versus-child #pauseB,body.bb-versus-child #bAgain,body.bb-versus-child #bMenu2,body.bb-versus-child #bResStats,body.bb-versus-child #bAutoPractice,body.bb-versus-child #resFix{display:none!important}
 body.bb-versus-child #res .panel{max-height:100%;overflow:auto;touch-action:pan-y}
 @media(max-width:420px){#bbVersusRoot .vsField{grid-template-columns:1fr;gap:2px}#bbVersusRoot .vsCard{padding:7px}#bbVersusRoot .vsIntro{font-size:.75rem}}
+
+#bbVersusRoot .vsLayoutRow{margin:10px auto;max-width:400px;text-align:left}
+#bbVersusRoot .vsAbove .vsFrames{flex-direction:column-reverse}
+#bbVersusRoot .vsAbove iframe{width:100%;height:calc(50% - 1px);min-height:0;flex:1 1 0}
+#bbVersusRoot .vsAbove iframe:nth-child(2){transform:rotate(180deg)}
+#bbVersusRoot .vsAbove .vsBar{height:30px}
+#bbVersusRoot .vsAbove .vsOverlay:not(.vsResult){inset:30px 0 0}
+#bbVersusRoot .vsAbove .vsOverlay.vsResult{inset:0;align-items:center}
+@media(prefers-reduced-motion:no-preference){#bbVersusRoot .vsSetup:not([hidden]) .vsPanel,#bbVersusRoot .vsOverlay:not([hidden]) .vsPanel{animation:bbMenuEnter .22s ease-out both}}
+
+/* Face-to-face dialogs: one readable panel per player. Results reserve space rather than covering the child results. */
+#bbVersusRoot .vsMirror{display:none}
+#bbVersusRoot .vsAbove .vsOverlay{flex-direction:column;gap:8px;justify-content:space-around}
+#bbVersusRoot .vsAbove .vsMirror{display:flex;width:100%;justify-content:center;transform:rotate(180deg);min-height:0;max-height:48%}
+#bbVersusRoot .vsAbove .vsOverlay>.vsPanel{max-height:48%}
+#bbVersusRoot .vsAbove .vsOverlay.vsResult{position:static;flex-direction:column;gap:2px;padding:2px;flex-shrink:0;max-height:40%;overflow:auto;background:#121827}
+#bbVersusRoot .vsAbove .vsResult .vsPanel{padding:3px;border-radius:8px}
+#bbVersusRoot .vsAbove .vsResult h2{font-size:.9rem}
+#bbVersusRoot .vsAbove .vsResult p{font-size:.75rem}
+#bbVersusRoot .vsAbove .vsResult .vsActions{padding-top:2px}
+#bbVersusRoot .vsWizard .vsCards{grid-template-columns:1fr}
+body.bb-versus-child.adult #stepLbl{top:calc(max(10px,env(safe-area-inset-top)) + 68px);bottom:auto;left:8px;max-width:35vw;font-size:10px;padding:2px 5px}
+
+/* Reserve a result strip at each player's own end, without covering either iframe. */
+#bbVersusRoot .vsAbove .vsOverlay.vsResult{display:contents}
+#bbVersusRoot .vsAbove .vsResult>.vsMirror{order:-1;flex:0 0 auto;max-height:20%;overflow:auto;background:#121827;pointer-events:auto}
+#bbVersusRoot .vsAbove .vsResult>.vsPanel{order:2;flex:0 0 auto;max-height:20%;align-self:center;pointer-events:auto}
