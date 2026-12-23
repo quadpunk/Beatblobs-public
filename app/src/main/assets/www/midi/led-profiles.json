@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "profiles": [
+    {
+      "device_id": "novation-launchpad-original",
+      "enabled": false,
+      "protocol_candidate": "legacy red/green",
+      "commands": null,
+      "status": "pending_protocol_verification",
+      "hardware_tested": false
+    },
+    {
+      "device_id": "novation-launchpad-s",
+      "enabled": false,
+      "protocol_candidate": "legacy red/green",
+      "commands": null,
+      "status": "pending_protocol_verification",
+      "hardware_tested": false
+    },
+    {
+      "device_id": "novation-launchpad-mini-mk1",
+      "enabled": false,
+      "protocol_candidate": "legacy red/green",
+      "commands": null,
+      "status": "pending_protocol_verification",
+      "hardware_tested": false
+    },
+    {
+      "device_id": "novation-launchpad-mini-mk2",
+      "enabled": false,
+      "protocol_candidate": "legacy red/green",
+      "commands": null,
+      "status": "pending_protocol_verification",
+      "hardware_tested": false
+    },
+    {
+      "device_id": "novation-launchpad-mk2",
+      "enabled": false,
+      "protocol_candidate": "RGB palette",
+      "commands": null,
+      "status": "pending_protocol_verification",
+      "hardware_tested": false
+    },
+    {
+      "device_id": "novation-launchpad-pro-mk1",
+      "enabled": false,
+      "protocol_candidate": "RGB palette",
+      "commands": null,
+      "status": "pending_protocol_verification",
+      "hardware_tested": false
+    },
+    {
+      "device_id": "novation-launchpad-mini-mk3",
+      "enabled": false,
+      "protocol_candidate": "RGB palette",
+      "commands": null,
+      "status": "pending_protocol_verification",
+      "hardware_tested": false
+    },
+    {
+      "device_id": "novation-launchpad-x",
+      "enabled": false,
+      "protocol_candidate": "RGB palette",
+      "commands": null,
+      "status": "pending_protocol_verification",
+      "hardware_tested": false
+    },
+    {
+      "device_id": "novation-launchpad-pro-mk3",
+      "enabled": false,
+      "protocol_candidate": "RGB palette",
+      "commands": null,
+      "status": "pending_protocol_verification",
+      "hardware_tested": false
+    }
+  ]
+}

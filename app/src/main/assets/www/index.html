@@ -821,6 +821,7 @@ input[type=range]{width:100%;height:32px;accent-color:var(--yel)}
     <div class="menuTabs" role="tablist" aria-label="Menyflikar" style="--tabs:6"><button class="sel" type="button" role="tab" data-menu-tab="controls" aria-selected="true" aria-controls="set-page-controls" id="set-tab-controls">Styrning</button><button type="button" role="tab" data-menu-tab="style" aria-selected="false" aria-controls="set-page-style" id="set-tab-style">Grafik</button><button type="button" role="tab" data-menu-tab="audio" aria-selected="false" aria-controls="set-page-audio" id="set-tab-audio">Ljud &amp; AI</button><button type="button" role="tab" data-menu-tab="timing" aria-selected="false" aria-controls="set-page-timing" id="set-tab-timing">Timing</button><button type="button" role="tab" data-menu-tab="mixer" aria-selected="false" aria-controls="set-page-mixer" id="set-tab-mixer">Mixer</button><button type="button" role="tab" data-menu-tab="info" aria-selected="false" aria-controls="set-page-info" id="set-tab-info">Info</button></div><div class="tabPage" data-menu-page="controls" id="set-page-controls" role="tabpanel" aria-labelledby="set-tab-controls"><div class="optionGroup wide"><div class="small" id="latInfo"></div>
     <button class="alt" id="bKeyWiz" style="width:100%;margin-top:8px">Koppla tangenter</button>
     <div id="midiSettings">
+    <div id="mbDev"></div>
     <div class="small" id="devList">Inga MIDI-enheter</div>
     <div id="lastMidi">Slå på en pad för att se vad den skickar</div>
     <div class="small" id="midiNoteMode">Välj Note/Keyboard-läge på MIDI-instrumentet så att padsen skickar MIDI-noter (Note On). Lägen som bara skickar CC fungerar inte.</div>
@@ -1229,6 +1230,8 @@ body.adult{--scroll-thumb:#425b6d;--scroll-hover:#6b9aa7}
 <link rel="stylesheet" href="tv.css">
 <script src="tv.js"></script>
 <script src="versus.js"></script>
+<script src="midi/devices-data.js"></script>
+<script src="midi/devices.js"></script>
 <script src="three.min.js"></script>
 <script src="crowd-audio.js"></script>
 <script src="render-policy.js"></script>
@@ -1563,6 +1566,7 @@ function applyLang(){
   try{refreshProfileUI()}catch(e){}
   try{refreshGraphicsUI();syncCameraButtons();refreshResolutionInfo();syncPauseSoundUI()}catch(e){}
   try{window.BBLocale?.setLanguage(S.lang)}catch(e){}
+  try{window.mbDevices?.relang()}catch(e){}
 }
 
 
@@ -6480,6 +6484,7 @@ function awardNote(best,t,vel,bd,lane,b){
   const ms=MILE[game.combo]||(game.combo%50===0||game.combo===25?'{0} i rad!':null);
   game.missRow=0;
   streakFeedback(game.combo);
+  window.mbLed?.hit(lane);if(ms)window.mbLed?.wave(21);
   if(game.combo%100===0)startParty();
   if(game.combo%10===0||ms){const big=game.combo%50===0;djCheer(big?2:1)}
   if(ms){bigText(T(ms,game.combo));hostReact('happy');crowd.forEach((c,i)=>{if(c.visible)runLater(()=>jump(c,3.2),i*30)})}
@@ -6489,7 +6494,7 @@ function avoidBomb(n){if(n.st)return;n.st=6;game.bombsAvoided=(game.bombsAvoided
 function hitBomb(n,lane,b){
   n.st=5;game.bombsHit=(game.bombsHit||0)+1;if(n.mesh){n.mesh.visible=false;n.mesh=null}
   game.combo=0;game.party=0;addMeter(-.4);resetStreakFeedback();padMiss(b);hostReact('oops');
-  crowdBombAt=performance.now();bombExplosion(lane);judgeText(T('BOMB!'),'m',T('−40 % groove · streak nollställd'));updHud();
+  crowdBombAt=performance.now();bombExplosion(lane);window.mbLed?.wave(5);judgeText(T('BOMB!'),'m',T('−40 % groove · streak nollställd'));updHud();
   if(ctx){const play=()=>{if(!game.on||game.paused||ctx.state!=='running')return;const t=ctx.currentTime+.008;
     sweep(ctx,ctx.destination,t,125,35,.18,.38,.32);noise(ctx,noiseBuf||makeNoise(ctx),env(ctx,ctx.destination,t,.38,.28),t,.30,'lowpass',1600);noise(ctx,noiseBuf||makeNoise(ctx),env(ctx,ctx.destination,t,.16,.07),t,.09,'highpass',2200);};
     if(ctx.state==='running')play();else ctx.resume().then(play).catch(()=>{});
@@ -6501,7 +6506,7 @@ function miss(n){if(game.failed)return;if(n.bomb){avoidBomb(n);return}hideHoldVi
   if(n.t<(game.graceT||0)){game.combo=0;updHud();return} // första takten: inget MISS, inget avdrag (intro, brus och falska slag före första takten)
   if(n.star&&game.phr[n.star])game.phr[n.star].broken=true;
   if(game.challenge){game.life-=.06;if(game.life<=0){failGame();return}updateChallengeDanger()}
-  game.missRow=(game.missRow||0)+1;hostReact(game.combo>=10||game.missRow>=3?'sad':'oops');if(game.combo>=10)djSad();if(game.combo>=10)bigText(T('Oj!'));game.combo=0;addMeter(S.diff==='hard' ? -.16 : S.diff==='adv' ? -.12 : -.08);padMiss(laneBlob(n.lane));judgeText('MISS','m','');updHud()}
+  game.missRow=(game.missRow||0)+1;hostReact(game.combo>=10||game.missRow>=3?'sad':'oops');if(game.combo>=10)djSad();if(game.combo>=10)bigText(T('Oj!'));game.combo=0;addMeter(S.diff==='hard' ? -.16 : S.diff==='adv' ? -.12 : -.08);window.mbLed?.miss(n.lane);padMiss(laneBlob(n.lane));judgeText('MISS','m','');updHud()}
 function updHud(){$('score').textContent=game.score.toLocaleString(S.lang==='en'?'en-US':'sv-SE');const cn=$('comboN'),mu=$('mult'),mt='x'+Math.round(mult()*runScoreFactor(game)*100)/100;
   if(cn.textContent!=String(game.combo)){cn.textContent=game.combo;if(game.combo){cn.classList.remove('bump');void cn.offsetWidth;cn.classList.add('bump')}}
   if(mu.textContent!==mt){mu.textContent=mt;mu.classList.remove('bump');void mu.offsetWidth;mu.classList.add('bump')}$('mult').classList.toggle('gr',!!game.groove);
@@ -6683,7 +6688,7 @@ function fbTarget(ins,lane){
 }
 function sendFb(n,nowPerf,st){
   if(VS_ROLE)return;
-  n.fb=1;if(n.bomb||(hasExtra(game.extraRun,'blind')||hasExtra(game.extraRun,'hold'))||!sourceAllowed('midi')||!midiAcc||!S.fb||S.fb==='off')return;const outs=[...midiAcc.outputs.values()];if(!outs.length)return;
+  n.fb=1;if(window.mbLed?.active()||n.bomb||(hasExtra(game.extraRun,'blind')||hasExtra(game.extraRun,'hold'))||!sourceAllowed('midi')||!midiAcc||!S.fb||S.fb==='off')return;const outs=[...midiAcc.outputs.values()].filter(o=>!String(o.id).includes('#'));if(!outs.length)return;
   const target=fbTarget(n.ins,n.lane);if(!target)return;const [ch,note]=target,vel=S.fb==='loud'?(n.acc>0?120:n.acc<0?45:95):1,at=Math.max(nowPerf,nowPerf+(n.t-st)*1000);
   for(const o of outs){try{o.send([0x90|(ch-1),note,vel],at);o.send([0x80|(ch-1),note,0],at+90)}catch(e){}}
   fbSent.set(ch+':'+note,at);
@@ -6692,6 +6697,7 @@ function refreshMidi(){
   if(!midiAcc)return;const names=[];
   if(game.on&&!game.paused&&hasExtra(game.extraRun,'hold'))for(const [id,n] of [...holdInputs])if(n.holdSrc==='midi'&&![...midiAcc.inputs.keys()].some(k=>id.startsWith('midi:'+k+':')))resolveHold(n,false);
   midiAcc.inputs.forEach(i=>{i.onmidimessage=onMidi;names.push(i.name)});
+  if(!VS_ROLE)mbDevices.ports(names);
   $('midiDot').classList.toggle('ok',names.length>0);
   $('midiTxt').textContent=names.length?'MIDI: '+names.join(', '):T('MIDI: anslut din pad via USB-C');
   $('devList').textContent=names.length?T('Anslutna: {0}',names.join(', ')):T('Inga MIDI-enheter anslutna');
@@ -6709,6 +6715,7 @@ function requestMidiAccess(){
   }).finally(()=>{midiPending=null});return midiPending
 }
 $('midiTxt').textContent=T('MIDI: tryck för att ansluta');
+if(!VS_ROLE){mbDevices.init({S,saveS,scan:()=>{window.BBNative?.midiStart();return requestMidiAccess().then(a=>{if(a)refreshMidi()})},padKey:i=>S.padOrder[i]||Object.keys(S.map8).find(k=>S.map8[k]===i)});$('bSet').addEventListener('click',()=>mbDevices.refresh())}
 
 /* ================= Menyer ================= */
 function alertBox(msg){stopRun();safeClearRunFx();game.mode='menu';show('menu');$('songname').textContent=msg}

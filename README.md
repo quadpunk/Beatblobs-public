@@ -163,3 +163,7 @@ Windows-versionen döljer spelets enklare touch-editor. Noter redigeras i **Char
 En enda exe utan DLL-filer får du från GitHub Actions-bygget (MSVC). Ett lokalt MinGW-bygge behöver `WebView2Loader.dll` bredvid exe-filen.
 
 Hackar det i Windows: sätt Grafik till Låg och välj högpresterande GPU för exe-filen under Windows grafikinställningar.
+
+## MIDI device profiles
+
+Pick your controller (searchable, with auto detect) for setup help and, on Launchpad X / Mini MK3 / Pro MK3, pad LED feedback (not yet hardware tested). See [docs/MIDI_DEVICES.md](docs/MIDI_DEVICES.md).

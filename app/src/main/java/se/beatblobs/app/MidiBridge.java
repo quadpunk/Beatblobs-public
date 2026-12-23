@@ -144,6 +144,11 @@ public class MidiBridge {
                     MidiInputPort ip = device.openInputPort(0);
                     if (ip != null) toDevice.put(id, ip);
                 }
+                // Extra portar (t.ex. Launchpadens MIDI-port efter DAW-porten) för LED-utgång
+                for (int k = 1; k < info.getInputPortCount(); k++) {
+                    MidiInputPort extra = device.openInputPort(k);
+                    if (extra != null) toDevice.put(id + "#" + k, extra);
+                }
             }
             push();
         }, main);
@@ -154,6 +159,10 @@ public class MidiBridge {
         if (outs != null) for (MidiOutputPort op : outs) { try { op.close(); } catch (IOException ignored) { } }
         MidiInputPort ip = toDevice.remove(id);
         if (ip != null) { try { ip.close(); } catch (IOException ignored) { } }
+        for (String key : new ArrayList<>(toDevice.keySet())) {
+            if (!key.startsWith(id + "#")) continue;
+            try { toDevice.remove(key).close(); } catch (IOException ignored) { }
+        }
         MidiDevice d = devices.remove(id);
         if (d != null) { try { d.close(); } catch (IOException ignored) { } }
         names.remove(id);
@@ -173,6 +182,11 @@ public class MidiBridge {
                     o.put("in", outs != null && !outs.isEmpty() ? 1 : 0);
                     o.put("out", toDevice.containsKey(id) ? 1 : 0);
                     arr.put(o);
+                    for (String key : toDevice.keySet()) {
+                        if (!key.startsWith(id + "#")) continue;
+                        arr.put(new JSONObject().put("id", key).put("in", 0).put("out", 1)
+                                .put("name", names.get(id) + " port " + (Integer.parseInt(key.substring(id.length() + 1)) + 1)));
+                    }
                 }
             } catch (Exception ignored) {
             }
