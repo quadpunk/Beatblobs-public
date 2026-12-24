@@ -57,6 +57,9 @@ jobs:
       - name: Setup Pages
         uses: actions/configure-pages@v6
 
+      - name: Stamp unique build cache
+        run: python3 tools/bump-cache.py
+
       - name: Upload web files
         uses: actions/upload-pages-artifact@v5
         with:

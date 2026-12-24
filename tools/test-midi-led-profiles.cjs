@@ -27,7 +27,7 @@ function mk(devId,names,{lanes=8,ledOut,note}={}){
   const acc={outputs:new Map(ports.map(p=>[p.id,p])),onstatechange:null},el=()=>({append(){},appendChild(x){return x},style:{}});
   const w={console,setTimeout,clearTimeout,addEventListener(name){if(name==='pagehide')pagehideCount++},document:{getElementById:()=>el(),createElement:()=>el()},navigator:{requestMIDIAccess:async()=>acc}};
   w.window=w;vm.createContext(w);for(const f of ['devices-data.js','devices.js'])vm.runInContext(fs.readFileSync(www+f,'utf8'),w);
-  const S={devId,led:true,ledOut:ledOut||ports[0].id,lang:'en'};
+  const S={devId,led:true,ledPortManual:!!ledOut,ledOut:ledOut||ports[0].id,lang:'en'};
   w.mbDevices.init({S,saveS(){},scan(){},laneCount:()=>lanes,padKey:i=>'1:'+(note+i)});w.mbDevices.refresh();
   return {w,sent,acc,ports,S,pagehideCount:()=>pagehideCount};
 }

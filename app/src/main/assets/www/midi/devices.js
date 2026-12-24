@@ -42,7 +42,9 @@ const layoutKeys=()=>out&&outModel?.default_pads?(H.S.ledLayouts?.[current().id]
 function pad(lane,color){const p=outModel,k=layoutKeys()?.[lane]||(p?.default_pads?null:H.padKey(lane));if(!out||!k||!p)return;const note=+k.split(':')[1];const valid=p.layout==='legacy'?note>=0&&note<=119&&note%16<8:p.layout==='apc'?note>=0&&note<=63:p.layout==='push'?note>=36&&note<=99:note>=11&&note<=88&&note%10>=1&&note%10<=8;if(!valid)return;if(lane>=count())return;send([p.note_status,note,color]);lit.add(note)}
 const idle=()=>{clear();for(let i=0;i<count();i++)pad(i,outModel?.dim[i])};
 function flash(lane,color,ms){if(!out||lane>=count())return;pad(lane,color);clearTimeout(timers[lane]);timers[lane]=setTimeout(()=>pad(lane,outModel?.dim[lane]),ms)}
-function clear(){for(const t of Object.values(timers))clearTimeout(t);timers={};if(out&&outModel)for(const note of lit)send([outModel.note_status,note,outModel.off]);lit.clear()}
+let waveTimers=[],waveNotes=new Set();
+function stopWave(){for(const t of waveTimers)clearTimeout(t);waveTimers=[];if(out&&outModel)for(const n of waveNotes)send([outModel.note_status,n,outModel.off]);waveNotes.clear()}
+function clear(){stopWave();for(const t of Object.values(timers))clearTimeout(t);timers={};if(out&&outModel)for(const note of lit)send([outModel.note_status,note,outModel.off]);lit.clear()}
 function release(){clear();if(out)mode(outModel,0);out=null;outModel=null}
 async function connect(){
   const token=++generation,d=current(),p=LED[d.id];
@@ -51,11 +53,15 @@ async function connect(){
   try{if(!access||sysex&&!sysexAccess){const a=await navigator.requestMIDIAccess({sysex});if(token!==generation)return;if(access)access.onstatechange=null;access=a;sysexAccess=sysex;access.onstatechange=()=>connect()}}catch(e){if(token!==generation)return;release();H.S.led=false;H.saveS();return render(L('MIDI-åtkomst nekades.','MIDI access denied.'))}
   if(token!==generation)return;
   const manual=(H.S.devId||'auto')!=='auto';
-  outs=[...access.outputs.values()].filter(o=>o.state!=='disconnected'&&!/(daw|(?:^|[\s_-])control\s*$)/i.test(o.name)&& (p.default_pads||!/midi(?:in|out)2/i.test(o.name))&&(manual||detect([o.name]).id===d.id)&&(d.id!=='ableton-push-2'||/user/i.test(o.name)));
-  const portIndex=o=>String(o.id).includes('#')?Number(String(o.id).split('#').at(-1)):0;
-  const preferred=p.default_pads?((outs.some(o=>String(o.id).includes('#'))?outs.find(o=>portIndex(o)===p.led_port_index):null)||outs.find(o=>/\bMIDI\b/i.test(o.name)&&!/\bDIN\b/i.test(o.name)&&!String(o.id).includes('#'))||outs.find(o=>/midiout2/i.test(o.name))|| (outs.length===1?outs[0]:null)):null;
+  const all=[...access.outputs.values()].filter(o=>o.state!=='disconnected');
+  const matching=all.filter(o=>detect([o.name]).id===d.id);
+  outs=(matching.length?matching:manual?all:[]).filter(o=>!/(daw|(?:^|[\s_-])control\s*$|\bdin\b)/i.test(o.name)&&(d.id!=='ableton-push-2'||/user/i.test(o.name)));
+  const portIndex=o=>{const m=String(o.id).match(/#(\d+)$/);if(m)return +m[1];const n=o.name.match(/(?:port\s*|midiout)(\d+)/i);return n?+n[1]-1:0};
+  const preferred=outs.length===1?outs[0]:p.led_port_index!=null?((outs.filter(o=>/\bMIDI\b/i.test(o.name)&&!/(?:port\s*|midiout)\d/i.test(o.name)).length===1?outs.find(o=>/\bMIDI\b/i.test(o.name)&&!/(?:port\s*|midiout)\d/i.test(o.name)):null)||outs.find(o=>portIndex(o)===p.led_port_index)||null):outs.find(o=>/\b(user|standalone|main|midi)\b/i.test(o.name))||null;
+  const saved=H.S.ledPorts?.[d.id];
   const selected=outs.find(o=>o.id===H.S.ledOut||o.name===H.S.ledOut);
-  const next=p.default_pads?(H.S.ledPortManual?selected:preferred||selected)||null:selected||null;
+  const remembered=saved&&outs.find(o=>o.id===saved.id&&o.name===saved.name)||saved&&outs.filter(o=>o.name===saved.name).length===1&&outs.find(o=>o.name===saved.name);
+  const next=H.S.ledPortManual?selected||remembered||null:remembered||preferred||null;
   if(!next||!out||(next.id??next.name)!==(out.id??out.name)||outModel!==p){release();out=next;outModel=next?p:null;if(out){sendError='';mode(p,1);if(sendError){out=null;outModel=null}else idle()}}else out=next;
   render();
 }
@@ -79,8 +85,9 @@ function renderWizard(){
   search.onkeydown=e=>e.stopPropagation();
   box.textContent='';box.append(el('div',{className:'small',textContent:L('Hårdvaruprofil','Hardware profile')}),search,sel,
     el('div',{className:'small',textContent:help(d)}),
-    el('div',{className:'small',textContent:LED[d.id]?L('LED-feedback (Beta) – aktiveras i MIDI-inställningar.','LED feedback (Beta) – enable in MIDI settings.'):L('Ingen verifierad LED-profil.','No verified LED profile.')}));
+    el('div',{className:'small',textContent:LED[d.id]?L('Aktivera LED före inlärning.','Enable LED before learning.'):L('Ingen verifierad LED-profil.','No verified LED profile.')}));
   options(sel,'');
+  renderLED(box,d,style);
 }
 function render(note){
   renderWizard();
@@ -95,12 +102,15 @@ function render(note){
   if((H.S.devId||'auto')==='auto')box.append(el('p',{className:'small',textContent:L('Hittad: ','Detected: ')+(d.id==='generic'?'Generic':d.manufacturer+' '+d.model)}));
   box.append(el('p',{className:'small',textContent:help(d)}));
   if(note)box.append(el('p',{className:'small',textContent:note}));
-  if(!LED[d.id])return;
+  renderLED(box,d,style);
+}
+function renderLED(box,d,style){
+  if(!LED[d.id]){box.append(el('label',{},el('input',{type:'checkbox',disabled:true}),L(' LED Feedback (saknar profil)',' LED Feedback (no profile)')));return;}
   const cb=el('input',{type:'checkbox',checked:!!H.S.led,onchange:()=>{H.S.led=cb.checked;H.saveS();connect()}});
-  box.append(el('label',{},cb,L(' LED-lampor (Beta feature)',' LED lights (Beta feature)')));
+  box.append(el('label',{},cb,L(' LED Feedback (Beta)',' LED Feedback (Beta)')));
   if(!H.S.led)return;
-  const os=el('select',{style,onchange:()=>{H.S.ledOut=os.value;H.S.ledPortManual=!!os.value;H.saveS();connect()}},el('option',{value:'',textContent:L('Auto / välj LED-utgång…','Auto / choose LED output…')}),...outs.map(o=>el('option',{value:o.id||o.name,textContent:o.name})));
-  os.value=(!LED[d.id]?.default_pads||H.S.ledPortManual)?(out?.id||outs.find(o=>o.id===H.S.ledOut||o.name===H.S.ledOut)?.id||H.S.ledOut||''):'';
+  const os=el('select',{style,onchange:()=>{H.S.ledOut=os.value;H.S.ledPortManual=!!os.value;const chosen=outs.find(o=>o.id===os.value||o.name===os.value);H.S.ledPorts={...H.S.ledPorts};if(chosen)H.S.ledPorts[d.id]={id:chosen.id,name:chosen.name};else delete H.S.ledPorts[d.id];H.saveS();connect()}},el('option',{value:'',textContent:L('Auto / välj LED-utgång…','Auto / choose LED output…')}),...outs.map(o=>el('option',{value:o.id||o.name,textContent:o.name})));
+  os.value=H.S.ledPortManual?(out?.id||outs.find(o=>o.id===H.S.ledOut||o.name===H.S.ledOut)?.id||H.S.ledOut||''):'';
   box.append(os,el('p',{className:'small',textContent:(out?L('LED-utgång: ','LED output: ')+out.name:L('Ingen LED-utgång','No LED output'))+(sendError?' — '+sendError:'')}),el('button',{type:'button',className:'alt',style,textContent:L('Testa lamporna (pad 1–8 i färg)','Test LEDs (pads 1–8 in colour)'),onclick:()=>{for(let i=0;i<count();i++)flash(i,outModel?.colors[i],1500)}}));
 }
 window.mbDevices={detect,
@@ -120,5 +130,9 @@ window.mbDevices={detect,
   refresh(){if(H){if(H.S.input==='midi')H.scan();render();if(H.S.led)connect()}}};
 window.mbLed={active:()=>!!out,clear,idle,
   hit:lane=>flash(lane,outModel?.hit,110),miss:lane=>flash(lane,outModel?.miss,220),
-  wave:color=>{for(let i=0;i<count();i++)flash(i,color===5?outModel?.miss:outModel?.streak,260)}};
+  wave:color=>{if(!out)return;stopWave();for(let i=0;i<count();i++)flash(i,color===5?outModel?.miss:outModel?.streak,260);
+    if(color===5||!current().id.startsWith('novation-launchpad'))return;
+    const p=outModel,active=new Set(Array.from({length:count()},(_,i)=>+(layoutKeys()?.[i]||H.padKey(i)||':-1').split(':')[1]));
+    for(let r=0;r<8;r++)waveTimers.push(setTimeout(()=>{if(outModel!==p)return;for(let c=0;c<8;c++){const n=p.layout==='legacy'?r*16+c:(r+1)*10+c+1;if(active.has(n))continue;send([p.note_status,n,p.streak]);waveNotes.add(n)}},r*35));
+    waveTimers.push(setTimeout(stopWave,420));}};
 })();

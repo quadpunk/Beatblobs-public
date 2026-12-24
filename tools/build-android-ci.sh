@@ -7,6 +7,7 @@ case "${1:-}" in
   debug) args=(assembleDebug) ;;
   *) echo 'Usage: bash tools/build-android-ci.sh release|debug' >&2; exit 2 ;;
 esac
+python3 tools/bump-cache.py
 log="$(mktemp "${RUNNER_TEMP:-/tmp}/beatblobs-gradle.XXXXXX")"
 trap 'rm -f "$log"' EXIT
 for attempt in 1 2; do
