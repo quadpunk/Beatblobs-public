@@ -263,29 +263,40 @@
         "layout": "grid",
         "palette": "rgb",
         "colors": [
+          21,
           5,
           13,
-          21,
           45,
-          53,
           9,
+          49,
           37,
-          49
+          53
         ],
         "dim": [
+          23,
           7,
           15,
-          23,
           47,
-          55,
           11,
+          51,
           39,
-          51
+          55
         ],
         "off": 0,
-        "hit": 3,
+        "hit": 21,
         "miss": 5,
-        "streak": 21
+        "streak": 9,
+        "default_pads": [
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18
+        ],
+        "led_port_index": 1
       },
       "status": "implemented_beta_hardware_untested",
       "hardware_tested": false,
@@ -309,29 +320,40 @@
         "layout": "grid",
         "palette": "rgb",
         "colors": [
+          21,
           5,
           13,
-          21,
           45,
-          53,
           9,
+          49,
           37,
-          49
+          53
         ],
         "dim": [
+          23,
           7,
           15,
-          23,
           47,
-          55,
           11,
+          51,
           39,
-          51
+          55
         ],
         "off": 0,
-        "hit": 3,
+        "hit": 21,
         "miss": 5,
-        "streak": 21
+        "streak": 9,
+        "default_pads": [
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18
+        ],
+        "led_port_index": 1
       },
       "status": "implemented_beta_hardware_untested",
       "hardware_tested": false,
@@ -355,29 +377,40 @@
         "layout": "grid",
         "palette": "rgb",
         "colors": [
+          21,
           5,
           13,
-          21,
           45,
-          53,
           9,
+          49,
           37,
-          49
+          53
         ],
         "dim": [
+          23,
           7,
           15,
-          23,
           47,
-          55,
           11,
+          51,
           39,
-          51
+          55
         ],
         "off": 0,
-        "hit": 3,
+        "hit": 21,
         "miss": 5,
-        "streak": 21
+        "streak": 9,
+        "default_pads": [
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18
+        ],
+        "led_port_index": 0
       },
       "status": "implemented_beta_hardware_untested",
       "hardware_tested": false,

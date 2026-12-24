@@ -56,5 +56,13 @@ const tick=()=>new Promise(r=>setTimeout(r,15)),pads=s=>s.filter(m=>m.length===3
   colors.w.mbLed.miss(0);assert.deepEqual(colors.sent.at(-1),[150,0,5]);
   colors.w.mbLed.wave(9);assert.deepEqual(colors.sent.at(-1),[150,7,9]);
   const auto=mk('auto',['Launchpad'],{note:0});auto.w.mbDevices.ports(['Launchpad']);await tick();assert.equal(auto.sent.length,0,'auto mode needs a matching model name');
+  const mini=mk('novation-launchpad-mini-mk3',['Launchpad Mini MK3','Launchpad Mini MK3 port 2'],{note:36});
+  mini.ports[0].id='3';mini.ports[1].id='3#1';mini.acc.outputs=new Map(mini.ports.map(p=>[p.id,p]));
+  const routed=[];for(const p of mini.ports)p.send=b=>routed.push([p.id,[...b]]);
+  await tick();mini.w.mbLed.hit(0);assert.deepEqual(routed.at(-1),['3#1',[144,11,21]]);
+  mini.w.mbLed.hit(5);assert.deepEqual(routed.at(-1),['3#1',[144,16,21]]);
+  assert.equal(mini.w.mbDevices.layoutSlot(1,36),-1);assert.equal(mini.w.mbDevices.layoutSlot(1,16),5);
+  mini.w.mbDevices.saveLayout(['1:81','1:82']);mini.w.mbLed.hit(0);assert.deepEqual(routed.at(-1),['3#1',[144,81,21]]);
+  assert.equal(mini.w.mbDevices.layoutSlot(1,81),0);
   console.log('midi LED profile tests OK ('+on.length+' enabled profiles)');
 })().catch(e=>{console.error(e);process.exit(1)});

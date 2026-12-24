@@ -8,7 +8,7 @@
 <meta name="claude:search" content="MIDI-Beat is a rhythm game in the style of Guitar Hero for finger drumming. You load your own songs, which an AI drum model turns into notes for kick, snare, clap, hi-hats, toms and crash, or pick practice tracks that teach basic beats step by step. Notes roll down a 3D highway with 4 or 8 lanes and you hit them on USB MIDI drum pads, keys or touch, while cute blob characters play along in a club, studio, beach or space scene.">
 <meta name="theme-color" content="#1b1140">
 <link rel="stylesheet" href="fonts/fonts.css">
-<link rel="manifest" href="manifest.webmanifest?v=1.1.90">
+<link rel="manifest" href="manifest.webmanifest?v=1.1.92">
 <link rel="icon" href="icons/favicon.ico?v=1.1.55" sizes="16x16 32x32 48x48">
 <link rel="icon" type="image/png" sizes="16x16" href="icons/icon-16.png?v=1.1.55">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png?v=1.1.55">
@@ -1264,7 +1264,7 @@ body.adult{--scroll-thumb:#425b6d;--scroll-hover:#6b9aa7}
 {
 /* ================= Data ================= */
 const $=id=>document.getElementById(id);
-const BUILD='v1.1.90-public';
+const BUILD='v1.1.92-public';
 // BEGIN HIGH GRAPHICS STATE
 // Declared here, not next to the High code: buildHighway() runs during startup and calls highGameOff(),
 // which reads these bindings (a later `let` would throw a ReferenceError and stop the whole script).
@@ -6464,7 +6464,7 @@ function judge(ins,t,vel,inputId=null,src=null,laneOverride=null){
   if(!best||bd>WIN.ok)return;
   if(best.bomb){hitBomb(best,lane,b);return}
   if(best.holdEnd){beginHoldNote(best,inputId,src,t,vel);return}
-  awardNote(best,t,vel,bd,lane,b);
+  awardNote(best,t,vel,bd,lane,b);if(src==='midi'&&game.combo!==10&&game.combo!==25&&game.combo%50!==0)burst(lane,laneCol(lane),4,true);
 }
 function awardNote(best,t,vel,bd,lane,b){
   best.st=1;hideHoldVisual(best);if(best.mesh){best.mesh.visible=false;best.mesh=null}
@@ -6630,8 +6630,9 @@ addEventListener('pointerup',releaseTouchHold);addEventListener('pointercancel',
 // MIDI: pads kopplas till instrument (0–7)
 let learning=null,learnAll=false;
 const GM={35:0,36:0,38:1,40:1,37:1,39:2,42:3,44:3,46:4,41:5,43:5,45:5,47:6,48:6,50:6,49:7,51:7,52:7,55:7,57:7,59:7};
-function insFor(ch,note){const k=ch+':'+note;if(k in S.map8)return S.map8[k];if(note in GM)return GM[note];return null}
+function insFor(ch,note){const ls=window.mbDevices?.layoutSlot(ch,note);if(ls!=null)return ls<0?null:ls;const k=ch+':'+note;if(k in S.map8)return S.map8[k];if(note in GM)return GM[note];return null}
 function midiPadSlot(ch,note){
+ const ls=window.mbDevices?.layoutSlot(ch,note);if(ls!=null)return ls;
   const key=ch+':'+note,slot=S.padOrder.indexOf(key);
   if(slot>=0)return slot;
   // Vid en inlärd koppling får GM aldrig släppa igenom oregistrerade pads.
@@ -6670,7 +6671,7 @@ if(window.BBNative&&!VS_ROLE){(()=>{const N=window.BBNative;let off=null;
   window.__bbMidiDevices=json=>{const list=typeof json==='string'?JSON.parse(json):json,keep=new Map();for(const [k,v] of acc.inputs)keep.set(k,v.onmidimessage);acc.inputs.clear();acc.outputs.clear();
     for(const d of list){if(d.in)acc.inputs.set(d.id,{id:d.id,name:d.name,type:'input',state:'connected',onmidimessage:keep.get(d.id)||null});
       if(d.out)acc.outputs.set(d.id,{id:d.id,name:d.name,type:'output',state:'connected',send(data,ts){const delay=ts?Math.max(0,ts-performance.now()):0;try{N.midiSend(d.id,Array.from(data).join(','),Math.round(delay))}catch(e){}}})}
-    if(acc.onstatechange)acc.onstatechange({})};
+    if(acc.onstatechange)acc.onstatechange({});if(midiAcc===acc)refreshMidi()};
   window.__bbMidiIn=(id,b0,b1,b2,nano)=>{const i=acc.inputs.get(id);if(i&&i.onmidimessage)i.onmidimessage({data:new Uint8Array([b0,b1,b2]),timeStamp:nano&&off!=null?nano/1e6+off:performance.now(),target:i})};
   navigator.requestMIDIAccess=()=>{try{N.midiStart()}catch(e){}return Promise.resolve(acc)}})()}
 // Android-appens bakåtknapp: pausa spelet, annars tillbaka till menyn; 0 = appen får stänga
@@ -6691,7 +6692,7 @@ function fbTarget(ins,lane){
 }
 function sendFb(n,nowPerf,st){
   if(VS_ROLE)return;
-  n.fb=1;if(window.mbLed?.active()||n.bomb||(hasExtra(game.extraRun,'blind')||hasExtra(game.extraRun,'hold'))||!sourceAllowed('midi')||!midiAcc||!S.fb||S.fb==='off')return;const outs=[...midiAcc.outputs.values()].filter(o=>!String(o.id).includes('#'));if(!outs.length)return;
+  n.fb=1;if(window.mbLed?.active()||S.led||n.bomb||(hasExtra(game.extraRun,'blind')||hasExtra(game.extraRun,'hold'))||!sourceAllowed('midi')||!midiAcc||!S.fb||S.fb==='off')return;const outs=[...midiAcc.outputs.values()].filter(o=>!String(o.id).includes('#'));if(!outs.length)return;
   const target=fbTarget(n.ins,n.lane);if(!target)return;const [ch,note]=target,vel=S.fb==='loud'?(n.acc>0?120:n.acc<0?45:95):1,at=Math.max(nowPerf,nowPerf+(n.t-st)*1000);
   for(const o of outs){try{o.send([0x90|(ch-1),note,vel],at);o.send([0x80|(ch-1),note,0],at+90)}catch(e){}}
   fbSent.set(ch+':'+note,at);
@@ -7714,7 +7715,7 @@ function renderLanes(){
 }
 $('laneBox').onclick=e=>{const l=e.target.dataset.l;if(l==null)return;learning=learning===+l?null:+l;learnAll=false;renderLanes()};
 $('bLearnAll').onclick=()=>{learning=0;learnAll=true;renderLanes()};
-$('bClrMap').onclick=()=>{S.map8={};S.padOrder=normalizePadOrder([]);saveS();renderLanes()};
+$('bClrMap').onclick=()=>{window.mbDevices?.resetLayout?.();S.map8={};S.padOrder=normalizePadOrder([]);saveS();renderLanes()};
 const spd=$('spd'),off=$('off');
 const MIXROWS=[...INS.map((x,i)=>({lbl:x.name,col:x.css,get:()=>S.mix.d[i],set:v=>S.mix.d[i]=v,test:()=>sfx(i)})),{sep:1},
   {lbl:'Dina slag (alla)',get:()=>S.mix.hits,set:v=>S.mix.hits=v,test:()=>sfx(0)},
@@ -7764,7 +7765,7 @@ function wizRender(){
   $('wizDev').textContent=$('devList').textContent;
 }
 function wizStart(){wiz.from=game.mode;wiz.count=wiz.from==='start'?S.lanes:8;ensureCtx();S.input='midi';saveS();updateInputUI();$('wizSaved').hidden=!Object.keys(S.map8||{}).length;wiz.on=true;wiz.step=0;wiz.keys=[];wiz.backup=Object.assign({},S.map8);wiz.backupOrder=S.padOrder.slice();$('wizMsg').textContent='';game.mode='wiz';show('wiz');window.mbDevices?.renderWizard();wizRender()}
-function wizSave(){S.map8=wiz.count===4?Object.fromEntries(Object.entries(wiz.backup||{}).filter(([k,i])=>i>=4&&!wiz.keys.includes(k))):{};wiz.keys.forEach((k,i)=>{if(k)S.map8[k]=i});S.padOrder=normalizePadOrder(wiz.count===4?[...Array.from({length:4},(_,i)=>wiz.keys[i]||null),...wiz.backupOrder.slice(4).map(k=>wiz.keys.includes(k)?null:k)]:wiz.keys);saveS()}
+function wizSave(){S.map8=wiz.count===4?Object.fromEntries(Object.entries(wiz.backup||{}).filter(([k,i])=>i>=4&&!wiz.keys.includes(k))):{};wiz.keys.forEach((k,i)=>{if(k)S.map8[k]=i});S.padOrder=normalizePadOrder(wiz.count===4?[...Array.from({length:4},(_,i)=>wiz.keys[i]||null),...wiz.backupOrder.slice(4).map(k=>wiz.keys.includes(k)?null:k)]:wiz.keys);window.mbDevices?.saveLayout(wiz.keys);saveS()}
 function wizHit(ch,n){
   const key=ch+':'+n;
   if(wiz.step>=wiz.count){const i=wiz.keys.indexOf(key);
