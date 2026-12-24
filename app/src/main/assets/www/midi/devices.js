@@ -16,6 +16,13 @@ function detect(names){
 }
 let pagehideBound=false,H=null,access=null,out=null,outModel=null,query='',names=[],outs=[],timers={},generation=0,sysexAccess=false,lit=new Set();
 const L=(sv,en)=>H.S.lang==='en'?en:sv;
+const portKey=()=>names.length?JSON.stringify([...names].sort()):'';
+function selectProfile(id){
+  if(id!=='auto'&&!byId.has(id))return;
+  if(id!==H.S.devId){generation++;release();H.S.led=false;H.S.ledOut='';}
+  H.S.devId=id;const key=portKey();if(key){H.S.devProfiles={...H.S.devProfiles,[key]:id}}
+  H.saveS();connect();
+}
 const current=()=>(H.S.devId||'auto')==='auto'?detect(names):byId.get(H.S.devId)||byId.get('generic');
 function help(d){
   if(d.id==='novation-launchpad-mk2')return L('Välj Session-layout och lär in padsen. LED-feedback är Beta.','Use Session layout and learn the pads. LED feedback is Beta.');
@@ -48,21 +55,35 @@ async function connect(){
 }
 
 function el(tag,props,...kids){const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e}
-function options(sel){
-  sel.textContent='';const q=norm(query),groups={};
-  sel.append(el('option',{value:'auto',textContent:L('Auto-detektera','Auto detect')}),el('option',{value:'generic',textContent:'Generic'}));
-  for(const d of list){if(d.id==='generic'||!norm(d.manufacturer+d.model).includes(q))continue;
+function options(sel,filter=query){
+  sel.textContent='';const q=norm(filter),groups={};
+  sel.append(el('option',{value:'auto',textContent:L('Auto – ','Auto – ')+detect(names).model}),el('option',{value:'generic',textContent:'Generic'}));
+  for(const d of list){if(d.id==='generic'||(!norm(d.manufacturer+d.model).includes(q)&&d.id!==H.S.devId))continue;
     const g=groups[d.manufacturer]||(groups[d.manufacturer]=sel.appendChild(el('optgroup',{label:d.manufacturer})));
     g.append(el('option',{value:d.id,textContent:d.model+(LED[d.id]?' (LED)':d.input_status==='research_only'?' (Research)':'')}))}
   sel.value=H.S.devId||'auto';
 }
+function renderWizard(){
+  const box=document.getElementById('wizProfile');if(!box)return;
+  const d=current(),style='width:100%;margin-top:4px';
+  const sel=el('select',{style,onchange:()=>selectProfile(sel.value)});
+  sel.setAttribute?.('aria-label',L('Hårdvaruprofil','Hardware profile'));
+  const search=el('input',{type:'search',style,placeholder:L('Sök tillverkare eller modell…','Search maker or model…'),oninput:()=>options(sel,search.value)});
+  search.setAttribute?.('aria-label',L('Sök hårdvaruprofil','Search hardware profile'));
+  search.onkeydown=e=>e.stopPropagation();
+  box.textContent='';box.append(el('div',{className:'small',textContent:L('Hårdvaruprofil','Hardware profile')}),search,sel,
+    el('div',{className:'small',textContent:help(d)}),
+    el('div',{className:'small',textContent:LED[d.id]?L('LED-feedback (Beta) – aktiveras i MIDI-inställningar.','LED feedback (Beta) – enable in MIDI settings.'):L('Ingen verifierad LED-profil.','No verified LED profile.')}));
+  options(sel,'');
+}
 function render(note){
+  renderWizard();
   const box=document.getElementById('mbDev');if(!box)return;const d=current(),style='width:100%;margin-top:6px';
-  const sel=el('select',{size:6,style,onchange:()=>{H.S.devId=sel.value;H.saveS();connect();render()}});
+  const sel=el('select',{size:6,style,onchange:()=>{selectProfile(sel.value)}});
   const search=el('input',{type:'search',value:query,style,placeholder:L('Sök tillverkare eller modell…','Search maker or model…'),oninput:()=>{query=search.value;options(sel)}});
   search.onkeydown=e=>e.stopPropagation();
   const again=el('button',{type:'button',className:'alt',style,textContent:L('Sök efter enhet igen','Detect device again'),onclick:async()=>{
-    H.S.devId='auto';query='';H.saveS();again.disabled=true;await H.scan();
+    query='';selectProfile('auto');again.disabled=true;await H.scan();
     setTimeout(()=>render(names.length?undefined:L('Ingen MIDI-enhet hittades. Kontrollera USB-kabeln och tryck igen.','No MIDI device found. Check the USB cable and try again.')),600)}});
   box.textContent='';box.append(el('b',{textContent:L('MIDI-enhet','MIDI device')}),search,sel,again);options(sel);
   if((H.S.devId||'auto')==='auto')box.append(el('p',{className:'small',textContent:L('Hittad: ','Detected: ')+(d.id==='generic'?'Generic':d.manufacturer+' '+d.model)}));
@@ -77,10 +98,15 @@ function render(note){
   box.append(os,el('button',{type:'button',className:'alt',style,textContent:L('Testa lamporna (pad 1–8 i färg)','Test LEDs (pads 1–8 in colour)'),onclick:()=>{for(let i=0;i<count();i++)flash(i,outModel?.colors[i],1500)}}));
 }
 window.mbDevices={detect,
+  selectProfile,renderWizard,
   setupHelp:()=>H?help(current()):'',
   defaultPadSlot:(ch,note)=>{if(!H||current().id!=='akai-mpc-sample')return null;return current().internal_surface.pad_notes.indexOf(note)},
-  init(h){generation++;release();if(access)access.onstatechange=null;access=null;H=h;render();if(!pagehideBound){addEventListener('pagehide',release);pagehideBound=true}},
-  ports(n){if(!H||String(n)===String(names))return;names=n;render();if(H.S.led)connect()},
+  init(h){generation++;release();if(access)access.onstatechange=null;access=null;H=h;names=[];render();if(!pagehideBound){addEventListener('pagehide',release);pagehideBound=true}},
+  ports(n){if(!H||String(n)===String(names))return;const old=portKey();names=n;const key=portKey();
+    if(key&&key!==old){const saved=H.S.devProfiles?.[key];
+      if(saved||old||Object.keys(H.S.devProfiles||{}).length){const next=saved||'auto';if(next!==H.S.devId){generation++;release();H.S.led=false;H.S.ledOut='';}H.S.devId=next;H.saveS()}
+      else if(H.S.devId&&H.S.devId!=='auto'){H.S.devProfiles={[key]:H.S.devId};H.saveS()}}
+    render();if(H.S.led)connect()},
   relang(){if(H)render()},
   refresh(){if(H){if(H.S.input==='midi')H.scan();render();if(H.S.led)connect()}}};
 window.mbLed={active:()=>!!out,clear,idle,

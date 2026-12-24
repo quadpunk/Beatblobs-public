@@ -8,7 +8,7 @@
 <meta name="claude:search" content="MIDI-Beat is a rhythm game in the style of Guitar Hero for finger drumming. You load your own songs, which an AI drum model turns into notes for kick, snare, clap, hi-hats, toms and crash, or pick practice tracks that teach basic beats step by step. Notes roll down a 3D highway with 4 or 8 lanes and you hit them on USB MIDI drum pads, keys or touch, while cute blob characters play along in a club, studio, beach or space scene.">
 <meta name="theme-color" content="#1b1140">
 <link rel="stylesheet" href="fonts/fonts.css">
-<link rel="manifest" href="manifest.webmanifest?v=1.1.89">
+<link rel="manifest" href="manifest.webmanifest?v=1.1.90">
 <link rel="icon" href="icons/favicon.ico?v=1.1.55" sizes="16x16 32x32 48x48">
 <link rel="icon" type="image/png" sizes="16x16" href="icons/icon-16.png?v=1.1.55">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png?v=1.1.55">
@@ -890,7 +890,8 @@ input[type=range]{width:100%;height:32px;accent-color:var(--yel)}
 
 <!-- KOPPLA PADS (guide) -->
 <style>
-#wiz .panel{width:min(760px,100%);text-align:center;display:grid;gap:12px}
+#wiz .panel{width:min(760px,100%);text-align:center;display:grid;gap:8px;max-height:100%;overflow:auto;touch-action:pan-y}
+#wizProfile{max-width:100%;min-width:0}
 #wizBig{font-size:clamp(26px,6vw,40px);font-weight:700;line-height:1.1}
 #wizCells{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
 @media (max-width:600px){#wizCells{grid-template-columns:repeat(4,minmax(0,1fr))}}
@@ -920,6 +921,7 @@ input[type=range]{width:100%;height:32px;accent-color:var(--yel)}
 <div id="wiz" class="scr" style="justify-content:flex-end">
   <div class="panel">
     <div class="small" id="wizDev"></div>
+    <div id="wizProfile"></div>
     <div class="small" id="wizNoteMode">Välj Note/Keyboard-läge på MIDI-instrumentet så att padsen skickar MIDI-noter (Note On). Lägen som bara skickar CC fungerar inte.</div>
     <div id="wizBig">Slå på pad 1</div>
     <div class="small" id="wizSub">Börja längst till vänster och gå åt höger, en pad i taget.</div>
@@ -1262,7 +1264,7 @@ body.adult{--scroll-thumb:#425b6d;--scroll-hover:#6b9aa7}
 {
 /* ================= Data ================= */
 const $=id=>document.getElementById(id);
-const BUILD='v1.1.89-public';
+const BUILD='v1.1.90-public';
 // BEGIN HIGH GRAPHICS STATE
 // Declared here, not next to the High code: buildHighway() runs during startup and calls highGameOff(),
 // which reads these bindings (a later `let` would throw a ReferenceError and stop the whole script).
@@ -7761,7 +7763,7 @@ function wizRender(){
   $('wizSkip').disabled=done;$('wizUndo').disabled=wiz.step===0;
   $('wizDev').textContent=$('devList').textContent;
 }
-function wizStart(){wiz.from=game.mode;wiz.count=wiz.from==='start'?S.lanes:8;ensureCtx();S.input='midi';saveS();updateInputUI();$('wizSaved').hidden=!Object.keys(S.map8||{}).length;wiz.on=true;wiz.step=0;wiz.keys=[];wiz.backup=Object.assign({},S.map8);wiz.backupOrder=S.padOrder.slice();$('wizMsg').textContent='';game.mode='wiz';show('wiz');wizRender()}
+function wizStart(){wiz.from=game.mode;wiz.count=wiz.from==='start'?S.lanes:8;ensureCtx();S.input='midi';saveS();updateInputUI();$('wizSaved').hidden=!Object.keys(S.map8||{}).length;wiz.on=true;wiz.step=0;wiz.keys=[];wiz.backup=Object.assign({},S.map8);wiz.backupOrder=S.padOrder.slice();$('wizMsg').textContent='';game.mode='wiz';show('wiz');window.mbDevices?.renderWizard();wizRender()}
 function wizSave(){S.map8=wiz.count===4?Object.fromEntries(Object.entries(wiz.backup||{}).filter(([k,i])=>i>=4&&!wiz.keys.includes(k))):{};wiz.keys.forEach((k,i)=>{if(k)S.map8[k]=i});S.padOrder=normalizePadOrder(wiz.count===4?[...Array.from({length:4},(_,i)=>wiz.keys[i]||null),...wiz.backupOrder.slice(4).map(k=>wiz.keys.includes(k)?null:k)]:wiz.keys);saveS()}
 function wizHit(ch,n){
   const key=ch+':'+n;

@@ -1,3 +1,9 @@
+## 1.1.90
+
+- Searchable hardware profile selector in the pad learning wizard.
+- Manual override remembered by connected input names; profile changes disable LED output until explicitly re-enabled.
+- Localized setup hints and LED availability in the wizard.
+
 # Changelog
 
 ## 0.1
