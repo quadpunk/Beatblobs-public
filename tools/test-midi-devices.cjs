@@ -12,7 +12,17 @@ assert.equal(id('LPX MIDI'),'novation-launchpad-x');
 assert.equal(id('Circuit Tracks MIDI'),'novation-circuit-tracks');
 assert.equal(id('Launchpad Mini'),'generic');
 assert.equal(id('USB MIDI Interface'),'generic');
+assert.equal(id('Akai MPC Sample MIDI'),'akai-mpc-sample');
+assert.equal(id('MPC Touch'),'akai-mpc-touch');
+assert.equal(id('LPD8 mk2'),'akai-lpd8-mk2');
+assert.equal(id('Launch Control'),'novation-launch-control');
+assert.equal(id('nanoPAD2'),'korg-nanopad2');
+assert(ctx.window.MB_DEVICE_DB.devices.every(x=>x.setup_sv&&x.setup_en));
 (async()=>{
+  d.init({S:{devId:'akai-mpc-sample',lang:'sv',led:false},saveS(){}});
+  assert.equal(d.defaultPadSlot(10,37),0);assert.equal(d.defaultPadSlot(10,44),7);assert.equal(d.defaultPadSlot(1,37),0);
+  for(let ch=1;ch<=16;ch++){assert.equal(d.defaultPadSlot(ch,37),0);assert.equal(d.defaultPadSlot(ch,127),-1)}
+  assert(d.setupHelp().includes('RGB'));
   d.init({S:{devId:'auto',led:false,ledOut:'LPX MIDI'},saveS(){},padKey:i=>i===0?'1:11':null});
   d.ports(['LPX MIDI']);assert.equal(d.detect(['LPX MIDI']).id,'novation-launchpad-x');assert.equal(sent.length,0,'no output without opt-in');
   d.init({S:{devId:'novation-launchpad-x',led:true,ledOut:'LPX MIDI'},saveS(){},padKey:i=>i===0?'1:11':null});

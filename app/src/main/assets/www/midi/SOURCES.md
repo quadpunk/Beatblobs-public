@@ -16,3 +16,6 @@ These links are starting points; model-specific citations remain to be collected
 - M-Audio: https://www.m-audio.com/
 - Keith McMillen: https://www.keithmcmillen.com/
 - Nektar: https://nektartech.com/
+
+- Supplied `mpc-sample-lab-main.zip`, `docs/control-surface-protocol.en.md`, sections 3–5 and 8: internal ALSA raw MIDI, channel 10 pad order, RGB SysEx. External USB transport not established.
+- Supplied `mpd-utils-master.zip`: MPD/MPK/LPD preset utilities and MPC Touch reverse-engineering material; not evidence of working external LED or screen support in MIDI-Beat.

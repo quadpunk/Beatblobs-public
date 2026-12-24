@@ -8,7 +8,7 @@
 <meta name="claude:search" content="MIDI-Beat is a rhythm game in the style of Guitar Hero for finger drumming. You load your own songs, which an AI drum model turns into notes for kick, snare, clap, hi-hats, toms and crash, or pick practice tracks that teach basic beats step by step. Notes roll down a 3D highway with 4 or 8 lanes and you hit them on USB MIDI drum pads, keys or touch, while cute blob characters play along in a club, studio, beach or space scene.">
 <meta name="theme-color" content="#1b1140">
 <link rel="stylesheet" href="fonts/fonts.css">
-<link rel="manifest" href="manifest.webmanifest?v=1.1.81">
+<link rel="manifest" href="manifest.webmanifest?v=1.1.89">
 <link rel="icon" href="icons/favicon.ico?v=1.1.55" sizes="16x16 32x32 48x48">
 <link rel="icon" type="image/png" sizes="16x16" href="icons/icon-16.png?v=1.1.55">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png?v=1.1.55">
@@ -1262,7 +1262,7 @@ body.adult{--scroll-thumb:#425b6d;--scroll-hover:#6b9aa7}
 {
 /* ================= Data ================= */
 const $=id=>document.getElementById(id);
-const BUILD='v1.1.81-public';
+const BUILD='v1.1.89-public';
 // BEGIN HIGH GRAPHICS STATE
 // Declared here, not next to the High code: buildHighway() runs during startup and calls highGameOff(),
 // which reads these bindings (a later `let` would throw a ReferenceError and stop the whole script).
@@ -6054,7 +6054,7 @@ function sceneUncover(){const el=$('sceneLoading');el.hidden=true;delete el.data
 function scenePaint(){return new Promise(resolve=>{let done=false;const finish=()=>{if(!done){done=true;resolve()}};setTimeout(finish,250);requestAnimationFrame(()=>requestAnimationFrame(finish))})}
 async function startCoveredGame(){if(VS_ROLE)return startGame();const mode=game.mode;sceneCover('song');try{await scenePaint();if(game.mode!==mode)return false;if(S.graphics==='high'&&ADULT()&&!highAssetsReady)await loadHighAssets();if(game.mode!==mode)return false;return startGame()}finally{sceneUncover()}}
 function startGame(){try{return startGameRun()}catch(e){abortGame(e);return false}}
-function startGameRun(){
+function startGameRun(){window.mbLed?.idle();
   stopRun();ensureCtx();venueHitTimes.fill(-Infinity);
   const L=game.lesson,plain=game.free||game.rec;
   const rule=songModeRules(game,S);game.extraRun=rule.extra;game.scoreFactor=rule.factor;
@@ -6280,7 +6280,7 @@ function restoreBrakeGain(){
 let pauseToken=0,resumeWarm=null;
 function cancelPauseTransition(){pauseToken++;game.counting=false;resumeWarm=null}
 function cancelFailureTransition(){if(game.failTimer!=null){clearTimeout(game.failTimer);game.failTimer=null}hideFailureNotice()}
-function stopRun(){cancelPauseTransition();cancelFailureTransition();resetHolds();game.on=false;game.paused=false;stopSong();releaseStemGains();restoreBrakeGain();clearChallengeDanger()}
+function stopRun(){window.mbLed?.clear();cancelPauseTransition();cancelFailureTransition();resetHolds();game.on=false;game.paused=false;stopSong();releaseStemGains();restoreBrakeGain();clearChallengeDanger()}
 function safeClearRunFx(){try{clearFx()}catch(e){console.warn('Clear effects',e)}try{resetStreakFeedback()}catch(e){console.warn('Clear streak',e)}}
 function abortGame(err){console.error('Game playback',err);if(VS_ROLE){stopRun();safeClearRunFx();parent.__bbVersus.fail(VS_ROLE,err?.message||err);return}if(game.chartTest){ceReturnTest(T('Kunde inte starta provkörningen.'));return}stopRun();safeClearRunFx();if(game.calRun){const keep=cal.keep;game.calRun=false;if(keep)Object.assign(game,keep);cal.keep=null;game.on=false;game.paused=false}game.mode='menu';show('menu');$('songname').textContent=T('Spelet kunde inte starta eller fortsätta. Försök igen.')}
 function toMenu(){if(game.chartTest){ceReturnTest();return}stopRun();safeClearRunFx();if(game.calRun){const keep=cal.keep;game.calRun=false;if(keep)Object.assign(game,keep);cal.keep=null;updateInputUI()}game.mode='menu';show('menu');refreshBest();if(ctx&&ctx.state==='suspended')ctx.resume().catch(()=>{})}
@@ -6634,7 +6634,8 @@ function midiPadSlot(ch,note){
   if(slot>=0)return slot;
   // Vid en inlärd koppling får GM aldrig släppa igenom oregistrerade pads.
   if(S.padOrder.some(Boolean)||Object.keys(S.map8).length)return -1;
-  return CR16.indexOf(note);
+  const profileSlot=window.mbDevices?.defaultPadSlot(ch,note);
+  return profileSlot??CR16.indexOf(note);
 }
 function onMidi(e){
   if(VS_ROLE)return;
@@ -6715,7 +6716,7 @@ function requestMidiAccess(){
   }).finally(()=>{midiPending=null});return midiPending
 }
 $('midiTxt').textContent=T('MIDI: tryck för att ansluta');
-if(!VS_ROLE){mbDevices.init({S,saveS,scan:()=>{window.BBNative?.midiStart();return requestMidiAccess().then(a=>{if(a)refreshMidi()})},padKey:i=>S.padOrder[i]||Object.keys(S.map8).find(k=>S.map8[k]===i)});$('bSet').addEventListener('click',()=>mbDevices.refresh())}
+if(!VS_ROLE){mbDevices.init({S,saveS,scan:()=>{window.BBNative?.midiStart();return requestMidiAccess().then(a=>{if(a)refreshMidi()})},laneCount:()=>game.on?NL:S.lanes,padKey:i=>S.padOrder[i]||Object.keys(S.map8).find(k=>S.map8[k]===i)});$('bSet').addEventListener('click',()=>mbDevices.refresh())}
 
 /* ================= Menyer ================= */
 function alertBox(msg){stopRun();safeClearRunFx();game.mode='menu';show('menu');$('songname').textContent=msg}

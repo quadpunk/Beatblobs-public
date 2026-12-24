@@ -38,6 +38,9 @@ jobs:
           for test in tools/test-{tv,versus,nickname,studio-autosave,scene-aspect,crowd-audio,graphics-integrated,high-cache,render-policy}.cjs; do node "$test" || exit $?; done
           python3 tools/test-private-build-check.py
           python3 tools/set-version.py --check
+          python3 tools/build-midi-db.py --check
+          node tools/test-midi-devices.cjs
+          node tools/test-midi-led-profiles.cjs
           npm ci --prefix tools/startup-test --ignore-scripts --no-audit --no-fund
           NODE_PATH="$PWD/tools/startup-test/node_modules" node tools/test-startup.cjs
           ./tools/startup-test/node_modules/.bin/playwright install --with-deps chromium

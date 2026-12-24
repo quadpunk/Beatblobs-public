@@ -166,4 +166,4 @@ Hackar det i Windows: sätt Grafik till Låg och välj högpresterande GPU för 
 
 ## MIDI device profiles
 
-Pick your controller (searchable, with auto detect) for setup help and, on Launchpad X / Mini MK3 / Pro MK3, pad LED feedback (not yet hardware tested). See [docs/MIDI_DEVICES.md](docs/MIDI_DEVICES.md).
+Pick your controller (searchable, with auto detect) for setup help and, on ten beta profiles (nine Launchpads and APC Mini MK2), pad LED feedback (not yet hardware tested). See [docs/MIDI_DEVICES.md](docs/MIDI_DEVICES.md).

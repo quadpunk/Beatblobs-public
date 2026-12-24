@@ -43,6 +43,9 @@ jobs:
           node tools/test-high-cache.cjs
           node tools/test-render-policy.cjs
           python3 tools/set-version.py --check
+          python3 tools/build-midi-db.py --check
+          node tools/test-midi-devices.cjs
+          node tools/test-midi-led-profiles.cjs
           python3 tools/test-private-build-check.py
       - name: Verify entire startup script
         run: |
@@ -144,6 +147,9 @@ jobs:
           node tools/test-high-cache.cjs
           node tools/test-render-policy.cjs
           python3 tools/set-version.py --check
+          python3 tools/build-midi-db.py --check
+          node tools/test-midi-devices.cjs
+          node tools/test-midi-led-profiles.cjs
           python3 tools/test-private-build-check.py
       - name: Verify entire startup script
         run: |

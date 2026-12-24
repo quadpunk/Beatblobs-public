@@ -1,0 +1,2449 @@
+{
+  "schema_version": 1,
+  "purpose": "Research sidecar; not runtime configuration",
+  "default_device": "auto",
+  "fallback": "generic",
+  "records": [
+    {
+      "id": "generic",
+      "model": "Generic",
+      "manufacturer": null,
+      "research_status": "pending",
+      "hardware_tested": false,
+      "runtime_enable": false,
+      "sources": [],
+      "commands": {},
+      "open_questions": [
+        "Verify model-specific input, output port, LED addressing and restore behavior."
+      ]
+    },
+    {
+      "id": "novation-launchpad-original",
+      "model": "Launchpad Original",
+      "manufacturer": "Novation",
+      "research_status": "pending",
+      "hardware_tested": false,
+      "runtime_enable": false,
+      "sources": [],
+      "commands": {},
+      "open_questions": [
+        "Verify model-specific input, output port, LED addressing and restore behavior."
+      ],
+      "existing_beta_profile": {
+        "device_id": "novation-launchpad-original",
+        "enabled": true,
+        "protocol_candidate": "legacy red/green",
+        "commands": {
+          "note_status": 144,
+          "layout": "legacy",
+          "palette": "legacy",
+          "colors": [
+            15,
+            62,
+            60,
+            63,
+            31,
+            47,
+            44,
+            13
+          ],
+          "dim": [
+            13,
+            29,
+            28,
+            29,
+            29,
+            29,
+            28,
+            13
+          ],
+          "off": 12,
+          "hit": 63,
+          "miss": 15,
+          "streak": 60
+        },
+        "status": "implemented_beta_hardware_untested",
+        "hardware_tested": false,
+        "source_url": "https://us.novationmusic.com/articles/step-4-create-a-light-show/"
+      }
+    },
+    {
+      "id": "novation-launchpad-s",
+      "model": "Launchpad S",
+      "manufacturer": "Novation",
+      "research_status": "pending",
+      "hardware_tested": false,
+      "runtime_enable": false,
+      "sources": [
+        {
+          "url": "https://fael-downloads-prod.focusrite.com/customer/prod/s3fs-public/novation/downloads/4700/launchpad-s-prm.pdf",
+          "section": "Change the button layout; figures 1–2"
+        }
+      ],
+      "commands": {
+        "xy_layout": [
+          176,
+          0,
+          1
+        ]
+      },
+      "open_questions": [
+        "Verify model-specific input, output port, LED addressing and restore behavior."
+      ],
+      "existing_beta_profile": {
+        "device_id": "novation-launchpad-s",
+        "enabled": true,
+        "protocol_candidate": "legacy red/green",
+        "commands": {
+          "note_status": 144,
+          "layout": "legacy",
+          "palette": "legacy",
+          "colors": [
+            15,
+            62,
+            60,
+            63,
+            31,
+            47,
+            44,
+            13
+          ],
+          "dim": [
+            13,
+            29,
+            28,
+            29,
+            29,
+            29,
+            28,
+            13
+          ],
+          "off": 12,
+          "hit": 63,
+          "miss": 15,
+          "streak": 60
+        },
+        "status": "implemented_beta_hardware_untested",
+        "hardware_tested": false,
+        "source_url": "https://us.novationmusic.com/articles/step-4-create-a-light-show/"
+      }
+    },
+    {
+      "id": "novation-launchpad-mini-mk1",
+      "model": "Launchpad Mini MK1",
+      "manufacturer": "Novation",
+      "research_status": "pending",
+      "hardware_tested": false,
+      "runtime_enable": false,
+      "sources": [],
+      "commands": {},
+      "open_questions": [
+        "Verify model-specific input, output port, LED addressing and restore behavior."
+      ],
+      "existing_beta_profile": {
+        "device_id": "novation-launchpad-mini-mk1",
+        "enabled": true,
+        "protocol_candidate": "legacy red/green",
+        "commands": {
+          "note_status": 144,
+          "layout": "legacy",
+          "palette": "legacy",
+          "colors": [
+            15,
+            62,
+            60,
+            63,
+            31,
+            47,
+            44,
+            13
+          ],
+          "dim": [
+            13,
+            29,
+            28,
+            29,
+            29,
+            29,
+            28,
+            13
+          ],
+          "off": 12,
+          "hit": 63,
+          "miss": 15,
+          "streak": 60
+        },
+        "status": "implemented_beta_hardware_untested",
+        "hardware_tested": false,
+        "source_url": "https://us.novationmusic.com/articles/step-4-create-a-light-show/"
+      }
+    },
+    {
+      "id": "novation-launchpad-mini-mk2",
+      "model": "Launchpad Mini MK2",
+      "manufacturer": "Novation",
+      "research_status": "pending",
+      "hardware_tested": false,
+      "runtime_enable": false,
+      "sources": [],
+      "commands": {},
+      "open_questions": [
+        "Verify model-specific input, output port, LED addressing and restore behavior."
+      ],
+      "existing_beta_profile": {
+        "device_id": "novation-launchpad-mini-mk2",
+        "enabled": true,
+        "protocol_candidate": "legacy red/green",
+        "commands": {
+          "note_status": 144,
+          "layout": "legacy",
+          "palette": "legacy",
+          "colors": [
+            15,
+            62,
+            60,
+            63,
+            31,
+            47,
+            44,
+            13
+          ],
+          "dim": [
+            13,
+            29,
+            28,
+            29,
+            29,
+            29,
+            28,
+            13
+          ],
+          "off": 12,
+          "hit": 63,
+          "miss": 15,
+          "streak": 60
+        },
+        "status": "implemented_beta_hardware_untested",
+        "hardware_tested": false,
+        "source_url": "https://us.novationmusic.com/articles/step-4-create-a-light-show/"
+      }
+    },
+    {
+      "id": "novation-launchpad-mk2",
+      "model": "Launchpad MK2",
+      "manufacturer": "Novation",
+      "research_status": "pending",
+      "hardware_tested": false,
+      "runtime_enable": false,
+      "sources": [],
+      "commands": {},
+      "open_questions": [
+        "Verify model-specific input, output port, LED addressing and restore behavior."
+      ],
+      "existing_beta_profile": {
+        "device_id": "novation-launchpad-mk2",
+        "enabled": true,
+        "protocol_candidate": "RGB palette",
+        "commands": {
+          "note_status": 144,
+          "layout": "grid",
+          "palette": "rgb",
+          "colors": [
+            5,
+            13,
+            21,
+            45,
+            53,
+            9,
+            37,
+            49
+          ],
+          "dim": [
+            7,
+            15,
+            23,
+            47,
+            55,
+            11,
+            39,
+            51
+          ],
+          "off": 0,
+          "hit": 3,
+          "miss": 5,
+          "streak": 21,
+          "mode_sysex_prefix": [
+            240,
+            0,
+            32,
+            41,
+            2,
+            24,
+            34
+          ],
+          "mode_on": 0,
+          "mode_off": 0
+        },
+        "status": "implemented_beta_hardware_untested",
+        "hardware_tested": false,
+        "source_url": "https://us.novationmusic.com/articles/step-4-create-a-light-show/"
+      }
+    },
+    {
+      "id": "novation-launchpad-pro-mk1",
+      "model": "Launchpad Pro MK1",
+      "manufacturer": "Novation",
+      "research_status": "pending",
+      "hardware_tested": false,
+      "runtime_enable": false,
+      "sources": [],
+      "commands": {},
+      "open_questions": [
+        "Verify model-specific input, output port, LED addressing and restore behavior."
+      ],
+      "existing_beta_profile": {
+        "device_id": "novation-launchpad-pro-mk1",
+        "enabled": true,
+        "protocol_candidate": "RGB palette",
+        "commands": {
+          "note_status": 144,
+          "layout": "grid",
+          "palette": "rgb",
+          "colors": [
+            5,
+            13,
+            21,
+            45,
+            53,
+            9,
+            37,
+            49
+          ],
+          "dim": [
+            7,
+            15,
+            23,
+            47,
+            55,
+            11,
+            39,
+            51
+          ],
+          "off": 0,
+          "hit": 3,
+          "miss": 5,
+          "streak": 21,
+          "mode_sysex_prefix": [
+            240,
+            0,
+            32,
+            41,
+            2,
+            16,
+            44
+          ],
+          "mode_on": 3,
+          "mode_off": 0
+        },
+        "status": "implemented_beta_hardware_untested",
+        "hardware_tested": false,
+        "source_url": "https://us.novationmusic.com/articles/step-4-create-a-light-show/"
+      }
+    },
+    {
+      "id": "novation-launchpad-mini-mk3",
+      "model": "Launchpad Mini MK3",
+      "manufacturer": "Novation",
+      "research_status": "official_partial",
+      "hardware_tested": false,
+      "runtime_enable": false,
+      "sources": [
+        {
+          "url": "https://support.novationmusic.com/hc/en-gb/articles/360009896160-Launchpad-LED-feedback",
+          "section": "Custom mode feedback",
+          "reviewed": "2026-12-24"
+        }
+      ],
+      "commands": {},
+      "open_questions": [
+        "Verify model-specific input, output port, LED addressing and restore behavior."
+      ],
+      "findings": [
+        "Factory custom templates support matching note feedback on MIDI port. Programmer mode protocol needs separate reference."
+      ],
+      "existing_beta_profile": {
+        "device_id": "novation-launchpad-mini-mk3",
+        "enabled": true,
+        "protocol_candidate": "RGB palette",
+        "commands": {
+          "mode_sysex_prefix": [
+            240,
+            0,
+            32,
+            41,
+            2,
+            13,
+            14
+          ],
+          "note_status": 144,
+          "layout": "grid",
+          "palette": "rgb",
+          "colors": [
+            5,
+            13,
+            21,
+            45,
+            53,
+            9,
+            37,
+            49
+          ],
+          "dim": [
+            7,
+            15,
+            23,
+            47,
+            55,
+            11,
+            39,
+            51
+          ],
+          "off": 0,
+          "hit": 3,
+          "miss": 5,
+          "streak": 21
+        },
+        "status": "implemented_beta_hardware_untested",
+        "hardware_tested": false,
+        "model_byte": 13
+      }
+    },
+    {
+      "id": "novation-launchpad-x",
+      "model": "Launchpad X",
+      "manufacturer": "Novation",
+      "research_status": "official_partial",
+      "hardware_tested": false,
+      "runtime_enable": false,
+      "sources": [
+        {
+          "url": "https://support.novationmusic.com/hc/en-gb/articles/360009896160-Launchpad-LED-feedback",
+          "section": "Custom mode feedback",
+          "reviewed": "2026-12-24"
+        }
+      ],
+      "commands": {},
+      "open_questions": [
+        "Verify model-specific input, output port, LED addressing and restore behavior."
+      ],
+      "findings": [
+        "Factory custom templates support matching note feedback on MIDI port. Programmer mode protocol needs separate reference."
+      ],
+      "existing_beta_profile": {
+        "device_id": "novation-launchpad-x",
+        "enabled": true,
+        "protocol_candidate": "RGB palette",
+        "commands": {
+          "mode_sysex_prefix": [
+            240,
+            0,
+            32,
+            41,
+            2,
+            12,
+            14
+          ],
+          "note_status": 144,
+          "layout": "grid",
+          "palette": "rgb",
+          "colors": [
+            5,
+            13,
+            21,
+            45,
+            53,
+            9,
+            37,
+            49
+          ],
+          "dim": [
+            7,
+            15,
+            23,
+            47,
+            55,
+            11,
+            39,
+            51
+          ],
+          "off": 0,
+          "hit": 3,
+          "miss": 5,
+          "streak": 21
+        },
+        "status": "implemented_beta_hardware_untested",
+        "hardware_tested": false,
+        "model_byte": 12
+      }
+    },
+    {
+      "id": "novation-launchpad-pro-mk3",
+      "model": "Launchpad Pro MK3",
+      "manufacturer": "Novation",
+      "research_status": "official_partial",
+      "hardware_tested": false,
+      "runtime_enable": false,
+      "sources": [
+        {
+          "url": "https://support.novationmusic.com/hc/en-gb/articles/360009896160-Launchpad-LED-feedback",
+          "section": "Custom mode feedback",
+          "reviewed": "2026-12-24"
+        }
+      ],
+      "commands": {},
+      "open_questions": [
+        "Verify model-specific input, output port, LED addressing and restore behavior."
+      ],
+      "findings": [
+        "Factory custom templates support matching note feedback on MIDI port. Programmer mode protocol needs separate reference."
+      ],
+      "existing_beta_profile": {
+        "device_id": "novation-launchpad-pro-mk3",
+        "enabled": true,
+        "protocol_candidate": "RGB palette",
+        "commands": {
+          "mode_sysex_prefix": [
+            240,
+            0,
+            32,
+            41,
+            2,
+            14,
+            14
+          ],
+          "note_status": 144,
+          "layout": "grid",
+          "palette": "rgb",
+          "colors": [
+            5,
+            13,
+            21,
+            45,
+            53,
+            9,
+            37,
+            49
+          ],
+          "dim": [
+            7,
+            15,
+            23,
+            47,
+            55,
+            11,
+            39,
+            51
+          ],
+          "off": 0,
+          "hit": 3,
+          "miss": 5,
+          "streak": 21
+        },
+        "status": "implemented_beta_hardware_untested",
+        "hardware_tested": false,
+        "model_byte": 14
+      }
+    },
+    {
+      "id": "novation-circuit",
+      "model": "Circuit",
+      "manufacturer": "Novation",
+      "research_status": "pending",
+      "hardware_tested": false,
+      "runtime_enable": false,
+      "sources": [],
+      "commands": {},
+      "open_questions": [
+        "Verify model-specific input, output port, LED addressing and restore behavior."
+      ]
+    },
+    {
+      "id": "novation-circuit-tracks",
+      "model": "Circuit Tracks",
+      "manufacturer": "Novation",
+      "research_status": "pending",
+      "hardware_tested": false,
+      "runtime_enable": false,
+      "sources": [],
+      "commands": {},
+      "open_questions": [
+        "Verify model-specific input, output port, LED addressing and restore behavior."
+      ]
+    },
+    {
+      "id": "novation-circuit-rhythm",
+      "model": "Circuit Rhythm",
+      "manufacturer": "Novation",
+      "research_status": "pending",
+      "hardware_tested": false,
+      "runtime_enable": false,
+      "sources": [],
+      "commands": {},
+      "open_questions": [
+        "Verify model-specific input, output port, LED addressing and restore behavior."
+      ]
+    },
+    {
+      "id": "novation-launchkey-mk2",
+      "model": "Launchkey MK2",
+      "manufacturer": "Novation",
+      "research_status": "pending",
+      "hardware_tested": false,
+      "runtime_enable": false,
+      "sources": [],
+      "commands": {},
+      "open_questions": [
+        "Verify model-specific input, output port, LED addressing and restore behavior."
+      ]
+    },
+    {
+      "id": "novation-launchkey-mk3",
+      "model": "Launchkey MK3",
+      "manufacturer": "Novation",
+      "research_status": "official_partial",
+      "hardware_tested": false,
+      "runtime_enable": false,
+      "sources": [
+        {
+          "url": "https://files.kraftmusic.com/media/ownersmanual/Novation_Launchkey_Programmers_Reference_Manual.pdf",
+          "section": "p.9",
+          "reviewed": "2026-12-24"
+        },
+        {
+          "url": "https://support.novationmusic.com/hc/en-gb/articles/17547942966418-Launchkey-MK3-and-FLkey-1-2-Additional-Settings",
+          "section": "Firmware 1.2 external feedback",
+          "reviewed": "2026-12-24"
+        }
+      ],
+      "commands": {
+        "drum_mode": [
+          191,
+          3,
+          1
+        ],
+        "session_mode": [
+          191,
+          3,
+          2
+        ]
+      },
+      "open_questions": [
+        "Verify model-specific input, output port, LED addressing and restore behavior."
+      ],
+      "findings": [
+        "DAW pad mode select on channel 16 CC3; drum 1, session 2. Restore previous mode rather than assume.",
+        "External feedback can light mapped pads on incoming MIDI; not proof of arbitrary color control."
+      ]
+    },
+    {
+      "id": "novation-launchkey-mk4",
+      "model": "Launchkey MK4",
+      "manufacturer": "Novation",
+      "research_status": "official_partial",
+      "hardware_tested": false,
+      "runtime_enable": false,
+      "sources": [
+        {
+          "url": "https://fael-downloads-prod.focusrite.com/customer/prod/downloads/launchkey_mk4_programmer_s_reference_guide_v1_en.pdf",
+          "section": "pp.5,23",
+          "reviewed": "2026-12-24"
+        }
+      ],
+      "commands": {
+        "sysex_header": [
+          240,
+          0,
+          32,
+          41,
+          2,
+          20
+        ]
+      },
+      "open_questions": [
+        "Verify model-specific input, output port, LED addressing and restore behavior."
+      ],
+      "findings": [
+        "DAW port is legitimate for DAW control; separate MIDI port for performance. External feedback setting is nonvolatile; do not change automatically."
+      ]
+    },
+    {
+      "id": "novation-flkey-mini",
+      "model": "FLkey Mini",
+      "manufacturer": "Novation",
+      "research_status": "official_partial",
+      "hardware_tested": false,
+      "runtime_enable": false,
+      "sources": [
+        {
+          "url": "https://support.novationmusic.com/hc/en-gb/articles/17547353724178-Launchkey-Mini-MK3-and-FLkey-Mini-1-2-Settings-Page",
+          "section": "Firmware 1.2 external feedback",
+          "reviewed": "2026-12-24"
+        }
+      ],
+      "commands": {},
+      "open_questions": [
+        "Verify model-specific input, output port, LED addressing and restore behavior."
+      ],
+      "findings": [
+        "External feedback can light mapped pads on incoming MIDI; not proof of arbitrary color control."
+      ]
+    },
+    {
+      "id": "novation-flkey-37",
+      "model": "FLkey 37",
+      "manufacturer": "Novation",
+      "research_status": "official_partial",
+      "hardware_tested": false,
+      "runtime_enable": false,
+      "sources": [
+        {
+          "url": "https://support.novationmusic.com/hc/en-gb/articles/17547942966418-Launchkey-MK3-and-FLkey-1-2-Additional-Settings",
+          "section": "Firmware 1.2 external feedback",
+          "reviewed": "2026-12-24"
+        }
+      ],
+      "commands": {},
+      "open_questions": [
+        "Verify model-specific input, output port, LED addressing and restore behavior."
+      ],
+      "findings": [
+        "External feedback can light mapped pads on incoming MIDI; not proof of arbitrary color control."
+      ]
+    },
+    {
+      "id": "akai-mpd218",
+      "model": "MPD218",
+      "manufacturer": "Akai",
+      "research_status": "pending",
+      "hardware_tested": false,
+      "runtime_enable": false,
+      "sources": [],
+      "commands": {},
+      "open_questions": [
+        "Verify model-specific input, output port, LED addressing and restore behavior."
+      ]
+    },
+    {
+      "id": "akai-mpd226",
+      "model": "MPD226",
+      "manufacturer": "Akai",
+      "research_status": "pending",
+      "hardware_tested": false,
+      "runtime_enable": false,
+      "sources": [],
+      "commands": {},
+      "open_questions": [
+        "Verify model-specific input, output port, LED addressing and restore behavior."
+      ]
+    },
+    {
+      "id": "akai-mpd232",
+      "model": "MPD232",
+      "manufacturer": "Akai",
+      "research_status": "pending",
+      "hardware_tested": false,
+      "runtime_enable": false,
+      "sources": [],
+      "commands": {},
+      "open_questions": [
+        "Verify model-specific input, output port, LED addressing and restore behavior."
+      ]
+    },
+    {
+      "id": "akai-mpk-mini-mk2",
+      "model": "MPK Mini MK2",
+      "manufacturer": "Akai",
+      "research_status": "pending",
+      "hardware_tested": false,
+      "runtime_enable": false,
+      "sources": [],
+      "commands": {},
+      "open_questions": [
+        "Verify model-specific input, output port, LED addressing and restore behavior."
+      ]
+    },
+    {
+      "id": "akai-mpk-mini-mk3",
+      "model": "MPK Mini MK3",
+      "manufacturer": "Akai",
+      "research_status": "pending",
+      "hardware_tested": false,
+      "runtime_enable": false,
+      "sources": [],
+      "commands": {},
+      "open_questions": [
+        "Verify model-specific input, output port, LED addressing and restore behavior."
+      ]
+    },
+    {
+      "id": "akai-apc-mini",
+      "model": "APC Mini",
+      "manufacturer": "Akai",
+      "research_status": "community_partial",
+      "hardware_tested": false,
+      "runtime_enable": false,
+      "sources": [
+        {
+          "url": "https://github.com/TomasHubelbauer/akai-apc-mini",
+          "section": "Grid Buttons",
+          "reviewed": "2026-12-24"
+        }
+      ],
+      "commands": {
+        "grid_notes": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          38,
+          39,
+          40,
+          41,
+          42,
+          43,
+          44,
+          45,
+          46,
+          47,
+          48,
+          49,
+          50,
+          51,
+          52,
+          53,
+          54,
+          55,
+          56,
+          57,
+          58,
+          59,
+          60,
+          61,
+          62,
+          63
+        ]
+      },
+      "open_questions": [
+        "Verify model-specific input, output port, LED addressing and restore behavior."
+      ],
+      "findings": [
+        "Grid notes 0–63, bottom row first. LED palette not verified."
+      ]
+    },
+    {
+      "id": "akai-apc-mini-mk2",
+      "model": "APC Mini MK2",
+      "manufacturer": "Akai",
+      "research_status": "official_partial",
+      "hardware_tested": false,
+      "runtime_enable": false,
+      "sources": [
+        {
+          "url": "https://cdn.inmusicbrands.com/akai/attachments/APC%20mini%20mk2%20-%20Communication%20Protocol%20-%20v1.0.pdf",
+          "section": "p.1,15; v1.0",
+          "reviewed": "2026-12-24"
+        }
+      ],
+      "commands": {
+        "example_solid_red": [
+          150,
+          0,
+          5
+        ]
+      },
+      "open_questions": [
+        "Verify model-specific input, output port, LED addressing and restore behavior."
+      ],
+      "findings": [
+        "Port 0; solid red example uses velocity 5, not 72. Full palette still to extract."
+      ],
+      "existing_beta_profile": {
+        "device_id": "akai-apc-mini-mk2",
+        "enabled": true,
+        "status": "implemented_beta_hardware_untested",
+        "hardware_tested": false,
+        "protocol_candidate": "RGB palette",
+        "commands": {
+          "note_status": 150,
+          "layout": "apc",
+          "palette": "rgb",
+          "colors": [
+            5,
+            5,
+            5,
+            5,
+            5,
+            5,
+            5,
+            5
+          ],
+          "dim": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "off": 0,
+          "hit": 21,
+          "miss": 5,
+          "streak": 9
+        },
+        "source_url": "https://cdn.inmusicbrands.com/akai/attachments/APC%20mini%20mk2%20-%20Communication%20Protocol%20-%20v1.0.pdf"
+      }
+    },
+    {
+      "id": "akai-mpc-one",
+      "model": "MPC One",
+      "manufacturer": "Akai",
+      "research_status": "partial",
+      "hardware_tested": false,
+      "runtime_enable": false,
+      "sources": [
+        "https://github.com/inmusic-software/mpc-sdk",
+        "https://github.com/inmusic-software/mpc-remote-screen-sdk",
+        "https://support.akaipro.com/en/support/solutions/articles/69000868287-akai-pro-mpc-series-connecting-the-mpc-to-external-gear"
+      ],
+      "commands": {
+        "input": "USB control-surface MIDI; controller mode required except Studio MK2",
+        "led": "SDK documents per-model control-surface messages; exact bytes not extracted",
+        "screen": "Remote Screen SDK candidate; confirm model availability"
+      },
+      "open_questions": [
+        "Extract exact model-specific pad input and LED bytes; verify ports, firmware, restoration and physical behavior."
+      ]
+    },
+    {
+      "id": "akai-mpc-live",
+      "model": "MPC Live",
+      "manufacturer": "Akai",
+      "research_status": "partial",
+      "hardware_tested": false,
+      "runtime_enable": false,
+      "sources": [
+        "https://github.com/inmusic-software/mpc-sdk",
+        "https://github.com/inmusic-software/mpc-remote-screen-sdk",
+        "https://support.akaipro.com/en/support/solutions/articles/69000868287-akai-pro-mpc-series-connecting-the-mpc-to-external-gear",
+        "https://github.com/TheKikGen/MPC-LiveXplore/wiki/MPC-internal-controller---Midi-aspects"
+      ],
+      "commands": {
+        "input": "USB control-surface MIDI; controller mode required except Studio MK2",
+        "led": "SDK documents per-model control-surface messages; exact bytes not extracted",
+        "screen": "Remote Screen SDK candidate; confirm model availability",
+        "internal_ports": {
+          "MPC Public": "pad color SysEx",
+          "MPC Private": "pad presses and button LEDs"
+        },
+        "identity_request_hex": "F0 7E 00 06 01 F7",
+        "identity_reply_model_hex": "3B"
+      },
+      "open_questions": [
+        "Extract exact model-specific pad input and LED bytes; verify ports, firmware, restoration and physical behavior."
+      ]
+    },
+    {
+      "id": "akai-mpc-live-ii",
+      "model": "MPC Live II",
+      "manufacturer": "Akai",
+      "research_status": "partial",
+      "hardware_tested": false,
+      "runtime_enable": false,
+      "sources": [
+        "https://github.com/inmusic-software/mpc-sdk",
+        "https://github.com/inmusic-software/mpc-remote-screen-sdk",
+        "https://support.akaipro.com/en/support/solutions/articles/69000868287-akai-pro-mpc-series-connecting-the-mpc-to-external-gear"
+      ],
+      "commands": {
+        "input": "USB control-surface MIDI; controller mode required except Studio MK2",
+        "led": "SDK documents per-model control-surface messages; exact bytes not extracted",
+        "screen": "Remote Screen SDK candidate; confirm model availability"
+      },
+      "open_questions": [
+        "Extract exact model-specific pad input and LED bytes; verify ports, firmware, restoration and physical behavior."
+      ]
+    },
+    {
+      "id": "arturia-beatstep",
+      "model": "BeatStep",
+      "manufacturer": "Arturia",
+      "research_status": "pending",
+      "hardware_tested": false,
+      "runtime_enable": false,
+      "sources": [],
+      "commands": {},
+      "open_questions": [
+        "Verify model-specific input, output port, LED addressing and restore behavior."
+      ]
+    },
+    {
+      "id": "arturia-beatstep-pro",
+      "model": "BeatStep Pro",
+      "manufacturer": "Arturia",
+      "research_status": "pending",
+      "hardware_tested": false,
+      "runtime_enable": false,
+      "sources": [],
+      "commands": {},
+      "open_questions": [
+        "Verify model-specific input, output port, LED addressing and restore behavior."
+      ]
+    },
+    {
+      "id": "arturia-keystep",
+      "model": "KeyStep",
+      "manufacturer": "Arturia",
+      "research_status": "pending",
+      "hardware_tested": false,
+      "runtime_enable": false,
+      "sources": [],
+      "commands": {},
+      "open_questions": [
+        "Verify model-specific input, output port, LED addressing and restore behavior."
+      ]
+    },
+    {
+      "id": "arturia-keystep-37",
+      "model": "KeyStep 37",
+      "manufacturer": "Arturia",
+      "research_status": "pending",
+      "hardware_tested": false,
+      "runtime_enable": false,
+      "sources": [],
+      "commands": {},
+      "open_questions": [
+        "Verify model-specific input, output port, LED addressing and restore behavior."
+      ]
+    },
+    {
+      "id": "arturia-keystep-pro",
+      "model": "KeyStep Pro",
+      "manufacturer": "Arturia",
+      "research_status": "pending",
+      "hardware_tested": false,
+      "runtime_enable": false,
+      "sources": [],
+      "commands": {},
+      "open_questions": [
+        "Verify model-specific input, output port, LED addressing and restore behavior."
+      ]
+    },
+    {
+      "id": "arturia-minilab-mkii",
+      "model": "MiniLab MKII",
+      "manufacturer": "Arturia",
+      "research_status": "pending",
+      "hardware_tested": false,
+      "runtime_enable": false,
+      "sources": [],
+      "commands": {},
+      "open_questions": [
+        "Verify model-specific input, output port, LED addressing and restore behavior."
+      ]
+    },
+    {
+      "id": "arturia-minilab-3",
+      "model": "MiniLab 3",
+      "manufacturer": "Arturia",
+      "research_status": "pending",
+      "hardware_tested": false,
+      "runtime_enable": false,
+      "sources": [],
+      "commands": {},
+      "open_questions": [
+        "Verify model-specific input, output port, LED addressing and restore behavior."
+      ]
+    },
+    {
+      "id": "arturia-keylab-essential",
+      "model": "KeyLab Essential",
+      "manufacturer": "Arturia",
+      "research_status": "pending",
+      "hardware_tested": false,
+      "runtime_enable": false,
+      "sources": [],
+      "commands": {},
+      "open_questions": [
+        "Verify model-specific input, output port, LED addressing and restore behavior."
+      ]
+    },
+    {
+      "id": "arturia-keylab-mkii",
+      "model": "KeyLab MKII",
+      "manufacturer": "Arturia",
+      "research_status": "pending",
+      "hardware_tested": false,
+      "runtime_enable": false,
+      "sources": [],
+      "commands": {},
+      "open_questions": [
+        "Verify model-specific input, output port, LED addressing and restore behavior."
+      ]
+    },
+    {
+      "id": "elektron-digitakt",
+      "model": "Digitakt",
+      "manufacturer": "Elektron",
+      "research_status": "pending",
+      "hardware_tested": false,
+      "runtime_enable": false,
+      "sources": [],
+      "commands": {},
+      "open_questions": [
+        "Verify model-specific input, output port, LED addressing and restore behavior."
+      ]
+    },
+    {
+      "id": "elektron-digitakt-ii",
+      "model": "Digitakt II",
+      "manufacturer": "Elektron",
+      "research_status": "pending",
+      "hardware_tested": false,
+      "runtime_enable": false,
+      "sources": [],
+      "commands": {},
+      "open_questions": [
+        "Verify model-specific input, output port, LED addressing and restore behavior."
+      ]
+    },
+    {
+      "id": "elektron-digitone",
+      "model": "Digitone",
+      "manufacturer": "Elektron",
+      "research_status": "pending",
+      "hardware_tested": false,
+      "runtime_enable": false,
+      "sources": [],
+      "commands": {},
+      "open_questions": [
+        "Verify model-specific input, output port, LED addressing and restore behavior."
+      ]
+    },
+    {
+      "id": "elektron-digitone-ii",
+      "model": "Digitone II",
+      "manufacturer": "Elektron",
+      "research_status": "pending",
+      "hardware_tested": false,
+      "runtime_enable": false,
+      "sources": [],
+      "commands": {},
+      "open_questions": [
+        "Verify model-specific input, output port, LED addressing and restore behavior."
+      ]
+    },
+    {
+      "id": "elektron-syntakt",
+      "model": "Syntakt",
+      "manufacturer": "Elektron",
+      "research_status": "pending",
+      "hardware_tested": false,
+      "runtime_enable": false,
+      "sources": [],
+      "commands": {},
+      "open_questions": [
+        "Verify model-specific input, output port, LED addressing and restore behavior."
+      ]
+    },
+    {
+      "id": "elektron-model-samples",
+      "model": "Model:Samples",
+      "manufacturer": "Elektron",
+      "research_status": "pending",
+      "hardware_tested": false,
+      "runtime_enable": false,
+      "sources": [],
+      "commands": {},
+      "open_questions": [
+        "Verify model-specific input, output port, LED addressing and restore behavior."
+      ]
+    },
+    {
+      "id": "elektron-model-cycles",
+      "model": "Model:Cycles",
+      "manufacturer": "Elektron",
+      "research_status": "pending",
+      "hardware_tested": false,
+      "runtime_enable": false,
+      "sources": [],
+      "commands": {},
+      "open_questions": [
+        "Verify model-specific input, output port, LED addressing and restore behavior."
+      ]
+    },
+    {
+      "id": "elektron-octatrack-mki",
+      "model": "Octatrack MKI",
+      "manufacturer": "Elektron",
+      "research_status": "pending",
+      "hardware_tested": false,
+      "runtime_enable": false,
+      "sources": [],
+      "commands": {},
+      "open_questions": [
+        "Verify model-specific input, output port, LED addressing and restore behavior."
+      ]
+    },
+    {
+      "id": "elektron-octatrack-mkii",
+      "model": "Octatrack MKII",
+      "manufacturer": "Elektron",
+      "research_status": "pending",
+      "hardware_tested": false,
+      "runtime_enable": false,
+      "sources": [],
+      "commands": {},
+      "open_questions": [
+        "Verify model-specific input, output port, LED addressing and restore behavior."
+      ]
+    },
+    {
+      "id": "elektron-analog-rytm-mki",
+      "model": "Analog Rytm MKI",
+      "manufacturer": "Elektron",
+      "research_status": "pending",
+      "hardware_tested": false,
+      "runtime_enable": false,
+      "sources": [],
+      "commands": {},
+      "open_questions": [
+        "Verify model-specific input, output port, LED addressing and restore behavior."
+      ]
+    },
+    {
+      "id": "elektron-analog-rytm-mkii",
+      "model": "Analog Rytm MKII",
+      "manufacturer": "Elektron",
+      "research_status": "pending",
+      "hardware_tested": false,
+      "runtime_enable": false,
+      "sources": [],
+      "commands": {},
+      "open_questions": [
+        "Verify model-specific input, output port, LED addressing and restore behavior."
+      ]
+    },
+    {
+      "id": "native-instruments-maschine-mk2",
+      "model": "Maschine MK2",
+      "manufacturer": "Native Instruments",
+      "research_status": "pending",
+      "hardware_tested": false,
+      "runtime_enable": false,
+      "sources": [],
+      "commands": {},
+      "open_questions": [
+        "Verify model-specific input, output port, LED addressing and restore behavior."
+      ]
+    },
+    {
+      "id": "native-instruments-maschine-mk3",
+      "model": "Maschine MK3",
+      "manufacturer": "Native Instruments",
+      "research_status": "pending",
+      "hardware_tested": false,
+      "runtime_enable": false,
+      "sources": [],
+      "commands": {},
+      "open_questions": [
+        "Verify model-specific input, output port, LED addressing and restore behavior."
+      ]
+    },
+    {
+      "id": "native-instruments-maschine-mikro-mk3",
+      "model": "Maschine Mikro MK3",
+      "manufacturer": "Native Instruments",
+      "research_status": "pending",
+      "hardware_tested": false,
+      "runtime_enable": false,
+      "sources": [],
+      "commands": {},
+      "open_questions": [
+        "Verify model-specific input, output port, LED addressing and restore behavior."
+      ]
+    },
+    {
+      "id": "native-instruments-komplete-kontrol-a-series",
+      "model": "Komplete Kontrol A-Series",
+      "manufacturer": "Native Instruments",
+      "research_status": "pending",
+      "hardware_tested": false,
+      "runtime_enable": false,
+      "sources": [],
+      "commands": {},
+      "open_questions": [
+        "Verify model-specific input, output port, LED addressing and restore behavior."
+      ]
+    },
+    {
+      "id": "native-instruments-komplete-kontrol-s-series",
+      "model": "Komplete Kontrol S-Series",
+      "manufacturer": "Native Instruments",
+      "research_status": "pending",
+      "hardware_tested": false,
+      "runtime_enable": false,
+      "sources": [],
+      "commands": {},
+      "open_questions": [
+        "Verify model-specific input, output port, LED addressing and restore behavior."
+      ]
+    },
+    {
+      "id": "korg-nanopad",
+      "model": "nanoPAD",
+      "manufacturer": "Korg",
+      "research_status": "partial",
+      "hardware_tested": false,
+      "runtime_enable": false,
+      "sources": [
+        "https://www.npmjs.com/package/@clinth/midicontrol-nanopad",
+        "https://www.bome.com/forums/3/10774/midi-translator-and-korg-nanopad2/"
+      ],
+      "commands": {
+        "pads": 12,
+        "input": "scene-dependent MIDI; use note assignments",
+        "led": "no confirmed individually illuminated pads",
+        "scene_read": "third-party driver supports SysEx scene read; bytes not extracted",
+        "setup_sv": "Välj en scen med Note-mappning. Stäng av ROLL och FLAM."
+      },
+      "open_questions": [
+        "Verify official original manual and exact scene SysEx."
+      ]
+    },
+    {
+      "id": "korg-nanopad2",
+      "model": "nanoPAD2",
+      "manufacturer": "Korg",
+      "research_status": "partial",
+      "hardware_tested": false,
+      "runtime_enable": false,
+      "sources": [
+        "https://cdn.korg.com/us/support/download/files/01d94a395b4aa2ad42b4879d30ca75dd.pdf",
+        "https://www.korg.com/se/products/computergear/nanopad2/",
+        "https://www.bome.com/forums/3/10774/midi-translator-and-korg-nanopad2/"
+      ],
+      "commands": {
+        "pads": 16,
+        "scenes": 4,
+        "note_on": "9n note velocity 1–127",
+        "channel": "1–16",
+        "note_receive": false,
+        "cc_receive": "native mode only",
+        "led": "no confirmed individually illuminated pads; no note reception in official chart",
+        "setup_sv": "Välj en scen med Note-mappning i KORG KONTROL Editor. Stäng av GATE ARP och TOUCH SCALE för vanlig padinmatning."
+      },
+      "open_questions": [
+        "Capture release messages and verify scene indicator control separately."
+      ]
+    },
+    {
+      "id": "korg-padkontrol",
+      "model": "padKONTROL",
+      "manufacturer": "Korg",
+      "research_status": "pending",
+      "hardware_tested": false,
+      "runtime_enable": false,
+      "sources": [],
+      "commands": {},
+      "open_questions": [
+        "Verify model-specific input, output port, LED addressing and restore behavior."
+      ]
+    },
+    {
+      "id": "korg-microkey",
+      "model": "microKEY",
+      "manufacturer": "Korg",
+      "research_status": "pending",
+      "hardware_tested": false,
+      "runtime_enable": false,
+      "sources": [],
+      "commands": {},
+      "open_questions": [
+        "Verify model-specific input, output port, LED addressing and restore behavior."
+      ]
+    },
+    {
+      "id": "korg-microkey2",
+      "model": "microKEY2",
+      "manufacturer": "Korg",
+      "research_status": "pending",
+      "hardware_tested": false,
+      "runtime_enable": false,
+      "sources": [],
+      "commands": {},
+      "open_questions": [
+        "Verify model-specific input, output port, LED addressing and restore behavior."
+      ]
+    },
+    {
+      "id": "roland-spd-sx",
+      "model": "SPD-SX",
+      "manufacturer": "Roland",
+      "research_status": "pending",
+      "hardware_tested": false,
+      "runtime_enable": false,
+      "sources": [],
+      "commands": {},
+      "open_questions": [
+        "Verify model-specific input, output port, LED addressing and restore behavior."
+      ]
+    },
+    {
+      "id": "roland-spd-sx-pro",
+      "model": "SPD-SX PRO",
+      "manufacturer": "Roland",
+      "research_status": "pending",
+      "hardware_tested": false,
+      "runtime_enable": false,
+      "sources": [],
+      "commands": {},
+      "open_questions": [
+        "Verify model-specific input, output port, LED addressing and restore behavior."
+      ]
+    },
+    {
+      "id": "roland-td-17",
+      "model": "TD-17",
+      "manufacturer": "Roland",
+      "research_status": "pending",
+      "hardware_tested": false,
+      "runtime_enable": false,
+      "sources": [],
+      "commands": {},
+      "open_questions": [
+        "Verify model-specific input, output port, LED addressing and restore behavior."
+      ]
+    },
+    {
+      "id": "roland-td-27",
+      "model": "TD-27",
+      "manufacturer": "Roland",
+      "research_status": "pending",
+      "hardware_tested": false,
+      "runtime_enable": false,
+      "sources": [],
+      "commands": {},
+      "open_questions": [
+        "Verify model-specific input, output port, LED addressing and restore behavior."
+      ]
+    },
+    {
+      "id": "roland-td-50x",
+      "model": "TD-50X",
+      "manufacturer": "Roland",
+      "research_status": "pending",
+      "hardware_tested": false,
+      "runtime_enable": false,
+      "sources": [],
+      "commands": {},
+      "open_questions": [
+        "Verify model-specific input, output port, LED addressing and restore behavior."
+      ]
+    },
+    {
+      "id": "alesis-nitro-mesh",
+      "model": "Nitro Mesh",
+      "manufacturer": "Alesis",
+      "research_status": "pending",
+      "hardware_tested": false,
+      "runtime_enable": false,
+      "sources": [],
+      "commands": {},
+      "open_questions": [
+        "Verify model-specific input, output port, LED addressing and restore behavior."
+      ]
+    },
+    {
+      "id": "alesis-nitro-max",
+      "model": "Nitro Max",
+      "manufacturer": "Alesis",
+      "research_status": "pending",
+      "hardware_tested": false,
+      "runtime_enable": false,
+      "sources": [],
+      "commands": {},
+      "open_questions": [
+        "Verify model-specific input, output port, LED addressing and restore behavior."
+      ]
+    },
+    {
+      "id": "alesis-strike-pro-se",
+      "model": "Strike Pro SE",
+      "manufacturer": "Alesis",
+      "research_status": "pending",
+      "hardware_tested": false,
+      "runtime_enable": false,
+      "sources": [],
+      "commands": {},
+      "open_questions": [
+        "Verify model-specific input, output port, LED addressing and restore behavior."
+      ]
+    },
+    {
+      "id": "alesis-samplepad-pro",
+      "model": "SamplePad Pro",
+      "manufacturer": "Alesis",
+      "research_status": "pending",
+      "hardware_tested": false,
+      "runtime_enable": false,
+      "sources": [],
+      "commands": {},
+      "open_questions": [
+        "Verify model-specific input, output port, LED addressing and restore behavior."
+      ]
+    },
+    {
+      "id": "yamaha-dtx402",
+      "model": "DTX402",
+      "manufacturer": "Yamaha",
+      "research_status": "pending",
+      "hardware_tested": false,
+      "runtime_enable": false,
+      "sources": [],
+      "commands": {},
+      "open_questions": [
+        "Verify model-specific input, output port, LED addressing and restore behavior."
+      ]
+    },
+    {
+      "id": "yamaha-dtx6",
+      "model": "DTX6",
+      "manufacturer": "Yamaha",
+      "research_status": "pending",
+      "hardware_tested": false,
+      "runtime_enable": false,
+      "sources": [],
+      "commands": {},
+      "open_questions": [
+        "Verify model-specific input, output port, LED addressing and restore behavior."
+      ]
+    },
+    {
+      "id": "yamaha-dtx8",
+      "model": "DTX8",
+      "manufacturer": "Yamaha",
+      "research_status": "pending",
+      "hardware_tested": false,
+      "runtime_enable": false,
+      "sources": [],
+      "commands": {},
+      "open_questions": [
+        "Verify model-specific input, output port, LED addressing and restore behavior."
+      ]
+    },
+    {
+      "id": "yamaha-dtx10",
+      "model": "DTX10",
+      "manufacturer": "Yamaha",
+      "research_status": "pending",
+      "hardware_tested": false,
+      "runtime_enable": false,
+      "sources": [],
+      "commands": {},
+      "open_questions": [
+        "Verify model-specific input, output port, LED addressing and restore behavior."
+      ]
+    },
+    {
+      "id": "ableton-push",
+      "model": "Push",
+      "manufacturer": "Ableton",
+      "research_status": "pending",
+      "hardware_tested": false,
+      "runtime_enable": false,
+      "sources": [],
+      "commands": {},
+      "open_questions": [
+        "Verify model-specific input, output port, LED addressing and restore behavior."
+      ]
+    },
+    {
+      "id": "ableton-push-2",
+      "model": "Push 2",
+      "manufacturer": "Ableton",
+      "research_status": "official_partial",
+      "hardware_tested": false,
+      "runtime_enable": false,
+      "sources": [
+        {
+          "url": "https://github.com/Ableton/push-interface/blob/main/doc/AbletonPush2MIDIDisplayInterface.asc",
+          "section": "1.1–1.2",
+          "reviewed": "2026-12-24"
+        }
+      ],
+      "commands": {},
+      "open_questions": [
+        "Verify model-specific input, output port, LED addressing and restore behavior."
+      ],
+      "findings": [
+        "Official MIDI and display interfaces documented. Extract pad map and palette before enabling."
+      ],
+      "existing_beta_profile": {
+        "device_id": "ableton-push-2",
+        "enabled": false,
+        "status": "pending_palette_verification",
+        "hardware_tested": false,
+        "protocol_candidate": "RGB palette",
+        "commands": {
+          "note_status": 144,
+          "layout": "push",
+          "palette": "rgb",
+          "colors": [
+            5,
+            13,
+            21,
+            45,
+            53,
+            9,
+            37,
+            49
+          ],
+          "dim": [
+            7,
+            15,
+            23,
+            47,
+            55,
+            11,
+            39,
+            51
+          ],
+          "off": 0,
+          "hit": 3,
+          "miss": 5,
+          "streak": 21
+        },
+        "source_url": "https://github.com/Ableton/push-interface/blob/main/doc/AbletonPush2MIDIDisplayInterface.asc"
+      }
+    },
+    {
+      "id": "ableton-push-3",
+      "model": "Push 3",
+      "manufacturer": "Ableton",
+      "research_status": "pending",
+      "hardware_tested": false,
+      "runtime_enable": false,
+      "sources": [],
+      "commands": {},
+      "open_questions": [
+        "Verify model-specific input, output port, LED addressing and restore behavior."
+      ]
+    },
+    {
+      "id": "presonus-atom",
+      "model": "ATOM",
+      "manufacturer": "PreSonus",
+      "research_status": "pending",
+      "hardware_tested": false,
+      "runtime_enable": false,
+      "sources": [],
+      "commands": {},
+      "open_questions": [
+        "Verify model-specific input, output port, LED addressing and restore behavior."
+      ]
+    },
+    {
+      "id": "presonus-atom-sq",
+      "model": "ATOM SQ",
+      "manufacturer": "PreSonus",
+      "research_status": "pending",
+      "hardware_tested": false,
+      "runtime_enable": false,
+      "sources": [],
+      "commands": {},
+      "open_questions": [
+        "Verify model-specific input, output port, LED addressing and restore behavior."
+      ]
+    },
+    {
+      "id": "m-audio-oxygen",
+      "model": "Oxygen",
+      "manufacturer": "M-Audio",
+      "research_status": "pending",
+      "hardware_tested": false,
+      "runtime_enable": false,
+      "sources": [],
+      "commands": {},
+      "open_questions": [
+        "Verify model-specific input, output port, LED addressing and restore behavior."
+      ]
+    },
+    {
+      "id": "m-audio-oxygen-pro",
+      "model": "Oxygen Pro",
+      "manufacturer": "M-Audio",
+      "research_status": "pending",
+      "hardware_tested": false,
+      "runtime_enable": false,
+      "sources": [],
+      "commands": {},
+      "open_questions": [
+        "Verify model-specific input, output port, LED addressing and restore behavior."
+      ]
+    },
+    {
+      "id": "keith-mcmillen-quneo",
+      "model": "QuNeo",
+      "manufacturer": "Keith McMillen",
+      "research_status": "official_partial",
+      "hardware_tested": false,
+      "runtime_enable": false,
+      "sources": [
+        {
+          "url": "https://files.keithmcmillen.com/products/quneo/Manuals/QuNeo_FullManual_v2.pdf",
+          "section": "pp.11–12",
+          "reviewed": "2026-12-24"
+        }
+      ],
+      "commands": {
+        "default_drum_status": 144,
+        "default_grid_separate_status": 145,
+        "default_grid_crossfade_status": 146
+      },
+      "open_questions": [
+        "Verify model-specific input, output port, LED addressing and restore behavior."
+      ],
+      "findings": [
+        "Drum mode default channel 1 separate red/green note addresses; grid channel 2 separate colors, channel 3 crossfade. Channels configurable; local feedback overrides remote."
+      ]
+    },
+    {
+      "id": "nektar-impact-lx",
+      "model": "Impact LX+",
+      "manufacturer": "Nektar",
+      "research_status": "pending",
+      "hardware_tested": false,
+      "runtime_enable": false,
+      "sources": [],
+      "commands": {},
+      "open_questions": [
+        "Verify model-specific input, output port, LED addressing and restore behavior."
+      ]
+    },
+    {
+      "id": "nektar-aura",
+      "model": "Aura",
+      "manufacturer": "Nektar",
+      "research_status": "pending",
+      "hardware_tested": false,
+      "runtime_enable": false,
+      "sources": [],
+      "commands": {},
+      "open_questions": [
+        "Verify model-specific input, output port, LED addressing and restore behavior."
+      ]
+    },
+    {
+      "id": "novation-launch-control",
+      "model": "Launch Control",
+      "manufacturer": "Novation",
+      "research_status": "official_partial",
+      "hardware_tested": false,
+      "runtime_enable": false,
+      "sources": [
+        {
+          "url": "https://fael-downloads-prod.focusrite.com/customer/prod/s3fs-public/downloads/launch-control-programmers-reference-guide.pdf",
+          "section": "p.2",
+          "reviewed": "2026-12-24"
+        }
+      ],
+      "commands": {},
+      "open_questions": [
+        "Verify model-specific protocol."
+      ],
+      "findings": [
+        "Template-specific LED control via SysEx or matching note/CC and channel; LED state retained across templates."
+      ]
+    },
+    {
+      "id": "novation-launch-control-xl",
+      "model": "Launch Control XL",
+      "manufacturer": "Novation",
+      "research_status": "pending",
+      "hardware_tested": false,
+      "runtime_enable": false,
+      "sources": [],
+      "commands": {},
+      "open_questions": [
+        "Verify model-specific protocol."
+      ]
+    },
+    {
+      "id": "novation-launchkey-mini-mk3",
+      "model": "Launchkey Mini MK3",
+      "manufacturer": "Novation",
+      "research_status": "official_partial",
+      "hardware_tested": false,
+      "runtime_enable": false,
+      "sources": [
+        {
+          "url": "https://support.novationmusic.com/hc/en-gb/articles/17547353724178-Launchkey-Mini-MK3-and-FLkey-Mini-1-2-Settings-Page",
+          "section": "Firmware 1.2 external feedback",
+          "reviewed": "2026-12-24"
+        },
+        {
+          "url": "https://github.com/giezu/LaunchkeyMiniMK3",
+          "section": "Program usage",
+          "reviewed": "2026-12-24"
+        }
+      ],
+      "commands": {},
+      "open_questions": [
+        "Verify model-specific protocol."
+      ],
+      "findings": [
+        "External feedback can light mapped pads on incoming MIDI; not proof of arbitrary color control.",
+        "Community example uses second MIDI port for DAW mode and supports flashing/pulsing colors."
+      ]
+    },
+    {
+      "id": "novation-launchkey-mini-mk4",
+      "model": "Launchkey Mini MK4",
+      "manufacturer": "Novation",
+      "research_status": "official_partial",
+      "hardware_tested": false,
+      "runtime_enable": false,
+      "sources": [
+        {
+          "url": "https://fael-downloads-prod.focusrite.com/customer/prod/downloads/launchkey_mk4_programmer_s_reference_guide_v1_en.pdf",
+          "section": "p.5",
+          "reviewed": "2026-12-24"
+        }
+      ],
+      "commands": {
+        "sysex_header": [
+          240,
+          0,
+          32,
+          41,
+          2,
+          19
+        ]
+      },
+      "open_questions": [
+        "Verify model-specific protocol."
+      ],
+      "findings": [
+        "Mini has a distinct SysEx header."
+      ]
+    },
+    {
+      "id": "akai-mpc-touch",
+      "model": "MPC Touch",
+      "manufacturer": "Akai",
+      "research_status": "partial",
+      "hardware_tested": false,
+      "runtime_enable": false,
+      "sources": [
+        "https://cdn.inmusicbrands.com/akai/mpc-touch/MpcSoftwareManual.pdf_8f294c9386a3c4c402eecfb29b9800cf.pdf"
+      ],
+      "commands": {
+        "input": "MPC software MIDI Control Mode; independent raw interface pending",
+        "led": "unverified"
+      },
+      "open_questions": [
+        "Extract exact model-specific pad input and LED bytes; verify ports, firmware, restoration and physical behavior."
+      ]
+    },
+    {
+      "id": "akai-lpd8-mk2",
+      "model": "LPD8 MK2",
+      "manufacturer": "Akai",
+      "research_status": "pending",
+      "hardware_tested": false,
+      "runtime_enable": false,
+      "sources": [],
+      "commands": {},
+      "open_questions": [
+        "Verify model-specific protocol."
+      ]
+    },
+    {
+      "id": "akai-apc40-mk2",
+      "model": "APC40 MK2",
+      "manufacturer": "Akai",
+      "research_status": "pending",
+      "hardware_tested": false,
+      "runtime_enable": false,
+      "sources": [],
+      "commands": {},
+      "open_questions": [
+        "Verify model-specific protocol."
+      ]
+    },
+    {
+      "id": "arturia-keylab-mk3",
+      "model": "KeyLab MK3",
+      "manufacturer": "Arturia",
+      "research_status": "pending",
+      "hardware_tested": false,
+      "runtime_enable": false,
+      "sources": [],
+      "commands": {},
+      "open_questions": [
+        "Verify model-specific protocol."
+      ]
+    },
+    {
+      "id": "roli-lightpad-block",
+      "model": "Lightpad Block",
+      "manufacturer": "ROLI",
+      "research_status": "pending",
+      "hardware_tested": false,
+      "runtime_enable": false,
+      "sources": [],
+      "commands": {},
+      "open_questions": [
+        "Verify model-specific protocol."
+      ]
+    },
+    {
+      "id": "roger-linn-linnstrument",
+      "model": "LinnStrument",
+      "manufacturer": "Roger Linn Design",
+      "research_status": "pending",
+      "hardware_tested": false,
+      "runtime_enable": false,
+      "sources": [],
+      "commands": {},
+      "open_questions": [
+        "Verify model-specific protocol."
+      ]
+    },
+    {
+      "id": "akai-mpc-one-plus",
+      "model": "MPC One+",
+      "manufacturer": "Akai",
+      "hardware_tested": false,
+      "runtime_enable": false,
+      "research_status": "partial",
+      "sources": [
+        "https://github.com/inmusic-software/mpc-sdk",
+        "https://github.com/inmusic-software/mpc-remote-screen-sdk",
+        "https://support.akaipro.com/en/support/solutions/articles/69000868287-akai-pro-mpc-series-connecting-the-mpc-to-external-gear"
+      ],
+      "commands": {
+        "input": "USB control-surface MIDI; controller mode required except Studio MK2",
+        "led": "SDK documents per-model control-surface messages; exact bytes not extracted",
+        "screen": "Remote Screen SDK candidate; confirm model availability"
+      },
+      "open_questions": [
+        "Extract exact model-specific pad input and LED bytes; verify ports, firmware, restoration and physical behavior."
+      ]
+    },
+    {
+      "id": "akai-mpc-one-g2",
+      "model": "MPC One G2",
+      "manufacturer": "Akai",
+      "hardware_tested": false,
+      "runtime_enable": false,
+      "research_status": "partial",
+      "sources": [
+        "https://github.com/inmusic-software/mpc-sdk",
+        "https://github.com/inmusic-software/mpc-remote-screen-sdk",
+        "https://support.akaipro.com/en/support/solutions/articles/69000868287-akai-pro-mpc-series-connecting-the-mpc-to-external-gear"
+      ],
+      "commands": {
+        "input": "USB control-surface MIDI; controller mode required except Studio MK2",
+        "led": "SDK documents per-model control-surface messages; exact bytes not extracted",
+        "screen": "Remote Screen SDK candidate; confirm model availability"
+      },
+      "open_questions": [
+        "Extract exact model-specific pad input and LED bytes; verify ports, firmware, restoration and physical behavior."
+      ]
+    },
+    {
+      "id": "akai-mpc-live-iii",
+      "model": "MPC Live III",
+      "manufacturer": "Akai",
+      "hardware_tested": false,
+      "runtime_enable": false,
+      "research_status": "partial",
+      "sources": [
+        "https://github.com/inmusic-software/mpc-sdk",
+        "https://github.com/inmusic-software/mpc-remote-screen-sdk",
+        "https://support.akaipro.com/en/support/solutions/articles/69000868287-akai-pro-mpc-series-connecting-the-mpc-to-external-gear"
+      ],
+      "commands": {
+        "input": "USB control-surface MIDI; controller mode required except Studio MK2",
+        "led": "SDK documents per-model control-surface messages; exact bytes not extracted",
+        "screen": "Remote Screen SDK candidate; confirm model availability"
+      },
+      "open_questions": [
+        "Extract exact model-specific pad input and LED bytes; verify ports, firmware, restoration and physical behavior."
+      ]
+    },
+    {
+      "id": "akai-mpc-x",
+      "model": "MPC X",
+      "manufacturer": "Akai",
+      "hardware_tested": false,
+      "runtime_enable": false,
+      "research_status": "partial",
+      "sources": [
+        "https://github.com/inmusic-software/mpc-sdk",
+        "https://github.com/inmusic-software/mpc-remote-screen-sdk",
+        "https://support.akaipro.com/en/support/solutions/articles/69000868287-akai-pro-mpc-series-connecting-the-mpc-to-external-gear"
+      ],
+      "commands": {
+        "input": "USB control-surface MIDI; controller mode required except Studio MK2",
+        "led": "SDK documents per-model control-surface messages; exact bytes not extracted",
+        "screen": "Remote Screen SDK candidate; confirm model availability"
+      },
+      "open_questions": [
+        "Extract exact model-specific pad input and LED bytes; verify ports, firmware, restoration and physical behavior."
+      ]
+    },
+    {
+      "id": "akai-mpc-x-se",
+      "model": "MPC X SE",
+      "manufacturer": "Akai",
+      "hardware_tested": false,
+      "runtime_enable": false,
+      "research_status": "partial",
+      "sources": [
+        "https://github.com/inmusic-software/mpc-sdk",
+        "https://github.com/inmusic-software/mpc-remote-screen-sdk",
+        "https://support.akaipro.com/en/support/solutions/articles/69000868287-akai-pro-mpc-series-connecting-the-mpc-to-external-gear"
+      ],
+      "commands": {
+        "input": "USB control-surface MIDI; controller mode required except Studio MK2",
+        "led": "SDK documents per-model control-surface messages; exact bytes not extracted",
+        "screen": "Remote Screen SDK candidate; confirm model availability"
+      },
+      "open_questions": [
+        "Extract exact model-specific pad input and LED bytes; verify ports, firmware, restoration and physical behavior."
+      ]
+    },
+    {
+      "id": "akai-mpc-xl",
+      "model": "MPC XL",
+      "manufacturer": "Akai",
+      "hardware_tested": false,
+      "runtime_enable": false,
+      "research_status": "partial",
+      "sources": [
+        "https://github.com/inmusic-software/mpc-sdk",
+        "https://github.com/inmusic-software/mpc-remote-screen-sdk",
+        "https://support.akaipro.com/en/support/solutions/articles/69000868287-akai-pro-mpc-series-connecting-the-mpc-to-external-gear"
+      ],
+      "commands": {
+        "input": "USB control-surface MIDI; controller mode required except Studio MK2",
+        "led": "SDK documents per-model control-surface messages; exact bytes not extracted",
+        "screen": "Remote Screen SDK candidate; confirm model availability"
+      },
+      "open_questions": [
+        "Extract exact model-specific pad input and LED bytes; verify ports, firmware, restoration and physical behavior."
+      ]
+    },
+    {
+      "id": "akai-mpc-key-37",
+      "model": "MPC Key 37",
+      "manufacturer": "Akai",
+      "hardware_tested": false,
+      "runtime_enable": false,
+      "research_status": "partial",
+      "sources": [
+        "https://github.com/inmusic-software/mpc-sdk",
+        "https://github.com/inmusic-software/mpc-remote-screen-sdk",
+        "https://support.akaipro.com/en/support/solutions/articles/69000868287-akai-pro-mpc-series-connecting-the-mpc-to-external-gear"
+      ],
+      "commands": {
+        "input": "USB control-surface MIDI; controller mode required except Studio MK2",
+        "led": "SDK documents per-model control-surface messages; exact bytes not extracted",
+        "screen": "Remote Screen SDK candidate; confirm model availability"
+      },
+      "open_questions": [
+        "Extract exact model-specific pad input and LED bytes; verify ports, firmware, restoration and physical behavior."
+      ]
+    },
+    {
+      "id": "akai-mpc-key-37-g2",
+      "model": "MPC Key 37 G2",
+      "manufacturer": "Akai",
+      "hardware_tested": false,
+      "runtime_enable": false,
+      "research_status": "partial",
+      "sources": [
+        "https://github.com/inmusic-software/mpc-sdk",
+        "https://github.com/inmusic-software/mpc-remote-screen-sdk",
+        "https://support.akaipro.com/en/support/solutions/articles/69000868287-akai-pro-mpc-series-connecting-the-mpc-to-external-gear"
+      ],
+      "commands": {
+        "input": "USB control-surface MIDI; controller mode required except Studio MK2",
+        "led": "SDK documents per-model control-surface messages; exact bytes not extracted",
+        "screen": "Remote Screen SDK candidate; confirm model availability"
+      },
+      "open_questions": [
+        "Extract exact model-specific pad input and LED bytes; verify ports, firmware, restoration and physical behavior."
+      ]
+    },
+    {
+      "id": "akai-mpc-key-61",
+      "model": "MPC Key 61",
+      "manufacturer": "Akai",
+      "hardware_tested": false,
+      "runtime_enable": false,
+      "research_status": "partial",
+      "sources": [
+        "https://github.com/inmusic-software/mpc-sdk",
+        "https://github.com/inmusic-software/mpc-remote-screen-sdk",
+        "https://support.akaipro.com/en/support/solutions/articles/69000868287-akai-pro-mpc-series-connecting-the-mpc-to-external-gear"
+      ],
+      "commands": {
+        "input": "USB control-surface MIDI; controller mode required except Studio MK2",
+        "led": "SDK documents per-model control-surface messages; exact bytes not extracted",
+        "screen": "Remote Screen SDK candidate; confirm model availability"
+      },
+      "open_questions": [
+        "Extract exact model-specific pad input and LED bytes; verify ports, firmware, restoration and physical behavior."
+      ]
+    },
+    {
+      "id": "akai-force",
+      "model": "Force",
+      "manufacturer": "Akai",
+      "hardware_tested": false,
+      "runtime_enable": false,
+      "research_status": "partial",
+      "sources": [
+        "https://github.com/inmusic-software/mpc-sdk",
+        "https://github.com/inmusic-software/mpc-remote-screen-sdk",
+        "https://support.akaipro.com/en/support/solutions/articles/69000868287-akai-pro-mpc-series-connecting-the-mpc-to-external-gear"
+      ],
+      "commands": {
+        "input": "USB control-surface MIDI; controller mode required except Studio MK2",
+        "led": "SDK documents per-model control-surface messages; exact bytes not extracted",
+        "screen": "Remote Screen SDK candidate; confirm model availability"
+      },
+      "open_questions": [
+        "Extract exact model-specific pad input and LED bytes; verify ports, firmware, restoration and physical behavior."
+      ]
+    },
+    {
+      "id": "akai-mpc-sample",
+      "model": "MPC Sample",
+      "manufacturer": "Akai",
+      "hardware_tested": false,
+      "runtime_enable": false,
+      "research_status": "pending",
+      "sources": [],
+      "commands": {
+        "input": "model-specific transport and note mapping pending",
+        "led": "unverified",
+        "internal_surface": {
+          "channel": 10,
+          "pad_notes": [
+            37,
+            36,
+            42,
+            82,
+            40,
+            38,
+            46,
+            44,
+            48,
+            47,
+            45,
+            43,
+            49,
+            55,
+            51,
+            53
+          ],
+          "rgb_sysex_prefix": [
+            240,
+            71,
+            127,
+            92,
+            101,
+            0,
+            4
+          ],
+          "transport": "internal ALSA rawmidi only; external USB unverified",
+          "source": "mpc-sample-lab/docs/control-surface-protocol.en.md"
+        },
+        "runtime_mapping": "channel-independent fallback; external USB unverified"
+      },
+      "open_questions": [
+        "Extract exact model-specific pad input and LED bytes; verify ports, firmware, restoration and physical behavior."
+      ]
+    },
+    {
+      "id": "akai-mpc-studio",
+      "model": "MPC Studio",
+      "manufacturer": "Akai",
+      "hardware_tested": false,
+      "runtime_enable": false,
+      "research_status": "pending",
+      "sources": [],
+      "commands": {
+        "input": "model-specific transport and note mapping pending",
+        "led": "unverified"
+      },
+      "open_questions": [
+        "Extract exact model-specific pad input and LED bytes; verify ports, firmware, restoration and physical behavior."
+      ]
+    },
+    {
+      "id": "akai-mpc-studio-mk2",
+      "model": "MPC Studio MK2",
+      "manufacturer": "Akai",
+      "hardware_tested": false,
+      "runtime_enable": false,
+      "research_status": "partial",
+      "sources": [
+        "https://github.com/inmusic-software/mpc-sdk",
+        "https://github.com/inmusic-software/mpc-remote-screen-sdk",
+        "https://support.akaipro.com/en/support/solutions/articles/69000868287-akai-pro-mpc-series-connecting-the-mpc-to-external-gear",
+        "https://github.com/bcrowe306/MPC-Studio-Mk2-Midi-Sysex-Charts"
+      ],
+      "commands": {
+        "input": "USB control-surface MIDI; controller mode required except Studio MK2",
+        "led": "SDK documents per-model control-surface messages; exact bytes not extracted",
+        "screen": "not verified"
+      },
+      "open_questions": [
+        "Extract exact model-specific pad input and LED bytes; verify ports, firmware, restoration and physical behavior."
+      ]
+    },
+    {
+      "id": "akai-mpc-renaissance",
+      "model": "MPC Renaissance",
+      "manufacturer": "Akai",
+      "hardware_tested": false,
+      "runtime_enable": false,
+      "research_status": "pending",
+      "sources": [],
+      "commands": {
+        "input": "model-specific transport and note mapping pending",
+        "led": "unverified"
+      },
+      "open_questions": [
+        "Extract exact model-specific pad input and LED bytes; verify ports, firmware, restoration and physical behavior."
+      ]
+    },
+    {
+      "id": "akai-mpc-element",
+      "model": "MPC Element",
+      "manufacturer": "Akai",
+      "hardware_tested": false,
+      "runtime_enable": false,
+      "research_status": "pending",
+      "sources": [],
+      "commands": {
+        "input": "model-specific transport and note mapping pending",
+        "led": "unverified"
+      },
+      "open_questions": [
+        "Extract exact model-specific pad input and LED bytes; verify ports, firmware, restoration and physical behavior."
+      ]
+    },
+    {
+      "id": "akai-mpc-500",
+      "model": "MPC 500",
+      "manufacturer": "Akai",
+      "hardware_tested": false,
+      "runtime_enable": false,
+      "research_status": "pending",
+      "sources": [],
+      "commands": {
+        "input": "model-specific transport and note mapping pending",
+        "led": "unverified"
+      },
+      "open_questions": [
+        "Extract exact model-specific pad input and LED bytes; verify ports, firmware, restoration and physical behavior."
+      ]
+    },
+    {
+      "id": "akai-mpc-1000",
+      "model": "MPC 1000",
+      "manufacturer": "Akai",
+      "hardware_tested": false,
+      "runtime_enable": false,
+      "research_status": "pending",
+      "sources": [],
+      "commands": {
+        "input": "model-specific transport and note mapping pending",
+        "led": "unverified"
+      },
+      "open_questions": [
+        "Extract exact model-specific pad input and LED bytes; verify ports, firmware, restoration and physical behavior."
+      ]
+    },
+    {
+      "id": "akai-mpc-2000",
+      "model": "MPC 2000",
+      "manufacturer": "Akai",
+      "hardware_tested": false,
+      "runtime_enable": false,
+      "research_status": "pending",
+      "sources": [],
+      "commands": {
+        "input": "model-specific transport and note mapping pending",
+        "led": "unverified"
+      },
+      "open_questions": [
+        "Extract exact model-specific pad input and LED bytes; verify ports, firmware, restoration and physical behavior."
+      ]
+    },
+    {
+      "id": "akai-mpc-2000xl",
+      "model": "MPC 2000XL",
+      "manufacturer": "Akai",
+      "hardware_tested": false,
+      "runtime_enable": false,
+      "research_status": "pending",
+      "sources": [],
+      "commands": {
+        "input": "model-specific transport and note mapping pending",
+        "led": "unverified"
+      },
+      "open_questions": [
+        "Extract exact model-specific pad input and LED bytes; verify ports, firmware, restoration and physical behavior."
+      ]
+    },
+    {
+      "id": "akai-mpc-2500",
+      "model": "MPC 2500",
+      "manufacturer": "Akai",
+      "hardware_tested": false,
+      "runtime_enable": false,
+      "research_status": "pending",
+      "sources": [],
+      "commands": {
+        "input": "model-specific transport and note mapping pending",
+        "led": "unverified"
+      },
+      "open_questions": [
+        "Extract exact model-specific pad input and LED bytes; verify ports, firmware, restoration and physical behavior."
+      ]
+    },
+    {
+      "id": "akai-mpc-3000",
+      "model": "MPC 3000",
+      "manufacturer": "Akai",
+      "hardware_tested": false,
+      "runtime_enable": false,
+      "research_status": "pending",
+      "sources": [],
+      "commands": {
+        "input": "model-specific transport and note mapping pending",
+        "led": "unverified"
+      },
+      "open_questions": [
+        "Extract exact model-specific pad input and LED bytes; verify ports, firmware, restoration and physical behavior."
+      ]
+    },
+    {
+      "id": "akai-mpc-4000",
+      "model": "MPC 4000",
+      "manufacturer": "Akai",
+      "hardware_tested": false,
+      "runtime_enable": false,
+      "research_status": "pending",
+      "sources": [],
+      "commands": {
+        "input": "model-specific transport and note mapping pending",
+        "led": "unverified"
+      },
+      "open_questions": [
+        "Extract exact model-specific pad input and LED bytes; verify ports, firmware, restoration and physical behavior."
+      ]
+    },
+    {
+      "id": "akai-mpc-5000",
+      "model": "MPC 5000",
+      "manufacturer": "Akai",
+      "hardware_tested": false,
+      "runtime_enable": false,
+      "research_status": "pending",
+      "sources": [],
+      "commands": {
+        "input": "model-specific transport and note mapping pending",
+        "led": "unverified"
+      },
+      "open_questions": [
+        "Extract exact model-specific pad input and LED bytes; verify ports, firmware, restoration and physical behavior."
+      ]
+    },
+    {
+      "id": "akai-mpc-60",
+      "model": "MPC 60",
+      "manufacturer": "Akai",
+      "hardware_tested": false,
+      "runtime_enable": false,
+      "research_status": "pending",
+      "sources": [],
+      "commands": {
+        "input": "model-specific transport and note mapping pending",
+        "led": "unverified"
+      },
+      "open_questions": [
+        "Extract exact model-specific pad input and LED bytes; verify ports, firmware, restoration and physical behavior."
+      ]
+    },
+    {
+      "id": "akai-mpc-60-ii",
+      "model": "MPC 60 II",
+      "manufacturer": "Akai",
+      "hardware_tested": false,
+      "runtime_enable": false,
+      "research_status": "pending",
+      "sources": [],
+      "commands": {
+        "input": "model-specific transport and note mapping pending",
+        "led": "unverified"
+      },
+      "open_questions": [
+        "Extract exact model-specific pad input and LED bytes; verify ports, firmware, restoration and physical behavior."
+      ]
+    }
+  ]
+}

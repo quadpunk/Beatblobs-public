@@ -6,6 +6,12 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node tools/test-midi-devices.cjs
+      - run: node tools/test-midi-led-profiles.cjs
+      - run: python tools/build-midi-db.py --check
       - run: cargo build --release --manifest-path windows/Cargo.toml
         env:
           RUSTFLAGS: -C target-feature=+crt-static

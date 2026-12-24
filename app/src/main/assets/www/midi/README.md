@@ -1,6 +1,5 @@
-# MIDI-beat device database — draft 0.1
+# MIDI-beat device database
 
-Generic is the default. All other entries are candidate profiles, not certified compatibility. Setup hints are provisional. Manufacturer URLs are research starting points, not proof of model-specific review. No hardware testing has been performed. LED output is disabled for every profile; do not send undocumented commands. Null means unknown. This database is not yet integrated into the game.
+Auto detection is the default; unknown or ambiguous devices use Generic. Manual selection overrides detection. Candidate setup hints are not certified compatibility. Ten opt-in beta LED profiles: nine Launchpads and APC Mini MK2 (red-only test feedback). Push 2 is disabled pending palette verification. Manual selection permits explicit non-DAW output selection; automatic mode requires matching names. No physical tests. Split-screen uses existing MIDI mapping, not independent LED profiles.
 
-## Maintenance
-Record exact manual URL, revision, page, review date, port names, note mode and channel before marking a profile documented. Test note-on/off, velocity zero, mapping, reconnect and split-screen. Verify LED protocol and physical colors before enabling output. Add Swedish translations after instructions are verified.
+Edit devices.json and led-profiles.json, run `python tools/build-midi-db.py`, then `node tools/test-midi-devices.cjs`. CI checks generated data. Record exact manual revision, page, date and hardware test results before claiming verification.
