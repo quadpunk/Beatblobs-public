@@ -22,13 +22,13 @@ const PORT={ // plausible OS names; the pad note is the first grid pad of the pr
  'novation-launchpad-original':['Launchpad',0],'novation-launchpad-s':['Launchpad S',0],'novation-launchpad-mini-mk1':['Launchpad Mini',0],
  'novation-launchpad-mini-mk2':['Launchpad Mini',0],'novation-launchpad-mk2':['Launchpad MK2',11],'novation-launchpad-pro-mk1':['Launchpad Pro Standalone Port',11],
  'novation-launchpad-mini-mk3':['LPMiniMK3 MIDI',11],'novation-launchpad-x':['LPX MIDI',11],'novation-launchpad-pro-mk3':['LPProMK3 MIDI',11],'akai-apc-mini-mk2':['APC mini mk2',0]};
-function mk(devId,names,{lanes=8,ledOut,note}={}){
+function mk(devId,names,{lanes=8,ledOut,note,requireLearn=false}={}){
   let pagehideCount=0;const sent=[],ports=names.map((n,i)=>({id:'p'+i,name:n,state:'connected',send:b=>sent.push([...b])}));
   const acc={outputs:new Map(ports.map(p=>[p.id,p])),onstatechange:null},el=()=>({append(){},appendChild(x){return x},style:{}});
   const w={console,setTimeout,clearTimeout,addEventListener(name){if(name==='pagehide')pagehideCount++},document:{getElementById:()=>el(),createElement:()=>el()},navigator:{requestMIDIAccess:async()=>acc}};
   w.window=w;vm.createContext(w);for(const f of ['devices-data.js','devices.js'])vm.runInContext(fs.readFileSync(www+f,'utf8'),w);
   const S={devId,led:true,ledPortManual:!!ledOut,ledOut:ledOut||ports[0].id,lang:'en'};
-  w.mbDevices.init({S,saveS(){},scan(){},laneCount:()=>lanes,padKey:i=>'1:'+(note+i)});w.mbDevices.refresh();
+  w.mbDevices.init({S,requireLearn,saveS(){},scan(){},laneCount:()=>lanes,padKey:i=>'1:'+(note+i)});w.mbDevices.refresh();
   return {w,sent,acc,ports,S,pagehideCount:()=>pagehideCount};
 }
 const tick=()=>new Promise(r=>setTimeout(r,15)),pads=s=>s.filter(m=>m.length===3);
@@ -64,5 +64,41 @@ const tick=()=>new Promise(r=>setTimeout(r,15)),pads=s=>s.filter(m=>m.length===3
   assert.equal(mini.w.mbDevices.layoutSlot(1,36),-1);assert.equal(mini.w.mbDevices.layoutSlot(1,16),5);
   mini.w.mbDevices.saveLayout(['1:81','1:82']);mini.w.mbLed.hit(0);assert.deepEqual(routed.at(-1),['3#1',[144,81,21]]);
   assert.equal(mini.w.mbDevices.layoutSlot(1,81),0);
+  const identical=mk('novation-launchpad-mini-mk3',['Launchpad Mini MK3','Launchpad Mini MK3'],{note:11,requireLearn:true});
+  const trace=[];for(const p of identical.ports)p.send=b=>trace.push([p.id,[...b]]);
+  await tick();assert.equal(trace.length,0);assert.equal(identical.w.mbLed.active(),false);
+  assert.equal(await identical.w.mbDevices.learnInput({id:'input2',name:'Launchpad Mini MK3'}),true);
+  assert.equal(trace[0][0],'p1');assert.equal(identical.w.mbLed.active(),false);
+  identical.w.mbDevices.finishLearn();await tick();identical.w.mbLed.hit(0);assert.equal(trace.at(-1)[0],'p1');assert.equal(identical.w.mbLed.active(),true);
   console.log('midi LED profile tests OK ('+on.length+' enabled profiles)');
 })().catch(e=>{console.error(e);process.exit(1)});
+
+// ---- LED port check: try each output, save the confirmed one ----
+(async()=>{const log=[],ports=['p0','p0#1'].map(id=>({id,name:'Launchpad Mini MK3'+(id.includes('#')?' port 2':''),state:'connected',send:b=>log.push([id,[...b]])}));
+ const el=()=>({append(){},appendChild(x){return x},style:{}}),w={console,setTimeout,clearTimeout,addEventListener(){},document:{getElementById:el,createElement:el},navigator:{requestMIDIAccess:async()=>({outputs:new Map(ports.map(p=>[p.id,p]))})}};
+ w.window=w;vm.createContext(w);for(const f of ['devices-data.js','devices.js'])vm.runInContext(fs.readFileSync(www+f,'utf8'),w);
+ const S={devId:'novation-launchpad-mini-mk3',led:true,lang:'en'};w.mbDevices.init({S,saveS(){},scan(){},requireLearn:true,laneCount:()=>8,padKey:()=>null});w.mbDevices.refresh();await tick();
+ w.mbDevices.startCal();assert.equal(log.at(-1)[0],'p0#1','profile port is tried first');
+ w.mbDevices.answerCal(false);assert.equal(log.at(-1)[0],'p0','then the next one');
+ w.mbDevices.answerCal(true);assert.equal(S.ledPorts[S.devId].id,'p0');assert.equal(S.ledPortManual,true);
+ console.log('midi LED port check OK')})().catch(e=>{console.error(e);process.exit(1)});
+
+// ---- invariant: the pad that lights for a lane is the pad that plays that lane, for every enabled profile ----
+(async()=>{const EX={legacy:[112,113,114,115,116,117,118,119],grid:[81,72,63,54,45,36,27,18],apc:[56,49,42,35,28,21,14,7]};
+ const mkw=(devId,led,keys)=>{const sent=[],port={id:'d1',name:'x',state:'connected',send:b=>sent.push([...b])},el=()=>({append(){},appendChild(x){return x},setAttribute(){},style:{}});
+  const w={console,setTimeout,clearTimeout,addEventListener(){},document:{getElementById:el,createElement:el},navigator:{requestMIDIAccess:async()=>({outputs:new Map([['d1',port]])})}};
+  w.window=w;vm.createContext(w);for(const f of ['devices-data.js','devices.js'])vm.runInContext(fs.readFileSync(www+f,'utf8'),w);
+  const S={devId,led,lang:'en'};w.mbDevices.init({S,saveS(){},scan(){},requireLearn:true,laneCount:()=>8,padKey:i=>keys[i]});w.mbDevices.refresh();return {w,S,sent,port}};
+ const lit=(t,lane)=>{t.sent.length=0;t.w.mbLed.hit(lane);return t.sent.find(m=>m.length===3)?.[1]};
+ for(const p of on){const c=p.commands,id=p.device_id,keys=EX[c.layout].map(n=>'1:'+n),t=mkw(id,true,keys);
+  await tick();await t.w.mbDevices.learnInput(t.port);t.w.mbDevices.finishLearn();await tick();
+  for(let lane=0;lane<8;lane++){const note=lit(t,lane);
+   if(c.default_pads)assert.equal(t.w.mbDevices.layoutSlot(1,note),lane,id+' lit pad must play the same lane');
+   else assert.equal('1:'+note,keys[lane],id+' light must follow the learned pad')}
+  if(c.mode_sysex_prefix&&!c.default_pads){ // pads learned with lights off come from another device mode
+   const u=mkw(id,false,keys);await tick();await u.w.mbDevices.learnInput(u.port);u.w.mbDevices.finishLearn();
+   u.S.led=true;u.w.mbDevices.refresh();await tick();assert.equal(lit(u,0),undefined,id+' must not light notes learned in another mode');
+   await u.w.mbDevices.learnInput(u.port);u.w.mbDevices.finishLearn();await tick();assert.equal('1:'+lit(u,0),keys[0],id+' lights again after relearning')}}
+ console.log('pad/light match OK ('+on.length+' profiles)')})().catch(e=>{console.error(e.message);process.exit(1)});
+
+(async()=>{const t=mk('akai-apc-mini-mk2',['APC mini mk2','APC mini mk2'],{note:0});await tick();const trace=[];t.ports.forEach((p,i)=>{p.id='d'+(i+1);p.send=b=>trace.push([p.id,[...b]])});t.acc.outputs=new Map(t.ports.map(p=>[p.id,p]));t.acc.inputs=new Map(t.ports.map(p=>[p.id,p]));const configs=t.ports.map(p=>({mode:'midi',maps:{midi:[0,1,2,3].map(n=>({device:p.id,note:'1:'+n}))}}));await t.w.mbLed.vsStart(configs);trace.length=0;t.w.mbLed.vsEvent(2,'hit',1);assert.deepEqual(trace,[['d2',[150,1,21]]]);t.w.mbLed.vsEvent(1,'miss',2);assert.deepEqual(trace.at(-1),['d1',[150,2,5]]);t.w.mbLed.vsStop(false);assert(trace.some(x=>x[0]==='d1'&&x[1][2]===0));assert(trace.some(x=>x[0]==='d2'&&x[1][2]===0));console.log('Versus LED isolation OK')})().catch(e=>{console.error(e);process.exit(1)});

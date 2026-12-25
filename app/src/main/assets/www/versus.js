@@ -64,7 +64,7 @@ function create(host){
   }
   function makeConfig(i){
     const s=host.settings(),primaryPad=tvMode&&s.input==='keyboard'&&s.keyMaps[4].every(k=>/^Pad\d+$/.test(k.code)),mode=i===0?(primaryPad?'gamepad':tvMode&&s.input==='virtual'?'keyboard':s.input):(tvMode?'gamepad':'virtual'),off=mode==='virtual'?(s.touchMs??s.offsetMs):(mode==='keyboard'||mode==='gamepad')?(s.keyMs??s.offsetMs):(s.offsetMs||0)+(s.padMs||0);
-    return {mode,diff:s.diff,mine:!!host.chartMine(),offset:i===0?Math.round(off||0):0,maps:{
+    return {mode,led:!!s.led,diff:s.diff,mine:!!host.chartMine(),offset:i===0?Math.round(off||0):0,maps:{
       keyboard:i===0?(tvMode&&s.keyMaps[4].some(k=>/^Pad\d+$/.test(k.code))?['ArrowLeft','ArrowDown','ArrowUp','ArrowRight']:s.keyMaps[4].map(k=>k.code)):['ArrowLeft','ArrowDown','ArrowUp','ArrowRight'],
       midi:i===0?host.midiDefault().map(note=>note?{device:'*',note}:null):[null,null,null,null],
       gamepad:Array.from({length:4},(_,button)=>({device:tvMode&&i===1&&!primaryPad?0:i,button:primaryPad&&i===0?Number(s.keyMaps[4][button].code.slice(3)):button}))
@@ -109,6 +109,12 @@ function create(host){
         card.append(group);
         const b=document.createElement('button');b.type='button';b.className='alt vsLearn';b.textContent=tr('Lär in alla fyra','Learn all four');b.onclick=()=>{cancelCal();learn={i,lane:0,all:true};if(c.mode==='midi')connectMidi();render();message(tr('Aktivera pad 1','Press pad 1'));document.activeElement?.blur()};card.append(b)
       }
+      if(c.mode==='midi'){
+        const led=document.createElement('input');led.type='checkbox';led.checked=!!c.led;led.onchange=()=>{c.led=led.checked;render()};row('LED Feedback (Beta)',led);
+        if(c.led){const port=select([['',tr('Auto','Auto')]],'',()=>{});row(tr('LED-utgång','LED output'),port);Promise.resolve(host.ledOptions?.(c)||[]).then(opts=>{if(!port.isConnected)return;for(const x of opts){const o=document.createElement('option');o.value=x.id;o.textContent=x.name;port.append(o)}port.value=c.ledOutput||'';port.onchange=()=>{c.ledOutput=port.value;c.ledConfirmed=false}}).catch(e=>message(String(e)));
+        const channel=select([['0',tr('Profilstandard','Profile default')],...Array.from({length:16},(_,j)=>[String(j+1),String(j+1)])],String(c.ledChannel||0),v=>{c.ledChannel=+v;c.ledConfirmed=false});row(tr('LED-kanal','LED channel'),channel);
+        const test=document.createElement('button');test.textContent=tr('Testa LED-färger','Test LED colors');test.onclick=async()=>{test.disabled=true;try{await host.ledTest(c);c.ledConfirmed=window.confirm(tr('Lyste rätt pad i tre färger?','Did the correct pad light in three colors?'));message(c.ledConfirmed?tr('LED bekräftad','LED confirmed'):tr('Prova en annan port eller kanal','Try another port or channel'))}catch(e){message(String(e))}finally{test.disabled=false}};card.append(test)}
+      }
       const offset=document.createElement('input');offset.type='number';offset.min=-500;offset.max=500;offset.step=1;offset.value=c.offset;offset.onchange=()=>{c.offset=Math.max(-500,Math.min(500,Math.round(Number(offset.value)||0)));offset.value=c.offset};
       row(tr('Timing (ms)','Timing (ms)'),offset);
       const calButton=document.createElement('button');calButton.className='alt';calButton.textContent=cal?.i===i?tr('Avbryt kalibrering','Cancel calibration'):tr('Kalibrera','Calibrate');calButton.onclick=()=>cal?.i===i?(cancelCal(),render(),message('')):startCal(i);card.append(calButton);
@@ -124,7 +130,7 @@ function create(host){
   }
   function assign(i,mode,b){
     const l=learn;if(!l||l.i!==i||configs[i].mode!==mode)return;
-    const map=configs[i].maps[mode];map[l.lane]=b;
+    const map=configs[i].maps[mode];if(mode==='midi'){configs[i].ledConfirmed=false;if(map[l.lane]?.device!==b.device)configs[i].ledOutput=''}map[l.lane]=b;
     if(l.all&&l.lane<3){learn={...l,lane:l.lane+1};message(tr('Aktivera pad ','Press pad ')+(learn.lane+1))}
     else{learn=null;message(tr('Koppling klar.','Mapping ready.'))}
     render();
@@ -203,7 +209,7 @@ function create(host){
   }
   function destroyFrames(){for(const p of players)try{p?.dispose()}catch(e){}players=[];frames=[];frameBox.replaceChildren()}
   function close(){
-    if(!active)return;serial++;clearTimeout(resumeTimer);cancelCal();stopAudio();destroyFrames();cancelAnimationFrame(raf);padDown.clear();learn=null;active=false;phase='closed';root.hidden=true;overlay.hidden=true;data=null;
+    if(!active)return;serial++;host.ledStop?.();clearTimeout(resumeTimer);cancelCal();stopAudio();destroyFrames();cancelAnimationFrame(raf);padDown.clear();learn=null;active=false;phase='closed';root.hidden=true;overlay.hidden=true;data=null;
     document.body.classList.remove('bb-versus-host');host.returned()
   }
   function open(configure=false){
@@ -261,11 +267,12 @@ function create(host){
   async function startRound(token){
     phase='loading';results=[];frozen=-2.5;stopAudio();
     if(!await host.readyAudio()||token!==serial||document.hidden){if(token===serial)throw Error('Audio unavailable');return}
+    await host.ledStart?.(configs);if(token!==serial)return;
     players.forEach((p,i)=>{p.prepare(data,{...configs[i],playerName:name(i)})});
     if(token!==serial)return;
     audioStart(-2.5,.1);phase='running';players.forEach(p=>p.begin());overlay.hidden=true;el('.vsPause').disabled=false;checkOrientation();
   }
-  function error(e){console.error('Versus',e);stopAudio();phase='error';el('.vsPause').disabled=true;overlayShow(tr('Versus kunde inte starta','Versus could not start'),String(e?.message||e),[[tr('Tillbaka','Back'),close]])}
+  function error(e){host.ledStop?.();console.error('Versus',e);stopAudio();phase='error';el('.vsPause').disabled=true;overlayShow(tr('Versus kunde inte starta','Versus could not start'),String(e?.message||e),[[tr('Tillbaka','Back'),close]])}
   function pause(){
     if(!active)return;
     if(phase==='resume'){clearTimeout(resumeTimer);stopAudio();phase='paused'}
@@ -297,12 +304,14 @@ function create(host){
     if(!active||results[n-1])return;
     results[n-1]=r;
     if(!results[0]||!results[1])return;
-    stopAudio();phase='results';el('.vsPause').disabled=true;
+    host.ledStop?.();stopAudio();phase='results';el('.vsPause').disabled=true;
     const [a,b]=results,w=a.failed!==b.failed?(a.failed?1:0):a.score===b.score?-1:a.score>b.score?0:1;
     const headline=w<0?tr('Oavgjort!','Draw!'):name(w)+tr(' vinner!',' wins!');
-    overlayShow(headline,name(0)+' '+a.score.toLocaleString()+' · '+name(1)+' '+b.score.toLocaleString(),[[tr('Spela igen','Play again'),rematch],[tr('Till låten','Back to song'),close]]);
+    overlayShow(headline,name(0)+' '+a.score.toLocaleString()+' · '+name(1)+' '+b.score.toLocaleString(),[[tr('Spela igen','Play again'),rematch],[tr('Tillbaka','Back'),toSetup],[tr('Till låten','Back to song'),close]]);
     overlay.classList.add('vsResult');
   }
+  // One step back from the results: the Versus setup, to change controls, difficulty or layout.
+  function toSetup(){close();open()}
   function back(){
     if(phase==='running'||phase==='resume')pause();
     else if(phase==='paused')resume();
@@ -315,6 +324,7 @@ function create(host){
   window.addEventListener('orientationchange',checkOrientation);
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&active)pause()});
   window.__bbVersus={accept:(n,w)=>active&&frames[n-1]?.contentWindow===w,audio:host.audio,output:host.output,heard:host.heard,position,
+    led:(n,kind,lane)=>{if(active&&phase==='running')host.ledEvent?.(n,kind,lane)},
     ready:(n,p)=>{if(active&&frames[n-1])players[n-1]=p},key,pause,done,fail:(n,e)=>{if(active&&phase!=='error')error(Error('Player '+n+': '+e))}};
   return {get active(){return active},open,pause,back,midi,tvState,tvInput,tvCancelCapture}
 }

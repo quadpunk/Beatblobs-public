@@ -19,6 +19,8 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.util.zip.CRC32;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -78,17 +80,19 @@ public class MidiBridge {
 
     /** Skicka MIDI till en enhet, t.ex. för att tända padsens lampor. bytes = "144,36,100". */
     @JavascriptInterface
-    public void midiSend(String id, String bytes, int delayMs) {
+    public boolean midiSend(String id, String bytes, int delayMs) {
         MidiInputPort port;
         synchronized (this) { port = toDevice.get(id); }
-        if (port == null || bytes == null || bytes.isEmpty()) return;
+        if (port == null || bytes == null || bytes.isEmpty()) return false;
         try {
             String[] parts = bytes.split(",");
             byte[] b = new byte[parts.length];
             for (int i = 0; i < parts.length; i++) b[i] = (byte) Integer.parseInt(parts[i].trim());
             long when = System.nanoTime() + Math.max(0, delayMs) * 1_000_000L;
             port.send(b, 0, b.length, when);
+            return true;
         } catch (IOException | NumberFormatException ignored) {
+            return false;
         }
     }
 
@@ -114,8 +118,28 @@ public class MidiBridge {
         push();
     }
 
-    private static String idOf(MidiDeviceInfo info) {
-        return "d" + info.getId();
+    /** Androids device-id -> id mot spelet, så länge enheten är inkopplad. */
+    private final Map<Integer, String> assigned = new HashMap<>();
+
+    private synchronized String idOf(MidiDeviceInfo info) {
+        String id = assigned.get(info.getId());
+        if (id != null) return id;
+        Bundle p = info.getProperties();
+        id = stableId(p.getString(MidiDeviceInfo.PROPERTY_MANUFACTURER),
+                p.getString(MidiDeviceInfo.PROPERTY_PRODUCT),
+                p.getString(MidiDeviceInfo.PROPERTY_SERIAL_NUMBER));
+        // Utan serienummer, eller om två enheter delar nummer: Androids tillfälliga id
+        if (id == null || assigned.containsValue(id)) id = "d" + info.getId();
+        assigned.put(info.getId(), id);
+        return id;
+    }
+
+    /** Samma id efter återanslutning för en enhet med serienummer, annars null. */
+    static String stableId(String maker, String product, String serial) {
+        if (serial == null || serial.trim().replace("0", "").isEmpty()) return null;
+        CRC32 crc = new CRC32();
+        crc.update((maker + "|" + product + "|" + serial.trim()).getBytes(StandardCharsets.UTF_8));
+        return "d" + (1_000_000_000L + crc.getValue());
     }
 
     private void open(final MidiDeviceInfo info) {
@@ -135,7 +159,7 @@ public class MidiBridge {
                 for (int k = 0; k < info.getOutputPortCount(); k++) {
                     MidiOutputPort op = device.openOutputPort(k);
                     if (op != null) {
-                        op.connect(new Receiver(id));
+                        op.connect(new Receiver(k == 0 ? id : id + "#" + k));
                         outs.add(op);
                     }
                 }
@@ -155,6 +179,7 @@ public class MidiBridge {
     }
 
     private synchronized void closeDevice(String id) {
+        assigned.values().remove(id);
         List<MidiOutputPort> outs = fromDevice.remove(id);
         if (outs != null) for (MidiOutputPort op : outs) { try { op.close(); } catch (IOException ignored) { } }
         MidiInputPort ip = toDevice.remove(id);
@@ -178,14 +203,20 @@ public class MidiBridge {
                     JSONObject o = new JSONObject();
                     o.put("id", id);
                     o.put("name", names.get(id));
+                    o.put("label", portLabel(devices.get(id), 0));
                     List<MidiOutputPort> outs = fromDevice.get(id);
-                    o.put("in", outs != null && !outs.isEmpty() ? 1 : 0);
+                    o.put("in", outs != null && outs.stream().anyMatch(port -> port.getPortNumber() == 0) ? 1 : 0);
                     o.put("out", toDevice.containsKey(id) ? 1 : 0);
                     arr.put(o);
-                    for (String key : toDevice.keySet()) {
-                        if (!key.startsWith(id + "#")) continue;
-                        arr.put(new JSONObject().put("id", key).put("in", 0).put("out", 1)
-                                .put("name", names.get(id) + " port " + (Integer.parseInt(key.substring(id.length() + 1)) + 1)));
+                    int max = 0;
+                    if (outs != null) for (MidiOutputPort port : outs) max = Math.max(max, port.getPortNumber());
+                    for (String key : toDevice.keySet()) if (key.startsWith(id + "#")) max = Math.max(max, Integer.parseInt(key.substring(id.length()+1)));
+                    for (int k = 1; k <= max; k++) {
+                        String key = id + "#" + k;
+                        final int index = k;
+                        boolean input = outs != null && outs.stream().anyMatch(port -> port.getPortNumber() == index);
+                        boolean output = toDevice.containsKey(key);
+                        if (input || output) arr.put(new JSONObject().put("id", key).put("in", input ? 1 : 0).put("out", output ? 1 : 0).put("name", names.get(id) + " port " + (k+1)).put("label", portLabel(devices.get(id), k)));
                     }
                 }
             } catch (Exception ignored) {
@@ -204,6 +235,14 @@ public class MidiBridge {
     }
 
     /** Tolkar MIDI-strömmen (med running status) till enskilda kanalmeddelanden och skickar dem till spelet direkt. */
+    /** USB-enhetens eget namn på porten där vi skickar lampdata, t.ex. "DAW" eller "MIDI". Ofta tomt. */
+    private static String portLabel(MidiDevice device, int number) {
+        for (MidiDeviceInfo.PortInfo port : device.getInfo().getPorts()) {
+            if (port.getType() == MidiDeviceInfo.PortInfo.TYPE_INPUT && port.getPortNumber() == number) return port.getName();
+        }
+        return "";
+    }
+
     private class Receiver extends MidiReceiver {
         private final String id;
         private int status = 0, need = 0, n = 0;

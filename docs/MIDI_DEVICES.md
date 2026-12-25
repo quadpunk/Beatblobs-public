@@ -16,3 +16,6 @@ Under **Pads & inställningar → Styrning** väljer du enhet. Sökfältet filtr
 
 ## Underhåll
 Redigera `app/src/main/assets/www/midi/devices.json`, kör `python3 tools/build-midi-db.py` och `node tools/test-midi-devices.cjs`.
+
+## Identifiering efter återanslutning
+Android använder USB-serienumret när enheten rapporterar ett unikt sådant. Annars, och i webbläsare/Windows, kan padsen behöva läras in igen.

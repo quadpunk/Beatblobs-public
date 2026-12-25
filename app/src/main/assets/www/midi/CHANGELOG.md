@@ -26,3 +26,18 @@ Modern Launchpad LED port auto-selection with manual override; separate Programm
 
 ## 1.1.92
 Combined Launchpad lane palettes from 1.1.90 with 1.1.91 profile selection, automatic routing and custom Programmer layouts. Reset restores default layout. Hardware testing pending.
+
+## 1.1.93
+User-confirmed LED port check for profiled devices; USB port names passed from Android when available. Hardware testing pending.
+
+## 1.1.94
+Plain-language texts for the LED help.
+
+## 1.1.98
+Pads learned with lights off are no longer used for LEDs on profiles that switch mode. Automated pad/light match test for every enabled profile. Hardware testing pending.
+
+## 1.1.99
+Learned pads and LED on/off are stored per connected MIDI device and restored when it returns. Hardware testing pending.
+
+## 1.1.99 revision
+- Learned-input keyed LED output/layout preferences, consistent calibration output filtering and native send error reporting. See root CHANGELOG.md for remaining limitations and deployment changes.

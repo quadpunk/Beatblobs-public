@@ -1,4 +1,4 @@
-name: Deploy MIDI-Beat to GitHub Pages
+name: Deploy Beta / Promote Beta to Stable
 
 on:
   push:
@@ -7,9 +7,14 @@ on:
       - 'README.md'
       - 'docs/images/**'
   workflow_dispatch:
+    inputs:
+      promote:
+        description: Promote the last deployed Beta to Stable
+        type: boolean
+        default: false
 
 permissions:
-  contents: read
+  contents: write
   actions: read
   pages: write
   id-token: write
@@ -32,8 +37,10 @@ jobs:
         uses: actions/checkout@v6
 
       - name: Check public contents
+        if: inputs.promote != true
         run: python3 tools/check_public.py
       - name: Test game regressions before public deployment
+        if: inputs.promote != true
         run: |
           for test in tools/test-{tv,versus,nickname,studio-autosave,scene-aspect,crowd-audio,graphics-integrated,high-cache,render-policy}.cjs; do node "$test" || exit $?; done
           python3 tools/test-private-build-check.py
@@ -58,13 +65,16 @@ jobs:
         uses: actions/configure-pages@v6
 
       - name: Stamp unique build cache
+        if: inputs.promote != true
         run: python3 tools/bump-cache.py
+      - name: Assemble channels
+        run: bash tools/pages-channels.sh ${{ inputs.promote == true && 'promote' || 'beta' }}
 
       - name: Upload web files
         uses: actions/upload-pages-artifact@v5
         with:
           name: github-pages-${{ github.run_attempt }}
-          path: app/src/main/assets/www
+          path: .pages-output
 
       - name: Wait for Pages artifact to become visible
         env:
@@ -89,3 +99,17 @@ jobs:
         uses: actions/deploy-pages@v5
         with:
           artifact_name: github-pages-${{ github.run_attempt }}
+
+      - name: Persist successfully deployed snapshot
+        run: |
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          tree=$(GIT_INDEX_FILE="$RUNNER_TEMP/pages-index" git --work-tree="$PWD/.pages-output" add -f -A -- :/ && GIT_INDEX_FILE="$RUNNER_TEMP/pages-index" git write-tree)
+          parent=$(git ls-remote origin refs/heads/pages-snapshots | cut -f1)
+          if [ -n "$parent" ]; then
+            git fetch origin pages-snapshots
+            commit=$(echo "Published $GITHUB_RUN_ID" | git commit-tree "$tree" -p "$parent")
+          else
+            commit=$(echo "Published $GITHUB_RUN_ID" | git commit-tree "$tree")
+          fi
+          git push origin "$commit:refs/heads/pages-snapshots"

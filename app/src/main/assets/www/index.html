@@ -8,7 +8,7 @@
 <meta name="claude:search" content="MIDI-Beat is a rhythm game in the style of Guitar Hero for finger drumming. You load your own songs, which an AI drum model turns into notes for kick, snare, clap, hi-hats, toms and crash, or pick practice tracks that teach basic beats step by step. Notes roll down a 3D highway with 4 or 8 lanes and you hit them on USB MIDI drum pads, keys or touch, while cute blob characters play along in a club, studio, beach or space scene.">
 <meta name="theme-color" content="#1b1140">
 <link rel="stylesheet" href="fonts/fonts.css">
-<link rel="manifest" href="manifest.webmanifest?v=1.1.92">
+<link rel="manifest" href="manifest.webmanifest?v=1.1.99">
 <link rel="icon" href="icons/favicon.ico?v=1.1.55" sizes="16x16 32x32 48x48">
 <link rel="icon" type="image/png" sizes="16x16" href="icons/icon-16.png?v=1.1.55">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png?v=1.1.55">
@@ -78,7 +78,9 @@ body.adult .ll{text-shadow:0 0 8px currentColor}
 
 #startNav,#menuNav{flex-wrap:wrap}@media(max-width:440px){#menuNav button{font-size:11px!important;padding-left:6px!important;padding-right:6px!important;min-width:30px!important}#menuNav{gap:4px!important}} .graphicsToggle{font-size:clamp(11px,2.4vw,14px);white-space:nowrap;min-width:0!important} .graphicsToggle[aria-pressed="true"]{border-color:#6fe6ff;color:#b8f5ff}
 </style>
-<style>@keyframes bbMenuEnter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}@media(prefers-reduced-motion:no-preference){button{transition:filter .12s,background-color .15s}button:active{filter:brightness(1.16)}#sceneLoading:not([hidden]){animation:bbMenuEnter .18s ease-out}#res.on .panel{animation:bbMenuEnter .25s ease-out}.tabPage:not([hidden]){animation:bbMenuEnter .16s ease-out}}#startPlayerChoice{margin:8px 0;flex-wrap:wrap}#startPlayerChoice button{flex:1;min-width:100px}</style></head>
+<style>@keyframes bbMenuEnter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}@media(prefers-reduced-motion:no-preference){button{transition:filter .12s,background-color .15s}button:active{filter:brightness(1.16)}#sceneLoading:not([hidden]){animation:bbMenuEnter .18s ease-out}#res.on .panel{animation:bbMenuEnter .25s ease-out}.tabPage:not([hidden]){animation:bbMenuEnter .16s ease-out}}#startPlayerChoice{margin:8px 0;flex-wrap:wrap}#startPlayerChoice button{flex:1;min-width:100px}</style><style>/* Play in the song menu: muted red so it stands out */
+#song #bSongGo{background:#c8404f;color:#fff;border:1px solid #ff9aa4;box-shadow:0 3px 14px #c8404f66;text-shadow:0 1px 2px #0008}</style>
+</head>
 <body>
 <style>
 #sceneLoading{position:fixed;inset:0;z-index:2147483640;background:radial-gradient(ellipse at 50% 40%,#202346,#090b18 70%);display:flex;align-items:center;justify-content:center;color:#fff;text-align:center;font-family:system-ui,sans-serif;touch-action:none}
@@ -149,10 +151,10 @@ body.adult[data-adult-style="metal"] #logo p{color:#d7d9da}
 <style>#graphicsLoading{position:fixed;z-index:91;top:max(8px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(300px,78vw);box-sizing:border-box;padding:10px 14px;border:1px solid #68b7d5;border-radius:12px;background:rgba(15,18,35,.96);color:#e2f5ff;font:600 13px system-ui;text-align:center;pointer-events:none}#graphicsLoading[hidden]{display:none!important}#graphicsLoading progress{display:block;width:100%;height:10px;margin:6px 0 3px;accent-color:#69dffa}#graphicsLoadingPct{font-variant-numeric:tabular-nums}</style>
 <div id="graphicsLoading" hidden><div id="graphicsLoadingLabel" role="status" aria-live="polite">Laddar grafik…</div><progress id="graphicsLoadingBar" max="100" value="0" aria-label="Grafik"></progress><span id="graphicsLoadingPct">0%</span></div>
 <div id="start" class="scr on">
-  <div id="startNav"><button class="alt" id="startLangB" aria-label="Byt språk / Change language">EN</button><button class="alt graphicsToggle" id="startGraphicsB" aria-pressed="false">Grafik: Låg</button><button class="alt" id="startStudioB">Chart Studio</button><div id="cameraStartB" class="cameraModeGroup" hidden><select class="cameraModeSelect" aria-label="Kamera" translate="no"><option value="A">Kamera: Automatisk</option><option value="1">Kamera: Standard</option><option value="2">Kamera: Balkong</option><option value="3">Kamera: Från sidan</option><option value="4">Kamera: Nära scenen</option></select></div></div>
+  <div id="startNav"><button class="alt" id="startLangB" aria-label="Byt språk / Change language">EN</button><button class="alt graphicsToggle" id="startGraphicsB" aria-pressed="false">Grafik: Prestanda (2D)</button><button class="alt" id="startStudioB">Chart Studio</button><div id="cameraStartB" class="cameraModeGroup" hidden><select class="cameraModeSelect" aria-label="Kamera" translate="no"><option value="A">Kamera: Automatisk</option><option value="1">Kamera: Standard</option><option value="2">Kamera: Balkong</option><option value="3">Kamera: Från sidan</option><option value="4">Kamera: Nära scenen</option></select></div></div>
   <div class="panel" id="startP">
     <div class="startSetup"><div id="startLogo">MIDI-Beat</div><div class="profileDisplay" data-profile-display translate="no"></div>
-    <div class="graphicsChoiceWrap" id="startGraphicsChoice"><div class="graphicsChoiceLabel">Grafik</div><div class="seg graphicsQuality" role="group" aria-label="Grafik"><button type="button" class="sel" data-graphics="low" aria-pressed="true">Låg</button><button type="button" data-graphics="high" aria-pressed="false">Hög</button></div></div>
+    <div class="graphicsChoiceWrap" id="startGraphicsChoice"><div class="graphicsChoiceLabel">Grafik</div><div class="seg graphicsQuality" role="group" aria-label="Grafik"><button type="button" class="sel" data-graphics="low" aria-pressed="true">Prestanda (2D)</button><button type="button" data-graphics="high" aria-pressed="false">Detaljerad (3D)</button></div></div>
     <div class="seg" id="themeSeg"><button data-t="kids">Barn</button><button data-t="adult">Vuxen</button></div>
     <div class="adultThemePick" id="adultStyleStartBox" hidden><div class="lbl">Vuxentema</div><div class="seg" id="adultStyleStart"><button data-a="neon">Neon</button><button data-a="ibiza">Ibiza</button><button data-a="metal">Metal</button></div></div>
     <button id="stContinue" class="alt" hidden>Tillbaka</button>
@@ -191,7 +193,7 @@ body.adult[data-adult-style="metal"] #logo p{color:#d7d9da}
     <p class="small">Smeknamnet hör ihop med dina achievements, high scores och din utveckling på den här enheten, och följer med i säkerhetskopior.</p>
     <input id="nickInput" type="text" maxlength="16" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="Smeknamn" aria-describedby="nickErr">
     <div id="nickErr" role="alert"></div>
-    <div class="graphicsChoiceWrap" id="nickGraphicsChoice"><div class="graphicsChoiceLabel">Grafik</div><div class="seg graphicsQuality" role="group" aria-label="Grafik"><button type="button" class="sel" data-graphics="low" aria-pressed="true">Låg</button><button type="button" data-graphics="high" aria-pressed="false">Hög</button></div></div>
+    <div class="graphicsChoiceWrap" id="nickGraphicsChoice"><div class="graphicsChoiceLabel">Grafik</div><div class="seg graphicsQuality" role="group" aria-label="Grafik"><button type="button" class="sel" data-graphics="low" aria-pressed="true">Prestanda (2D)</button><button type="button" data-graphics="high" aria-pressed="false">Detaljerad (3D)</button></div></div>
     <div class="row"><button class="alt" id="nickRandom" type="button">Slumpa nytt</button></div>
     <div class="row"><button class="alt" id="nickCancel" type="button" hidden>Avbryt</button><button class="pk" id="nickOkFirst" type="button">Gå vidare</button><button class="pk" id="nickOkEdit" type="button" hidden>Spara</button></div>
   </div>
@@ -199,7 +201,7 @@ body.adult[data-adult-style="metal"] #logo p{color:#d7d9da}
 <script>try{var p=JSON.parse(localStorage.getItem('bb_profile')||'null');if(!p||typeof p.nick!=='string'||p.nick.length<2){document.getElementById('start').classList.remove('on');document.getElementById('nick').classList.add('on')}}catch(e){}</script>
 <div id="menu" class="scr">
   <div id="menuNav">
-    <button class="alt" id="bStartBack">Tillbaka</button><button class="alt" id="langB" aria-label="Byt språk / Change language">EN</button><button class="alt graphicsToggle" id="graphicsB" aria-pressed="false">Grafik: Låg</button><button class="alt" id="studioB">Chart Studio</button><button class="alt" id="musB" aria-label="Menymusik">♪</button><div id="cameraMenuB" class="cameraModeGroup" hidden><select class="cameraModeSelect" aria-label="Kamera" translate="no"><option value="A">Kamera: Automatisk</option><option value="1">Kamera: Standard</option><option value="2">Kamera: Balkong</option><option value="3">Kamera: Från sidan</option><option value="4">Kamera: Nära scenen</option></select></div>
+    <button class="alt" id="bStartBack">Tillbaka</button><button class="alt" id="langB" aria-label="Byt språk / Change language">EN</button><button class="alt graphicsToggle" id="graphicsB" aria-pressed="false">Grafik: Prestanda (2D)</button><button class="alt" id="studioB">Chart Studio</button><button class="alt" id="musB" aria-label="Menymusik">♪</button><div id="cameraMenuB" class="cameraModeGroup" hidden><select class="cameraModeSelect" aria-label="Kamera" translate="no"><option value="A">Kamera: Automatisk</option><option value="1">Kamera: Standard</option><option value="2">Kamera: Balkong</option><option value="3">Kamera: Från sidan</option><option value="4">Kamera: Nära scenen</option></select></div>
   </div>
   <div id="logo"><h1 id="logoTxt">MIDI-Beat</h1><div class="small profileDisplay" data-profile-display translate="no"></div><p>Fingertrumma till vilken låt som helst</p></div>
   <div class="mbox panel">
@@ -834,7 +836,7 @@ input[type=range]{width:100%;height:32px;accent-color:var(--yel)}
     <div class="adultThemePick" id="adultStyleSetBox" hidden><div class="lbl">Vuxentema</div><div class="seg" id="adultStyleSet"><button data-a="neon">Neon</button><button data-a="ibiza">Ibiza</button><button data-a="metal">Metal</button></div></div>
     <div id="envBox"><div class="lbl" style="margin-top:14px">Miljö runt notbanan</div>
     <div class="seg" id="envSeg" style="margin-top:8px"><button data-e="club">Klubb</button><button data-e="studio">Studio</button><button data-e="beach">Strand</button><button data-e="space">Rymden</button><button data-e="random">Slumpa</button></div></div>
-    <div class="graphicsChoiceWrap" id="settingsGraphicsChoice"><div class="graphicsChoiceLabel">Grafik</div><div class="seg graphicsQuality" role="group" aria-label="Grafik"><button type="button" class="sel" data-graphics="low" aria-pressed="true">Låg</button><button type="button" data-graphics="high" aria-pressed="false">Hög</button></div></div>
+    <div class="graphicsChoiceWrap" id="settingsGraphicsChoice"><div class="graphicsChoiceLabel">Grafik</div><div class="seg graphicsQuality" role="group" aria-label="Grafik"><button type="button" class="sel" data-graphics="low" aria-pressed="true">Prestanda (2D)</button><button type="button" data-graphics="high" aria-pressed="false">Detaljerad (3D)</button></div></div>
     <label class="f">Renderingsupplösning<select id="resolutionSel"><option value="economy">Låg – spara prestanda</option><option value="standard">Standard – originalupplösning</option><option value="sharp">Hög – skarpare bild</option></select></label><div class="small" id="renderResolutionInfo" aria-live="polite"></div>
     <div class="displayAdjust"><label class="f">Ljusstyrka <b id="brightnessV">100%</b><input id="brightness" type="range" min="70" max="150" step="5" value="100"></label><label class="f">Kontrast <b id="contrastV">100%</b><input id="contrast" type="range" min="70" max="150" step="5" value="100"></label><label class="f">Färgmättnad <b id="saturationV">100%</b><input id="saturation" type="range" min="0" max="150" step="5" value="100"></label><button class="alt" id="displayReset">Återställ bild</button></div>
     <div class="lbl" style="margin-top:14px">Visning</div>
@@ -1232,6 +1234,8 @@ body.adult{--scroll-thumb:#425b6d;--scroll-hover:#6b9aa7}
 <link rel="stylesheet" href="tv.css">
 <script src="tv.js"></script>
 <script src="versus.js"></script>
+<script src="help.js"></script>
+<script src="tips.js"></script>
 <script src="midi/devices-data.js"></script>
 <script src="midi/devices.js"></script>
 <script src="three.min.js"></script>
@@ -1264,7 +1268,8 @@ body.adult{--scroll-thumb:#425b6d;--scroll-hover:#6b9aa7}
 {
 /* ================= Data ================= */
 const $=id=>document.getElementById(id);
-const BUILD='v1.1.92-public';
+const BUILD='v1.1.99-public';
+if(location.pathname.split('/').includes('beta')){document.title+=' – Beta';addEventListener('DOMContentLoaded',()=>{const b=document.createElement('div');b.textContent='BETA';b.style.cssText='position:fixed;top:2px;left:50%;transform:translateX(-50%);z-index:9999;color:#ffca66;font:bold 10px sans-serif;pointer-events:none';document.body.append(b)})}
 // BEGIN HIGH GRAPHICS STATE
 // Declared here, not next to the High code: buildHighway() runs during startup and calls highGameOff(),
 // which reads these bindings (a later `let` would throw a ReferenceError and stop the whole script).
@@ -1523,7 +1528,7 @@ Object.assign(EN,{"Spela direkt på pekskärmen":"Play directly on the touchscre
 Object.assign(EN,{'Ogiltigt sample – byt ljud':'Invalid sample – replace sound','Auto – touch, tangentbord och egna samples':'Auto – touch, keyboard and custom samples'});
 Object.assign(EN,{'Byt svårighetsgrad':'Change difficulty','Välj en ny nivå för att starta om låten.':'Choose a new difficulty to restart the song.','Mina noter behålls exakt; svårigheten ändrar noternas hastighet.':'Your own notes stay unchanged; difficulty changes note speed.','Inga noter på denna nivå i den valda delen. Välj en annan svårighetsgrad.':'No notes at this difficulty in the selected part. Choose another difficulty.','Spelet kunde inte starta eller fortsätta. Försök igen.':'The game could not start or continue. Please try again.'});
 Object.assign(EN,{'Fortsätt med nuvarande styrning':'Continue with current controls'});
-Object.assign(EN,{'Adult-tema':'Adult theme','Vuxentema':'Adult theme','Barn':'Kids','Vuxen':'Adult','Grafik':'Graphics','Låg':'Low','Hög':'High','Laddar grafik…':'Loading graphics…','Använd originalgrafik':'Use original graphics','Använd förbättrad grafik':'Use enhanced graphics','Hög grafik är inte tillgänglig':'High graphics unavailable'});
+Object.assign(EN,{'Adult-tema':'Adult theme','Vuxentema':'Adult theme','Barn':'Kids','Vuxen':'Adult','Grafik':'Graphics','Prestanda (2D)':'Performance (2D)','Detaljerad (3D)':'Detailed (3D)','Låg':'Low','Hög':'High','Prestanda (2D)':'Performance (2D)','Detaljerad (3D)':'Detailed (3D)','Laddar grafik…':'Loading graphics…','Använd originalgrafik':'Use original graphics','Använd förbättrad grafik':'Use enhanced graphics','Detaljerad grafik är inte tillgänglig':'Detailed graphics unavailable'});
 Object.assign(EN,{'Fyra pads använder de första fyra av dina åtta tangenter tills du skapar en egen fyrpadsbindning.':'Four pads use the first four of your eight keys until you create a separate four-pad mapping.','Styrning':'Controls','Utseende':'Appearance','Ljud & AI':'Audio & AI','Avsnitt':'Section','Info':'Info','Menyflikar':'Menu tabs'});
 Object.assign(EN,{'Bomber':'Bombs','Undvik grå taggiga noter (Svår / Expert).':'Avoid the grey spiked notes (Hard / Expert).','BOMB!':'BOMB!','−40 % groove · streak nollställd':'−40% groove · streak reset','Bomber: {0} undvikna · {1} träffade':'Bombs: {0} avoided · {1} hit','Bomber på':'Bombs on','Bomber av':'Bombs off','Utan bomber':'Without bombs','Med bomber':'With bombs','Lycka till!':'Good luck!','Ha kul!':'Have fun!','Dags för rekord?':'Highscore time?','Hitta groovet':'Find your groove','Släpp loss!':'Let the beat drop!','En till låt?':'One more song?','Håll takten':'Feel the rhythm','Kör hårt!':'You got this!','Spela med känsla':'Play with feeling','Dansgolvet väntar':'The dancefloor awaits'});
 Object.assign(EN,{'Inräkning:':'Count in:'});
@@ -6486,7 +6491,7 @@ function awardNote(best,t,vel,bd,lane,b){
   const ms=MILE[game.combo]||(game.combo%50===0||game.combo===25?'{0} i rad!':null);
   game.missRow=0;
   streakFeedback(game.combo);
-  window.mbLed?.hit(lane);if(ms)window.mbLed?.wave(21);
+  if(VS_ROLE){parent.__bbVersus.led(VS_ROLE,'hit',lane);if(ms)parent.__bbVersus.led(VS_ROLE,'wave')}else{window.mbLed?.hit(lane);if(ms)window.mbLed?.wave(21);}
   if(game.combo%100===0)startParty();
   if(game.combo%10===0||ms){const big=game.combo%50===0;djCheer(big?2:1)}
   if(ms){bigText(T(ms,game.combo));hostReact('happy');crowd.forEach((c,i)=>{if(c.visible)runLater(()=>jump(c,3.2),i*30)})}
@@ -6496,7 +6501,7 @@ function avoidBomb(n){if(n.st)return;n.st=6;game.bombsAvoided=(game.bombsAvoided
 function hitBomb(n,lane,b){
   n.st=5;game.bombsHit=(game.bombsHit||0)+1;if(n.mesh){n.mesh.visible=false;n.mesh=null}
   game.combo=0;game.party=0;addMeter(-.4);resetStreakFeedback();padMiss(b);hostReact('oops');
-  crowdBombAt=performance.now();bombExplosion(lane);window.mbLed?.wave(5);judgeText(T('BOMB!'),'m',T('−40 % groove · streak nollställd'));updHud();
+  crowdBombAt=performance.now();bombExplosion(lane);if(VS_ROLE)parent.__bbVersus.led(VS_ROLE,'bomb');else window.mbLed?.wave(5);judgeText(T('BOMB!'),'m',T('−40 % groove · streak nollställd'));updHud();
   if(ctx){const play=()=>{if(!game.on||game.paused||ctx.state!=='running')return;const t=ctx.currentTime+.008;
     sweep(ctx,ctx.destination,t,125,35,.18,.38,.32);noise(ctx,noiseBuf||makeNoise(ctx),env(ctx,ctx.destination,t,.38,.28),t,.30,'lowpass',1600);noise(ctx,noiseBuf||makeNoise(ctx),env(ctx,ctx.destination,t,.16,.07),t,.09,'highpass',2200);};
     if(ctx.state==='running')play();else ctx.resume().then(play).catch(()=>{});
@@ -6508,7 +6513,7 @@ function miss(n){if(game.failed)return;if(n.bomb){avoidBomb(n);return}hideHoldVi
   if(n.t<(game.graceT||0)){game.combo=0;updHud();return} // första takten: inget MISS, inget avdrag (intro, brus och falska slag före första takten)
   if(n.star&&game.phr[n.star])game.phr[n.star].broken=true;
   if(game.challenge){game.life-=.06;if(game.life<=0){failGame();return}updateChallengeDanger()}
-  game.missRow=(game.missRow||0)+1;hostReact(game.combo>=10||game.missRow>=3?'sad':'oops');if(game.combo>=10)djSad();if(game.combo>=10)bigText(T('Oj!'));game.combo=0;addMeter(S.diff==='hard' ? -.16 : S.diff==='adv' ? -.12 : -.08);window.mbLed?.miss(n.lane);padMiss(laneBlob(n.lane));judgeText('MISS','m','');updHud()}
+  game.missRow=(game.missRow||0)+1;hostReact(game.combo>=10||game.missRow>=3?'sad':'oops');if(game.combo>=10)djSad();if(game.combo>=10)bigText(T('Oj!'));game.combo=0;addMeter(S.diff==='hard' ? -.16 : S.diff==='adv' ? -.12 : -.08);if(VS_ROLE)parent.__bbVersus.led(VS_ROLE,'miss',n.lane);else window.mbLed?.miss(n.lane);padMiss(laneBlob(n.lane));judgeText('MISS','m','');updHud()}
 function updHud(){$('score').textContent=game.score.toLocaleString(S.lang==='en'?'en-US':'sv-SE');const cn=$('comboN'),mu=$('mult'),mt='x'+Math.round(mult()*runScoreFactor(game)*100)/100;
   if(cn.textContent!=String(game.combo)){cn.textContent=game.combo;if(game.combo){cn.classList.remove('bump');void cn.offsetWidth;cn.classList.add('bump')}}
   if(mu.textContent!==mt){mu.textContent=mt;mu.classList.remove('bump');void mu.offsetWidth;mu.classList.add('bump')}$('mult').classList.toggle('gr',!!game.groove);
@@ -6649,7 +6654,7 @@ function onMidi(e){
   if(cmd!==0x90||!v)return;
   {const sent=fbSent.get(ch+':'+n);if(sent&&Math.abs((e.timeStamp||performance.now())-sent)<8)return} // eko av vår egen feedback
   $('lastMidi').textContent=T('Senaste: kanal {0}, not {1}, styrka {2}',ch,n,v);
-  if(wiz.on){wizHit(ch,n);return}
+  if(wiz.on){wizHit(ch,n,e.target);return}
   if(learning!=null){S.map8[ch+':'+n]=learning;setPhysicalPadKey(learning,ch+':'+n);saveS();sfx(learning);bonk(menuBlobs[learning]);jump(menuBlobs[learning],4);
     if(learnAll&&learning<7)learning++;else{learning=null;learnAll=false}renderLanes();return}
   if(!sourceAllowed('midi'))return;
@@ -6670,7 +6675,7 @@ if(window.BBNative&&!VS_ROLE){(()=>{const N=window.BBNative;let off=null;
   const acc={inputs:new Map(),outputs:new Map(),onstatechange:null,sysexEnabled:false};
   window.__bbMidiDevices=json=>{const list=typeof json==='string'?JSON.parse(json):json,keep=new Map();for(const [k,v] of acc.inputs)keep.set(k,v.onmidimessage);acc.inputs.clear();acc.outputs.clear();
     for(const d of list){if(d.in)acc.inputs.set(d.id,{id:d.id,name:d.name,type:'input',state:'connected',onmidimessage:keep.get(d.id)||null});
-      if(d.out)acc.outputs.set(d.id,{id:d.id,name:d.name,type:'output',state:'connected',send(data,ts){const delay=ts?Math.max(0,ts-performance.now()):0;try{N.midiSend(d.id,Array.from(data).join(','),Math.round(delay))}catch(e){}}})}
+      if(d.out)acc.outputs.set(d.id,{id:d.id,name:d.name,label:d.label,type:'output',state:'connected',send(data,ts){const delay=ts?Math.max(0,ts-performance.now()):0;if(N.midiSend(d.id,Array.from(data).join(','),Math.round(delay))===false)throw Error('MIDI output failed: '+d.id)}})}
     if(acc.onstatechange)acc.onstatechange({});if(midiAcc===acc)refreshMidi()};
   window.__bbMidiIn=(id,b0,b1,b2,nano)=>{const i=acc.inputs.get(id);if(i&&i.onmidimessage)i.onmidimessage({data:new Uint8Array([b0,b1,b2]),timeStamp:nano&&off!=null?nano/1e6+off:performance.now(),target:i})};
   navigator.requestMIDIAccess=()=>{try{N.midiStart()}catch(e){}return Promise.resolve(acc)}})()}
@@ -6719,7 +6724,7 @@ function requestMidiAccess(){
   }).finally(()=>{midiPending=null});return midiPending
 }
 $('midiTxt').textContent=T('MIDI: tryck för att ansluta');
-if(!VS_ROLE){mbDevices.init({S,saveS,scan:()=>{window.BBNative?.midiStart();return requestMidiAccess().then(a=>{if(a)refreshMidi()})},laneCount:()=>game.on?NL:S.lanes,padKey:i=>S.padOrder[i]||Object.keys(S.map8).find(k=>S.map8[k]===i)});$('bSet').addEventListener('click',()=>mbDevices.refresh())}
+if(!VS_ROLE){mbDevices.init({S,saveS,requireLearn:true,padsChanged:()=>renderLanes(),scan:()=>{window.BBNative?.midiStart();return requestMidiAccess().then(a=>{if(a)refreshMidi()})},laneCount:()=>game.on?NL:S.lanes,padKey:i=>S.padOrder[i]||Object.keys(S.map8).find(k=>S.map8[k]===i)});$('bSet').addEventListener('click',()=>mbDevices.refresh())}
 
 /* ================= Menyer ================= */
 function alertBox(msg){stopRun();safeClearRunFx();game.mode='menu';show('menu');$('songname').textContent=msg}
@@ -7766,7 +7771,10 @@ function wizRender(){
 }
 function wizStart(){wiz.from=game.mode;wiz.count=wiz.from==='start'?S.lanes:8;ensureCtx();S.input='midi';saveS();updateInputUI();$('wizSaved').hidden=!Object.keys(S.map8||{}).length;wiz.on=true;wiz.step=0;wiz.keys=[];wiz.backup=Object.assign({},S.map8);wiz.backupOrder=S.padOrder.slice();$('wizMsg').textContent='';game.mode='wiz';show('wiz');window.mbDevices?.renderWizard();wizRender()}
 function wizSave(){S.map8=wiz.count===4?Object.fromEntries(Object.entries(wiz.backup||{}).filter(([k,i])=>i>=4&&!wiz.keys.includes(k))):{};wiz.keys.forEach((k,i)=>{if(k)S.map8[k]=i});S.padOrder=normalizePadOrder(wiz.count===4?[...Array.from({length:4},(_,i)=>wiz.keys[i]||null),...wiz.backupOrder.slice(4).map(k=>wiz.keys.includes(k)?null:k)]:wiz.keys);window.mbDevices?.saveLayout(wiz.keys);saveS()}
-function wizHit(ch,n){
+async function wizHit(ch,n,port){
+  if(wiz.busy)return;
+  if(wiz.step===0&&port){wiz.busy=true;let repeat=false;try{repeat=await window.mbDevices?.learnInput(port)}finally{wiz.busy=false}if(!wiz.on)return;if(repeat){$('wizMsg').textContent=S.lang==='en'?'Port detected. Press pad 1 again in Programmer mode.':'Port identifierad. Tryck på pad 1 igen i Programmer-läge.';return}}
+
   const key=ch+':'+n;
   if(wiz.step>=wiz.count){const i=wiz.keys.indexOf(key);
     if(i<0){$('wizMsg').textContent=T('Den padden (kanal {0}, not {1}) är inte kopplad.',ch,n);return}
@@ -7774,7 +7782,7 @@ function wizHit(ch,n){
   const dup=wiz.keys.indexOf(key);
   if(dup>=0){$('wizMsg').textContent=T('Den padden är redan kopplad till {0}. Slå på nästa pad.',T(INS[dup].name));return}
   $('wizMsg').textContent='';wiz.keys[wiz.step]=key;sfx(wiz.step);jump(menuBlobs[wiz.step],5);bonk(menuBlobs[wiz.step]);
-  wiz.step++;wizSave();wizRender();
+  wiz.step++;wizSave();if(wiz.step>=wiz.count)window.mbDevices?.finishLearn();wizRender();
 }
 $('bWiz').onclick=()=>{requestMidiAccess().then(a=>{if(a&&game.mode==='set'&&S.input==='midi')wizStart()})};
 // ---- Startval: virtuellt eller MIDI. MIDI kräver att padsen kopplas (annars vet spelet inte vilka noter padsen skickar) ----
@@ -7817,10 +7825,10 @@ $('stBack').onclick=stopMidiWait;
 $('midiChip').onclick=()=>{requestMidiAccess().then(a=>{if(game.mode!=='menu'||S.input!=='midi')return;if(a&&a.inputs.size)wizStart();else{$('songname').textContent=T(midiErr||'Anslut padsen med USB-C och öppna sidan i Chrome. Sedan kan du koppla dem här.')}})};
 $('wizSkip').onclick=()=>{wiz.keys[wiz.step]=null;wiz.step++;wizSave();wizRender()};
 $('wizUndo').onclick=()=>{if(!wiz.step)return;wiz.step--;wiz.keys.length=wiz.step;wizSave();wizRender()};
-$('wizBack').onclick=()=>{if(!wiz.on)return;S.map8=wiz.backup;S.padOrder=wiz.backupOrder.slice();saveS();wiz.on=false;stopMidiWait();game.mode=wiz.from==='start'?'start':wiz.from==='set'?'set':'menu';show(game.mode);if(game.mode==='set')updSet()};
+$('wizBack').onclick=()=>{if(!wiz.on)return;window.mbDevices?.cancelLearn();S.map8=wiz.backup;S.padOrder=wiz.backupOrder.slice();saveS();wiz.on=false;stopMidiWait();game.mode=wiz.from==='start'?'start':wiz.from==='set'?'set':'menu';show(game.mode);if(game.mode==='set')updSet()};
 $('wizRedo').onclick=()=>{wiz.step=0;wiz.keys=[];wizRender()};
-$('wizSaved').onclick=()=>{S.map8=wiz.backup;S.padOrder=wiz.backupOrder.slice();saveS();wiz.on=false;game.mode='menu';show('menu');$('songname').textContent=T('{0} pads kopplade.',Object.keys(S.map8).length)};
-$('wizDone').onclick=()=>{if(!wiz.keys.some(Boolean)){S.map8=wiz.backup;S.padOrder=wiz.backupOrder.slice()}else wizSave();saveS();wiz.on=false;game.mode='menu';show('menu');
+$('wizSaved').onclick=()=>{window.mbDevices?.cancelLearn();S.map8=wiz.backup;S.padOrder=wiz.backupOrder.slice();saveS();wiz.on=false;game.mode='menu';show('menu');$('songname').textContent=T('{0} pads kopplade.',Object.keys(S.map8).length)};
+$('wizDone').onclick=()=>{if(wiz.keys.some(Boolean)&&wiz.step>=wiz.count)window.mbDevices?.finishLearn();else window.mbDevices?.cancelLearn();if(!wiz.keys.some(Boolean)){S.map8=wiz.backup;S.padOrder=wiz.backupOrder.slice()}else wizSave();saveS();wiz.on=false;game.mode='menu';show('menu');
   $('songname').textContent=wiz.keys.filter(Boolean).length?T('{0} pads kopplade.',wiz.keys.filter(Boolean).length):''};
 
 // Tangentbordsguide: båda layouterna sparas atomärt när användaren trycker Spara.
@@ -10809,10 +10817,10 @@ function updateHighLoading(){
 }
 function refreshGraphicsUI(){
  syncCameraButtons();
- const busy=highLoadingVisible(),on=S.graphics==='high'&&!busy,label=busy?(S.lang==='sv'?'Laddar grafik…':'Loading graphics…'):T('Grafik')+': '+T(on?'Hög':'Låg');
+ const busy=highLoadingVisible(),on=S.graphics==='high'&&!busy,label=busy?(S.lang==='sv'?'Laddar grafik…':'Loading graphics…'):T('Grafik')+': '+T(on?'Detaljerad (3D)':'Prestanda (2D)');
  for(const id of ['graphicsB','startGraphicsB']){
    const el=$(id);if(!el)continue;el.textContent=label;el.setAttribute('aria-pressed',String(on));el.setAttribute('aria-busy',String(busy));
-   el.title=busy?(S.lang==='sv'?'Tryck för att välja Låg':'Click to select Low'):(ADULT()?highAssetError:kidsHighError)?T('Hög grafik är inte tillgänglig'):T(on?'Använd originalgrafik':'Använd förbättrad grafik');
+   el.title=busy?(S.lang==='sv'?'Tryck för att välja Prestanda (2D)':'Click to select Performance (2D)'):(ADULT()?highAssetError:kidsHighError)?T('Detaljerad grafik är inte tillgänglig'):T(on?'Använd originalgrafik':'Använd förbättrad grafik');
  }
  for(const id of ['nickGraphicsChoice','startGraphicsChoice','settingsGraphicsChoice']){
    const group=$(id);if(!group)continue;
@@ -10826,7 +10834,7 @@ function refreshGraphicsUI(){
 let graphicsNoticeTimer=null;
 function showGraphicsFallback(){
  const el=$('graphicsNotice');if(!el)return;
- el.textContent=S.lang==='sv'?'Den höga grafiken kunde inte visas. Låg används. Välj Hög för att försöka igen.':'High graphics could not be displayed. Using Low. Select Graphics to retry.';
+ el.textContent=S.lang==='sv'?'Den detaljerade grafiken kunde inte visas. Prestanda används. Välj Detaljerad för att försöka igen.':'Detailed graphics could not be displayed. Using Performance. Select Graphics: Detailed to try again.';
  el.hidden=false;clearTimeout(graphicsNoticeTimer);graphicsNoticeTimer=setTimeout(()=>{el.hidden=true},7000);
 }
 // Native's packaged assets use its unchanged script-loading route. Web/PWA
@@ -11175,6 +11183,7 @@ if(VS_ROLE){
     audio:ensureCtx,output:()=>analyser,heard:heardCtxTime,stopMenu:()=>{crowdAudio?.stop();mbStop(true)},
     readyAudio:audioReady,click:(at)=>click(ctx,ctx.destination,at,true),
     midi:requestMidiAccess,
+    ledOptions:c=>window.mbLed?.vsOptions(c),ledTest:c=>window.mbLed?.vsTest(c),ledStart:c=>window.mbLed?.vsStart(c),ledStop:()=>window.mbLed?.vsStop(),ledEvent:(n,k,l)=>window.mbLed?.vsEvent(n,k,l),
     song:async()=>{
       if(songStarting||chartFileBusy||game.mode!=='song'||!game.buf)throw Error('Song unavailable');
       if(selectedDrumSound()==='custom')await loadSampleKit();

@@ -3,7 +3,11 @@
 # MIDI-Beat
 
 <p align="center">
-  <a href="https://quadpunk.github.io/Midibeat/"><img src="https://img.shields.io/badge/PLAY_MIDI--BEAT-16803C?style=for-the-badge&amp;logo=googleplay&amp;logoColor=white" alt="Play MIDI-Beat" height="42"></a>
+  <a href="https://quadpunk.github.io/Midibeat/"><img src="https://img.shields.io/badge/PLAY_MIDI--BEAT_STABLE-16803C?style=for-the-badge&amp;logo=googleplay&amp;logoColor=white" alt="Play MIDI-Beat" height="42"></a>
+</p>
+
+<p align="center">
+  <a href="https://quadpunk.github.io/Midibeat/beta/"><img src="https://img.shields.io/badge/PLAY_MIDI--BEAT_BETA-A36B16?style=for-the-badge" alt="Play MIDI-Beat Beta" height="42"></a>
 </p>
 
 <p align="center">
@@ -167,3 +171,9 @@ Hackar det i Windows: sätt Grafik till Låg och välj högpresterande GPU för 
 ## MIDI device profiles
 
 Pick your controller (searchable, with auto detect) for setup help and, on ten beta profiles (nine Launchpads and APC Mini MK2), pad LED feedback (not yet hardware tested). See [docs/MIDI_DEVICES.md](docs/MIDI_DEVICES.md).
+
+## Help
+
+The main menu has a searchable FAQ. Edit questions, answers and diagrams in `app/src/main/assets/www/help.js`.
+
+Loading screen tips are listed in `app/src/main/assets/www/tips.js`.

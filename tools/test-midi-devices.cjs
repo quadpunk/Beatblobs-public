@@ -38,3 +38,15 @@ assert(ctx.window.MB_DEVICE_DB.devices.every(x=>x.setup_sv&&x.setup_en));
   d.selectProfile('auto');assert(d.setupHelp().includes('Note View'));
   console.log('midi device tests OK');
 })();
+
+// ---- each MIDI device keeps its own learned pads and LED choice ----
+{const w={console,setTimeout,clearTimeout,addEventListener(){},document:{getElementById:()=>null,createElement:()=>({append(){},style:{}})},navigator:{}};
+ w.window=w;vm.createContext(w);for(const f of ['devices-data.js','devices.js'])vm.runInContext(fs.readFileSync(__dirname+'/../app/src/main/assets/www/midi/'+f,'utf8'),w);
+ const S={devId:'auto',led:false,map8:{},padOrder:Array(8).fill(null)};let changed=0;
+ const boot=()=>w.mbDevices.init({S,saveS(){},scan(){},laneCount:()=>8,padKey:()=>null,padsChanged:()=>changed++});
+ boot();w.mbDevices.ports(['Pad A']);S.map8={'1:36':0};S.padOrder[0]='1:36';
+ w.mbDevices.ports([]);w.mbDevices.ports(['Pad B']);assert.equal(Object.keys(S.map8).length,0,'new device starts empty');
+ S.map8={'1:60':0};w.mbDevices.ports(['Pad B','Pad A']);assert(S.map8['1:60']===0,'adding a device keeps the pads in use');
+ w.mbDevices.ports(['Pad A','Pad A port 2']);assert.equal(S.map8['1:36'],0,'first device gets its pads back');assert.equal(S.padOrder[0],'1:36');
+ boot();w.mbDevices.ports(['Pad B']);assert.equal(S.map8['1:60'],0,'remembered after restart');assert(changed>=3);
+ console.log('midi per-device pads OK')}

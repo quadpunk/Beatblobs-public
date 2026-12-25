@@ -81,3 +81,5 @@ async function run(){
  console.log('PASS: independent four-pad mappings, overlapping input rejection, one audio source, independent input routing, shared pause/resume, results, replay, cleanup and isolated TV Versus mappings');
 }
 run().catch(e=>{console.error(e);process.exitCode=1});
+// The results screen has a Back button that returns to the Versus setup.
+assert(src.includes("[tr('Tillbaka','Back'),toSetup]")&&src.includes('function toSetup(){close();open()}'),'results Back button');
