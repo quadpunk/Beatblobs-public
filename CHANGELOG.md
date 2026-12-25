@@ -1,3 +1,16 @@
+## 1.1.99 – LED fault recovery and menu crowd lighting
+
+- Retry failed gameplay LED sends, cancel pending single-player recovery when LED is disabled or released, and defer reassertion during streak waves.
+- Independent bounded Versus LED recovery, exact output identity on retry, and pause/resume reassertion.
+- Stronger and wider menu crowd light pools and visible overhead beams using the existing Neon crowd lighting shader; no extra fixtures or geometry. Detailed graphics only.
+- MIDI reconnect, LED profiles, Versus and integrated graphics tests passed. Physical controllers and visual GPU rendering still require verification.
+
+## 1.1.99 – LED recovery during a song
+
+- After a replug the pad is set up again for up to 8 s, and a failed send is retried.
+- Pausing or resuming sets Programmer mode and pad colors again.
+- The reported in-song failure could not be reproduced in the browser simulation; needs confirmation on a Launchpad Mini MK3.
+
 ## 1.1.99 – DJ anatomy refinement
 
 - Shortened 2D upper arms (70 to 59) and forearms (71 to 53), tapered arm contours and reduced hand/finger size.

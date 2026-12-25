@@ -278,7 +278,7 @@ function create(host){
     if(phase==='resume'){clearTimeout(resumeTimer);stopAudio();phase='paused'}
     else if(phase==='running'){frozen=position();phase='paused';stopAudio();players.forEach(p=>p?.suspend())}
     else return;
-    el('.vsPause').disabled=true;
+    host.ledReassert?.();el('.vsPause').disabled=true;
     overlayShow(tr('Paus','Paused'),tr('Båda spelarna är pausade.','Both players are paused.'),[[tr('Fortsätt','Resume'),resume],[tr('Börja om','Restart'),rematch],[tr('Visa resultat','Show results'),finish],[tr('Avsluta','Quit'),close]])
   }
   async function resume(){
@@ -291,7 +291,7 @@ function create(host){
       if(phase!=='resume'||token!==serial)return;
       const left=frozen-position();el('.vsOverlayStatus').textContent=String(Math.max(1,Math.ceil(left)));const mirrorStatus=el('.vsMirror').querySelector('.vsMirrorStatus');if(mirrorStatus)mirrorStatus.textContent=el('.vsOverlayStatus').textContent;
       if(left>0){resumeTimer=setTimeout(tick,40);return}
-      phase='running';players.forEach(p=>p?.resume());el('.vsPause').disabled=false;overlay.hidden=true
+      phase='running';host.ledReassert?.();players.forEach(p=>p?.resume());el('.vsPause').disabled=false;overlay.hidden=true
     }tick()
   }
   function rematch(){

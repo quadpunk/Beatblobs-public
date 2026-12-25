@@ -24,6 +24,8 @@ MIDI-Beat is a free rhythm game that turns your favourite songs into playable dr
 
 ## Play your own music
 
+You can import and play any songs you legally own or have permission to use. Users are responsible for ensuring they have the necessary rights to the music they import.
+
 - Import your favourite songs and generate playable drum charts using AI or Classic drum analysis.
 - Import MIDI drum tracks and compatible rhythm game charts, or record your own notes.
 - Play built-in demo songs, including Glory Days, and practice tracks.
