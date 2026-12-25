@@ -1,0 +1,85 @@
+/* Local versus overlays only; solo and editor selectors are not changed. */
+#bbVersusRoot[hidden],#bbVersusRoot [hidden]{display:none!important}
+#bbVersusRoot{position:fixed;inset:0;z-index:10000;background:#0d1020;color:#fff;isolation:isolate;overflow:hidden}
+#bbVersusRoot .vsSetup{height:100%;display:flex;align-items:center;justify-content:center;padding:12px;overflow:auto;touch-action:pan-y}
+#bbVersusRoot .vsPanel{max-width:740px;width:100%;max-height:100%;overflow:auto;background:#20243b;border:1px solid #525b7c;border-radius:20px;padding:clamp(12px,2vw,24px);text-align:center;touch-action:pan-y}
+#bbVersusRoot h2,#bbVersusRoot h3{margin:0 0 5px}
+#bbVersusRoot p{margin:8px 0}
+#bbVersusRoot .vsIntro,#bbVersusRoot small{color:#c0c6da;font-size:.88rem}
+#bbVersusRoot .vsCards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;text-align:left}
+#bbVersusRoot .vsCard{border:1px solid #697089;border-top:3px solid #3ee0d0;border-radius:12px;padding:10px;display:grid;gap:7px;align-content:start}
+#bbVersusRoot .vsCard:nth-child(2){border-top-color:#ff6ba7}
+#bbVersusRoot .vsField{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:5px;align-items:center;font-size:.85rem}
+#bbVersusRoot select,#bbVersusRoot input{width:100%;min-height:34px;background:#13172b;color:#fff;border:1px solid #65708c;border-radius:7px;padding:4px 5px;font:inherit;pointer-events:auto}
+#bbVersusRoot button{min-height:34px;font-size:clamp(11px,1.9vw,15px);padding:6px 9px;white-space:normal;line-height:1.15}
+#bbVersusRoot .vsBindings{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+#bbVersusRoot .vsBindings button{overflow-wrap:anywhere;min-height:38px}
+#bbVersusRoot .vsLearning{outline:2px solid #ffe057!important}
+#bbVersusRoot .vsActions{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;padding-top:8px}
+#bbVersusRoot .vsStatus{font-size:.85rem;min-height:1.3em;color:#ffdd70}
+#bbVersusRoot .vsStage{height:100%;display:flex;flex-direction:column;background:#080b14}
+#bbVersusRoot .vsBar{height:38px;flex-shrink:0;display:grid;grid-template-columns:1fr auto auto 1fr;align-items:center;gap:8px;background:#121827;padding:2px 8px;font-size:clamp(10px,2vw,16px)}
+#bbVersusRoot .vsBar b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#3ee0d0}
+#bbVersusRoot .vsBar b:last-child{text-align:right;color:#ff82b7}
+#bbVersusRoot .vsFrames{display:flex;flex:1;min-height:0;gap:2px;background:#535b75}
+#bbVersusRoot iframe{border:0;width:calc(50% - 1px);height:100%;display:block;min-width:0;background:#101526;touch-action:none}
+#bbVersusRoot .vsOverlay{position:absolute;inset:38px 0 0;background:#070a15b8;display:flex;align-items:center;justify-content:center;z-index:2;padding:12px}
+#bbVersusRoot .vsOverlay .vsPanel{max-width:420px}
+#bbVersusRoot .vsOverlay.vsResult{inset:auto 0 0;background:transparent;pointer-events:none;padding:6px}
+#bbVersusRoot .vsOverlay.vsResult .vsPanel{pointer-events:auto;padding:8px;max-width:520px}
+#bbVersusRoot .vsResult h2{font-size:1.2rem}
+#bbVersusRoot .vsResult p{font-size:.85rem;margin:2px 0}
+body.bb-versus-child #pauseB,body.bb-versus-child #bAgain,body.bb-versus-child #bMenu2,body.bb-versus-child #bResStats,body.bb-versus-child #bAutoPractice,body.bb-versus-child #resFix{display:none!important}
+body.bb-versus-child #res .panel{max-height:100%;overflow:auto;touch-action:pan-y}
+@media(max-width:420px){#bbVersusRoot .vsField{grid-template-columns:1fr;gap:2px}#bbVersusRoot .vsCard{padding:7px}#bbVersusRoot .vsIntro{font-size:.75rem}}
+
+#bbVersusRoot .vsLayoutRow{margin:10px auto;max-width:400px;text-align:left}
+#bbVersusRoot .vsAbove .vsFrames{flex-direction:column-reverse}
+#bbVersusRoot .vsAbove iframe{width:100%;height:calc(50% - 1px);min-height:0;flex:1 1 0}
+#bbVersusRoot .vsAbove iframe:nth-child(2){transform:rotate(180deg)}
+#bbVersusRoot .vsAbove .vsBar{height:30px}
+#bbVersusRoot .vsAbove .vsOverlay:not(.vsResult){inset:30px 0 0}
+#bbVersusRoot .vsAbove .vsOverlay.vsResult{inset:0;align-items:center}
+@media(prefers-reduced-motion:no-preference){#bbVersusRoot .vsSetup:not([hidden]) .vsPanel,#bbVersusRoot .vsOverlay:not([hidden]) .vsPanel{animation:bbMenuEnter .22s ease-out both}}
+
+/* Face-to-face dialogs: one readable panel per player. Results reserve space rather than covering the child results. */
+#bbVersusRoot .vsMirror{display:none}
+#bbVersusRoot .vsAbove .vsOverlay{flex-direction:column;gap:8px;justify-content:space-around}
+#bbVersusRoot .vsAbove .vsMirror{display:flex;width:100%;justify-content:center;transform:rotate(180deg);min-height:0;max-height:48%}
+#bbVersusRoot .vsAbove .vsOverlay>.vsPanel{max-height:48%}
+#bbVersusRoot .vsAbove .vsOverlay.vsResult{position:static;flex-direction:column;gap:2px;padding:2px;flex-shrink:0;max-height:40%;overflow:auto;background:#121827}
+#bbVersusRoot .vsAbove .vsResult .vsPanel{padding:3px;border-radius:8px}
+#bbVersusRoot .vsAbove .vsResult h2{font-size:.9rem}
+#bbVersusRoot .vsAbove .vsResult p{font-size:.75rem}
+#bbVersusRoot .vsAbove .vsResult .vsActions{padding-top:2px}
+#bbVersusRoot .vsWizard .vsCards{grid-template-columns:1fr}
+body.bb-versus-child.adult #stepLbl{top:calc(max(10px,env(safe-area-inset-top)) + 68px);bottom:auto;left:8px;max-width:35vw;font-size:10px;padding:2px 5px}
+
+/* Reserve a result strip at each player's own end, without covering either iframe. */
+#bbVersusRoot .vsAbove .vsOverlay.vsResult{display:contents}
+#bbVersusRoot .vsAbove .vsResult>.vsMirror{order:-1;flex:0 0 auto;max-height:20%;overflow:auto;background:#121827;pointer-events:auto}
+#bbVersusRoot .vsAbove .vsResult>.vsPanel{order:2;flex:0 0 auto;max-height:20%;align-self:center;pointer-events:auto}
+
+/* Larger dialogs: pause and result boxes were hard to read and hit on tablets. */
+#bbVersusRoot .vsOverlay .vsPanel{max-width:min(640px,100%)}
+#bbVersusRoot .vsOverlay.vsResult .vsPanel{max-width:min(820px,100%);padding:clamp(12px,2.5vmin,22px)}
+#bbVersusRoot .vsResult h2{font-size:clamp(1.4rem,4vmin,2.2rem)}
+#bbVersusRoot .vsResult p{font-size:clamp(1rem,2.6vmin,1.35rem);margin:6px 0}
+#bbVersusRoot .vsResult .vsActions button{min-height:48px;min-width:140px;flex:1 1 140px;font-size:clamp(14px,2.4vmin,19px)}
+#bbVersusRoot .vsAbove .vsResult>.vsMirror,#bbVersusRoot .vsAbove .vsResult>.vsPanel{max-height:28%}
+#bbVersusRoot .vsAbove .vsResult h2{font-size:1.1rem}
+#bbVersusRoot .vsAbove .vsResult p{font-size:.9rem;margin:2px 0}
+#bbVersusRoot .vsAbove .vsResult .vsActions button{min-height:40px;min-width:90px;flex:1 1 90px;font-size:13px}
+
+/* Larger setup box, where each player picks controls and difficulty. Height stays compact; Back and Start stay visible. */
+#bbVersusRoot .vsSetup .vsPanel{max-width:min(1100px,100%);padding:clamp(12px,2vmin,18px) clamp(12px,3vmin,28px) 0}
+#bbVersusRoot .vsSetup h2{font-size:clamp(1.3rem,3.6vmin,1.8rem)}
+#bbVersusRoot .vsSetup .vsIntro{font-size:clamp(.85rem,2vmin,1rem);margin:2px 0}
+#bbVersusRoot .vsSetup .vsLayoutRow{max-width:560px;margin:6px auto}
+#bbVersusRoot .vsSetup .vsCards{gap:clamp(10px,2vmin,18px)}
+#bbVersusRoot .vsSetup .vsCard{padding:clamp(8px,1.6vmin,14px);gap:clamp(5px,.9vmin,8px)}
+#bbVersusRoot .vsSetup .vsField{font-size:clamp(.85rem,2.2vmin,1.1rem)}
+#bbVersusRoot .vsSetup select,#bbVersusRoot .vsSetup input{min-height:clamp(34px,5.2vmin,42px)}
+#bbVersusRoot .vsSetup button,#bbVersusRoot .vsSetup .vsBindings button{min-height:clamp(36px,5.2vmin,42px);font-size:clamp(12px,2.1vmin,17px)}
+#bbVersusRoot .vsSetup .vsPanel>.vsActions{position:sticky;bottom:0;background:#20243b;padding:8px 0 clamp(10px,2vmin,16px)}
+#bbVersusRoot .vsSetup .vsPanel>.vsActions button{min-width:180px;min-height:clamp(40px,6vmin,50px)}

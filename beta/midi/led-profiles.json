@@ -1,0 +1,494 @@
+{
+  "schema_version": 1,
+  "profiles": [
+    {
+      "device_id": "novation-launchpad-original",
+      "enabled": true,
+      "protocol_candidate": "legacy red/green",
+      "commands": {
+        "note_status": 144,
+        "layout": "legacy",
+        "palette": "legacy",
+        "colors": [
+          15,
+          62,
+          60,
+          63,
+          31,
+          47,
+          44,
+          13
+        ],
+        "dim": [
+          13,
+          29,
+          28,
+          29,
+          29,
+          29,
+          28,
+          13
+        ],
+        "off": 12,
+        "hit": 63,
+        "miss": 15,
+        "streak": 60
+      },
+      "status": "implemented_beta_hardware_untested",
+      "hardware_tested": false,
+      "source_url": "https://us.novationmusic.com/articles/step-4-create-a-light-show/"
+    },
+    {
+      "device_id": "novation-launchpad-s",
+      "enabled": true,
+      "protocol_candidate": "legacy red/green",
+      "commands": {
+        "note_status": 144,
+        "layout": "legacy",
+        "palette": "legacy",
+        "colors": [
+          15,
+          62,
+          60,
+          63,
+          31,
+          47,
+          44,
+          13
+        ],
+        "dim": [
+          13,
+          29,
+          28,
+          29,
+          29,
+          29,
+          28,
+          13
+        ],
+        "off": 12,
+        "hit": 63,
+        "miss": 15,
+        "streak": 60
+      },
+      "status": "implemented_beta_hardware_untested",
+      "hardware_tested": false,
+      "source_url": "https://us.novationmusic.com/articles/step-4-create-a-light-show/"
+    },
+    {
+      "device_id": "novation-launchpad-mini-mk1",
+      "enabled": true,
+      "protocol_candidate": "legacy red/green",
+      "commands": {
+        "note_status": 144,
+        "layout": "legacy",
+        "palette": "legacy",
+        "colors": [
+          15,
+          62,
+          60,
+          63,
+          31,
+          47,
+          44,
+          13
+        ],
+        "dim": [
+          13,
+          29,
+          28,
+          29,
+          29,
+          29,
+          28,
+          13
+        ],
+        "off": 12,
+        "hit": 63,
+        "miss": 15,
+        "streak": 60
+      },
+      "status": "implemented_beta_hardware_untested",
+      "hardware_tested": false,
+      "source_url": "https://us.novationmusic.com/articles/step-4-create-a-light-show/"
+    },
+    {
+      "device_id": "novation-launchpad-mini-mk2",
+      "enabled": true,
+      "protocol_candidate": "legacy red/green",
+      "commands": {
+        "note_status": 144,
+        "layout": "legacy",
+        "palette": "legacy",
+        "colors": [
+          15,
+          62,
+          60,
+          63,
+          31,
+          47,
+          44,
+          13
+        ],
+        "dim": [
+          13,
+          29,
+          28,
+          29,
+          29,
+          29,
+          28,
+          13
+        ],
+        "off": 12,
+        "hit": 63,
+        "miss": 15,
+        "streak": 60
+      },
+      "status": "implemented_beta_hardware_untested",
+      "hardware_tested": false,
+      "source_url": "https://us.novationmusic.com/articles/step-4-create-a-light-show/"
+    },
+    {
+      "device_id": "novation-launchpad-mk2",
+      "enabled": true,
+      "protocol_candidate": "RGB palette",
+      "commands": {
+        "note_status": 144,
+        "layout": "grid",
+        "palette": "rgb",
+        "colors": [
+          5,
+          13,
+          21,
+          45,
+          53,
+          9,
+          37,
+          49
+        ],
+        "dim": [
+          7,
+          15,
+          23,
+          47,
+          55,
+          11,
+          39,
+          51
+        ],
+        "off": 0,
+        "hit": 3,
+        "miss": 5,
+        "streak": 21,
+        "mode_sysex_prefix": [
+          240,
+          0,
+          32,
+          41,
+          2,
+          24,
+          34
+        ],
+        "mode_on": 0,
+        "mode_off": 0
+      },
+      "status": "implemented_beta_hardware_untested",
+      "hardware_tested": false,
+      "source_url": "https://us.novationmusic.com/articles/step-4-create-a-light-show/"
+    },
+    {
+      "device_id": "novation-launchpad-pro-mk1",
+      "enabled": true,
+      "protocol_candidate": "RGB palette",
+      "commands": {
+        "note_status": 144,
+        "layout": "grid",
+        "palette": "rgb",
+        "colors": [
+          5,
+          13,
+          21,
+          45,
+          53,
+          9,
+          37,
+          49
+        ],
+        "dim": [
+          7,
+          15,
+          23,
+          47,
+          55,
+          11,
+          39,
+          51
+        ],
+        "off": 0,
+        "hit": 3,
+        "miss": 5,
+        "streak": 21,
+        "mode_sysex_prefix": [
+          240,
+          0,
+          32,
+          41,
+          2,
+          16,
+          44
+        ],
+        "mode_on": 3,
+        "mode_off": 0
+      },
+      "status": "implemented_beta_hardware_untested",
+      "hardware_tested": false,
+      "source_url": "https://us.novationmusic.com/articles/step-4-create-a-light-show/"
+    },
+    {
+      "device_id": "novation-launchpad-mini-mk3",
+      "enabled": true,
+      "protocol_candidate": "RGB palette",
+      "commands": {
+        "mode_sysex_prefix": [
+          240,
+          0,
+          32,
+          41,
+          2,
+          13,
+          14
+        ],
+        "note_status": 144,
+        "layout": "grid",
+        "palette": "rgb",
+        "colors": [
+          21,
+          5,
+          13,
+          45,
+          9,
+          49,
+          37,
+          53
+        ],
+        "dim": [
+          23,
+          7,
+          15,
+          47,
+          11,
+          51,
+          39,
+          55
+        ],
+        "off": 0,
+        "hit": 21,
+        "miss": 5,
+        "streak": 9,
+        "default_pads": [
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18
+        ],
+        "led_port_index": 1
+      },
+      "status": "implemented_beta_hardware_untested",
+      "hardware_tested": false,
+      "model_byte": 13
+    },
+    {
+      "device_id": "novation-launchpad-x",
+      "enabled": true,
+      "protocol_candidate": "RGB palette",
+      "commands": {
+        "mode_sysex_prefix": [
+          240,
+          0,
+          32,
+          41,
+          2,
+          12,
+          14
+        ],
+        "note_status": 144,
+        "layout": "grid",
+        "palette": "rgb",
+        "colors": [
+          21,
+          5,
+          13,
+          45,
+          9,
+          49,
+          37,
+          53
+        ],
+        "dim": [
+          23,
+          7,
+          15,
+          47,
+          11,
+          51,
+          39,
+          55
+        ],
+        "off": 0,
+        "hit": 21,
+        "miss": 5,
+        "streak": 9,
+        "default_pads": [
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18
+        ],
+        "led_port_index": 1
+      },
+      "status": "implemented_beta_hardware_untested",
+      "hardware_tested": false,
+      "model_byte": 12
+    },
+    {
+      "device_id": "novation-launchpad-pro-mk3",
+      "enabled": true,
+      "protocol_candidate": "RGB palette",
+      "commands": {
+        "mode_sysex_prefix": [
+          240,
+          0,
+          32,
+          41,
+          2,
+          14,
+          14
+        ],
+        "note_status": 144,
+        "layout": "grid",
+        "palette": "rgb",
+        "colors": [
+          21,
+          5,
+          13,
+          45,
+          9,
+          49,
+          37,
+          53
+        ],
+        "dim": [
+          23,
+          7,
+          15,
+          47,
+          11,
+          51,
+          39,
+          55
+        ],
+        "off": 0,
+        "hit": 21,
+        "miss": 5,
+        "streak": 9,
+        "default_pads": [
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18
+        ],
+        "led_port_index": 0
+      },
+      "status": "implemented_beta_hardware_untested",
+      "hardware_tested": false,
+      "model_byte": 14
+    },
+    {
+      "device_id": "akai-apc-mini-mk2",
+      "enabled": true,
+      "status": "implemented_beta_hardware_untested",
+      "hardware_tested": false,
+      "protocol_candidate": "RGB palette",
+      "commands": {
+        "note_status": 150,
+        "layout": "apc",
+        "palette": "rgb",
+        "colors": [
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5
+        ],
+        "dim": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "off": 0,
+        "hit": 21,
+        "miss": 5,
+        "streak": 9
+      },
+      "source_url": "https://cdn.inmusicbrands.com/akai/attachments/APC%20mini%20mk2%20-%20Communication%20Protocol%20-%20v1.0.pdf"
+    },
+    {
+      "device_id": "ableton-push-2",
+      "enabled": false,
+      "status": "pending_palette_verification",
+      "hardware_tested": false,
+      "protocol_candidate": "RGB palette",
+      "commands": {
+        "note_status": 144,
+        "layout": "push",
+        "palette": "rgb",
+        "colors": [
+          5,
+          13,
+          21,
+          45,
+          53,
+          9,
+          37,
+          49
+        ],
+        "dim": [
+          7,
+          15,
+          23,
+          47,
+          55,
+          11,
+          39,
+          51
+        ],
+        "off": 0,
+        "hit": 3,
+        "miss": 5,
+        "streak": 21
+      },
+      "source_url": "https://github.com/Ableton/push-interface/blob/main/doc/AbletonPush2MIDIDisplayInterface.asc"
+    }
+  ]
+}

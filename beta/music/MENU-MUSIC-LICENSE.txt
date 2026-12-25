@@ -1,0 +1,8 @@
+FutureAmbient_3.mp3 - bundled Beat Blobs menu soundtrack
+
+This recording is supplied by the project owner for use as the menu music
+in Beat Blobs. It is included for playback as part of the game; it is not
+covered by the MIT license for the game code. No separate permission for
+standalone redistribution, modification, remixing or other use is granted.
+Other rights are reserved by the rights holder. Contact the project owner
+for additional permission.

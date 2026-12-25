@@ -1,0 +1,49 @@
+Beat Blobs – CC0 1.0 audience sound effects (5.23)
+All eight recordings were obtained from the publicly available HQ audio
+previews linked by the original Freesound pages. Each individual original
+page explicitly identifies Creative Commons 0 and links to CC0 1.0.
+No earlier Pixabay MP3s remain in this folder. Source credits are voluntary.
+Processed locally: trimmed, leveled, faded, MP3 encoded, and the menu
+ambience crossfaded for looping. The CC0 dedication applies to these sounds.
+License: https://creativecommons.org/publicdomain/zero/1.0/
+Verified: 2026-12-20.
+
+load-cheering.mp3 — small crowd cheering by HowardV
+  Original CC0 page: https://freesound.org/people/HowardV/sounds/264377/
+  Public HQ preview: https://cdn.freesound.org/previews/264/264377_1654262-hq.mp3
+  SHA256 (processed MP3): a1e59700aaec040fc163a3ebd26a60e5f6bb1320f6934fd432826430cecdd42d
+
+load-clapping.mp3 — Applause, small audience by nervousneal
+  Original CC0 page: https://freesound.org/people/nervousneal/sounds/500977/
+  Public HQ preview: https://cdn.freesound.org/previews/500/500977_6110723-hq.mp3
+  SHA256 (processed MP3): 7bda8c386277b9133f9f998e482fcf8b8cddf4a8635d9c7719f80ddf3cdba4bf
+
+fail-boo.mp3 — Booing Crowd by NeoSpica
+  Original CC0 page: https://freesound.org/people/NeoSpica/sounds/504621/
+  Public HQ preview: https://cdn.freesound.org/previews/504/504621_7704891-hq.mp3
+  SHA256 (processed MP3): b24921630cea092fc7f6ce1b8310fffb8db3107a38cab2b5e98830a004c23cce
+
+fail-disapproval.mp3 — crowd booing by HowardV
+  Original CC0 page: https://freesound.org/people/HowardV/sounds/264378/
+  Public HQ preview: https://cdn.freesound.org/previews/264/264378_1654262-hq.mp3
+  SHA256 (processed MP3): f7ed55993d02f093542e598a61de6d26239f8de279178dfa3c7e16033706f6d1
+
+fail-clapping.mp3 — Clapping 4.wav by lchapman1980
+  Original CC0 page: https://freesound.org/people/lchapman1980/sounds/555449/
+  Public HQ preview: https://cdn.freesound.org/previews/555/555449_2896196-hq.mp3
+  SHA256 (processed MP3): c2c320afd729767bab0cf9f515902752c2eea09af3ecf71efd5f59bd7313cd36
+
+success-applause.mp3 — Large crowd applause.wav by Bansemer
+  Original CC0 page: https://freesound.org/people/Bansemer/sounds/160493/
+  Public HQ preview: https://cdn.freesound.org/previews/160/160493_341440-hq.mp3
+  SHA256 (processed MP3): 0423bd2eeed81dc6e3ca7fe9e4b84761f1414098da0774e1d3d29235217c8f4a
+
+success-claps.mp3 — cheering and clapping crowd 1 by AlaskaRobotics
+  Original CC0 page: https://freesound.org/people/AlaskaRobotics/sounds/221568/
+  Public HQ preview: https://cdn.freesound.org/previews/221/221568_1282865-hq.mp3
+  SHA256 (processed MP3): bdda9059f91f6ce594dc460132366a2ab04847c3503236d377a83d5283ff50aa
+
+menu-ambience.mp3 — Generic Crowd Background Noise by billgrip
+  Original CC0 page: https://freesound.org/people/billgrip/sounds/371204/
+  Public HQ preview: https://cdn.freesound.org/previews/371/371204_2147090-hq.mp3
+  SHA256 (processed MP3): a648b451308b4863e198b112c211e00568d03c8b1ab21741e35ec78e72c9e192

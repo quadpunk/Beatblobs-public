@@ -1,0 +1,21 @@
+Beat Blobs – trumdetektering / drum detection
+
+Modellen i adtof-f16.json är ADTOF Frame_RNN av Mickaël Zehren, Marco Alunno och Paolo Bientinesi
+("ADTOF: A large dataset of non-synthetic music for automatic drum transcription", ISMIR 2021),
+https://github.com/MZehren/ADTOF – licens: Creative Commons Attribution-NonCommercial-ShareAlike 4.0
+(https://creativecommons.org/licenses/by-nc-sa/4.0/).
+Vikterna kommer från PyTorch-porten ADTOF-pytorch av Xavier Riley (https://github.com/xavriley/ADTOF-pytorch)
+och har här packats om till float16 utan andra ändringar. Filen delas vidare under samma licens.
+Får inte användas kommersiellt.
+
+Public edition: the model weights and the ADTOF inference adapter (engine.js)
+are grouped as an independently licensed, noncommercial component.
+The adapter is a JavaScript/Web Workers implementation of the cited
+Frame_RNN model, with an optional WebAssembly acceleration path and a
+JavaScript fallback. In this edition the existing adapter has been moved
+to this directory, and its model file has been relocated without altering
+the weights. The adapter is distributed under CC BY-NC-SA 4.0 as well.
+
+Attribution-NonCommercial-ShareAlike 4.0 International:
+https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode.en
+This component is not covered by the Beat Blobs project's MIT license.
