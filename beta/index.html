@@ -5018,12 +5018,12 @@ function buildCrowdPoolRig(g,a,tick,style,menu){
   const tex=ctex(64,128,(c,w,h)=>{for(let j=0;j<h;j++){const u=j/(h-1),r=w*(.04+.45*u),gr=c.createLinearGradient(w/2-r,0,w/2+r,0);gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(.5,`rgba(255,255,255,${.5*(1-u*.65)})`);gr.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=gr;c.fillRect(w/2-r,j,r*2,1)}});
   const units=[],up=new THREE.Vector3(0,1,0),dir=new THREE.Vector3(),right=new THREE.Vector3(),normal=new THREE.Vector3(),view=new THREE.Vector3(),basis=new THREE.Matrix4();
   for(const side of [-1,1])for(let row=0;row<3;row++)for(let col=0;col<2;col++){
-    const x=side*(menu?4+col*5:7+col*9),z=menu?3+row*7:-34+row*15,y=menu?7.2:13.8;
+    const x=side*(menu?2.8+col*5.2:7+col*9),z=menu?2+row*8:-34+row*15,y=menu?7.2:13.8;
     const head=new THREE.Group();head.position.set(x,y,z);root.add(head);head.add(M(new THREE.CylinderGeometry(.19,.28,.55,10),basic(0x25232c)));const lens=M(new THREE.CylinderGeometry(.22,.22,.05,10),basic(0xffffff),[0,.31,0]);head.add(lens);
     const beam=M(new THREE.PlaneGeometry(1,1),basic(0xffffff,{map:tex,transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending}));root.add(beam);units.push({head,lens,beam,x,y,z});
   }
-  tick.push((t,bass)=>{const enabled=a.uniforms.uLabVisual.value>.5;root.visible=enabled;if(!enabled)return;const ph=Math.max(0,neonPhase(t)),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches,step=Math.floor(ph/8),f=ph/8-step,blend=f*f*(3-2*f),energy=menu?.3:Math.max(0,Math.min(1,game.meter||0));
-    units.forEach((u,i)=>{const tx=u.x+(reduced?0:Math.sin(ph*.12+i)*1.5),tz=u.z+(reduced?0:Math.cos(ph*.10+i)*2.1);const c=a.uniforms.uCrowdColors.value[i];c.copy(palette[(step+i*2)%palette.length]).lerp(palette[(step+i*2+1)%palette.length],blend);if(!menu)c.setRGB(c.r+venueHitUniform.value.r*1.1,c.g+venueHitUniform.value.g*1.1,c.b+venueHitUniform.value.b*1.1);if(!menu&&performance.now()-crowdBombAt<450)c.lerp(crowdBombColor,Math.max(0,1-(performance.now()-crowdBombAt)/450)*.8);u.lens.material.color.copy(c);u.beam.material.color.copy(c);c.multiplyScalar(.72+.18*energy+.10*Math.max(0,bass||0)+(menu?0:.18*venueShowUniform.value));a.uniforms.uCrowdPools.value[i].set(tx,tz,menu?4.8:6.7,menu?5.8:9.5);dir.set(tx-u.x,1-u.y,tz-u.z);const len=dir.length();dir.normalize();u.head.quaternion.setFromUnitVectors(up,dir);u.beam.position.copy(u.head.position).addScaledVector(dir,len/2);view.copy(venueViewCamera.position).sub(u.beam.position);right.crossVectors(dir,view).normalize();if(right.lengthSq()<.001)right.set(1,0,0);normal.crossVectors(right,dir).normalize();basis.makeBasis(right,view.copy(dir).negate(),normal.negate());u.beam.quaternion.setFromRotationMatrix(basis);u.beam.scale.set(menu?4.5:6.5,len,1);u.beam.material.opacity=.09+.05*energy;});});
+  tick.push((t,bass)=>{const enabled=a.uniforms.uLabVisual.value>.5;root.visible=enabled;if(!enabled)return;const ph=Math.max(0,neonPhase(t)),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches,step=Math.floor(ph/8),f=ph/8-step,blend=f*f*(3-2*f),energy=menu?.65:Math.max(0,Math.min(1,game.meter||0));
+    units.forEach((u,i)=>{const tx=u.x+(reduced?0:Math.sin(ph*.12+i)*1.5),tz=u.z+(reduced?0:Math.cos(ph*.10+i)*2.1);const c=a.uniforms.uCrowdColors.value[i];c.copy(palette[(step+i*2)%palette.length]).lerp(palette[(step+i*2+1)%palette.length],blend);if(!menu)c.setRGB(c.r+venueHitUniform.value.r*1.1,c.g+venueHitUniform.value.g*1.1,c.b+venueHitUniform.value.b*1.1);if(!menu&&performance.now()-crowdBombAt<450)c.lerp(crowdBombColor,Math.max(0,1-(performance.now()-crowdBombAt)/450)*.8);u.lens.material.color.copy(c);u.beam.material.color.copy(c);c.multiplyScalar((menu?1.02:.72)+.18*energy+.10*Math.max(0,bass||0)+(menu?0:.18*venueShowUniform.value));a.uniforms.uCrowdPools.value[i].set(tx,tz,menu?5.8:6.7,menu?7.8:9.5);dir.set(tx-u.x,1-u.y,tz-u.z);const len=dir.length();dir.normalize();u.head.quaternion.setFromUnitVectors(up,dir);u.beam.position.copy(u.head.position).addScaledVector(dir,len/2);view.copy(venueViewCamera.position).sub(u.beam.position);right.crossVectors(dir,view).normalize();if(right.lengthSq()<.001)right.set(1,0,0);normal.crossVectors(right,dir).normalize();basis.makeBasis(right,view.copy(dir).negate(),normal.negate());u.beam.quaternion.setFromRotationMatrix(basis);u.beam.scale.set(menu?4.5:6.5,len,1);u.beam.material.opacity=(menu?.15:.09)+.05*energy;});});
 }
 let crowdBombAt=-Infinity;const crowdBombColor=new THREE.Color(0xff3030);
 function buildNeon(opt={}){const g=new THREE.Group(),tick=[],menu=!!opt.menu,dz=opt.djZ??-49,dy=opt.djY??3.2;
@@ -6330,7 +6330,7 @@ for(const [id,key] of [['pauseMusic','music'],['pauseHits','hits']])$(id).oninpu
 $('pauseCrowd').oninput=e=>{if(!canEditPauseSound())return;S.crowdVolume=+e.target.value;saveS();crowdAudio?.sync();syncPauseSoundUI()};
 $('pauseInput').oninput=e=>setPauseInputOffset(+e.target.value);$('pauseMinus').onclick=()=>setPauseInputOffset(pauseInputOffset()-5);$('pausePlus').onclick=()=>setPauseInputOffset(pauseInputOffset()+5);$('pauseReset').onclick=()=>setPauseInputOffset(0);
 $('pauseVideo').oninput=e=>{if(!canEditPauseSound()||game.calRun||game.chartTest)return;S.videoMs=+e.target.value;saveS();syncPauseSoundUI()};
-function pauseGame(){
+function pauseGame(){window.mbLed?.reassert?.();
   if(VS_ROLE)return parent.__bbVersus.pause();
   if(vsHost?.active)return vsHost.pause();
   if(!game.on||game.mode!=='game')return;
@@ -6371,7 +6371,7 @@ function pauseTransitionFailed(token,err){
   if(err)console.warn('Playback transition',err);
   stopSong();cancelPauseTransition();game.paused=true;clearFx();pauseMessage('Ljudet kunde inte starta. Försök igen.');show('pause');
 }
-function resumeGame(){
+function resumeGame(){window.mbLed?.reassert?.();
   if(!game.on||!game.paused||game.counting||game.failed)return;
   const token=++pauseToken;game.counting=true;pauseMessage();document.activeElement?.blur();
   const w=resumeWarm={token,start:performance.now(),last:0,stable:0,ready:false,scheduled:false,label:null};
@@ -11189,7 +11189,7 @@ if(VS_ROLE){
     audio:ensureCtx,output:()=>analyser,heard:heardCtxTime,stopMenu:()=>{crowdAudio?.stop();mbStop(true)},
     readyAudio:audioReady,click:(at)=>click(ctx,ctx.destination,at,true),
     midi:requestMidiAccess,
-    ledOptions:c=>window.mbLed?.vsOptions(c),ledTest:c=>window.mbLed?.vsTest(c),ledStart:c=>window.mbLed?.vsStart(c),ledStop:()=>window.mbLed?.vsStop(),ledEvent:(n,k,l)=>window.mbLed?.vsEvent(n,k,l),
+    ledOptions:c=>window.mbLed?.vsOptions(c),ledTest:c=>window.mbLed?.vsTest(c),ledStart:c=>window.mbLed?.vsStart(c),ledStop:()=>window.mbLed?.vsStop(),ledReassert:()=>window.mbLed?.reassert(),ledEvent:(n,k,l)=>window.mbLed?.vsEvent(n,k,l),
     song:async()=>{
       if(songStarting||chartFileBusy||game.mode!=='song'||!game.buf)throw Error('Song unavailable');
       if(selectedDrumSound()==='custom')await loadSampleKit();
