@@ -1,4 +1,7 @@
+name: Update README Screenshots
 
+on:
+  workflow_dispatch:
 #!/usr/bin/env node
 // README capture, using the shipped game HTML and genuine WebGL canvas.
 // Run only in a disposable Playwright context, never against a player's profile.
