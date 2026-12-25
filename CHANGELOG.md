@@ -1,3 +1,20 @@
+## 1.1.99 – DJ anatomy refinement
+
+- Shortened 2D upper arms (70 to 59) and forearms (71 to 53), tapered arm contours and reduced hand/finger size.
+- Shared two-link arm geometry keeps segment lengths fixed during headphone gestures; updated laptop reach calculation and limited wrist rotation.
+- Detailed 3D DJ rigs use measured model-specific joint-band centers, reduced arm segment lengths and hand scale for Hoodie, Longhair and Punk. Existing assets, lighting, stage and camera setup retained.
+- Added `tools/test-dj-anatomy.cjs`; integrated graphics and scene aspect tests passed. Visual inspection on actual devices and mixer contact calibration remain pending.
+- Refreshed cache build ID; version unchanged.
+
+## 1.1.99 – LED fixes (Launchpad)
+
+- Replugging a controller: a device that appears one port at a time is no longer treated as another device, so LED stays on, chosen pads are kept and the mode is sent again.
+- Android: the LED module no longer replaces the game's MIDI device-change handler.
+- Pad learning switches the pad to Programmer mode before the first press, so that press is registered as pad 1. If switching fails, a clearer message says the press did not count.
+- LEDs light when a run starts instead of only after the first press (start cleared them again).
+- Streak animation (700 ms) is no longer cut off by the next hit. Miss and bomb still interrupt it.
+- Simulated in `tools/test-midi-reconnect.cjs`; not verified on physical hardware.
+
 ## 1.1.99 – Graphics mode names
 
 - "Low/High" graphics are now shown as "Prestanda (2D)/Detaljerad (3D)" (English "Performance (2D)/Detailed (3D)"). Names only; rendering, defaults and saved settings are unchanged.

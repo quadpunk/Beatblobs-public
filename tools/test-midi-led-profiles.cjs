@@ -26,7 +26,7 @@ function mk(devId,names,{lanes=8,ledOut,note,requireLearn=false}={}){
   let pagehideCount=0;const sent=[],ports=names.map((n,i)=>({id:'p'+i,name:n,state:'connected',send:b=>sent.push([...b])}));
   const acc={outputs:new Map(ports.map(p=>[p.id,p])),onstatechange:null},el=()=>({append(){},appendChild(x){return x},style:{}});
   const w={console,setTimeout,clearTimeout,addEventListener(name){if(name==='pagehide')pagehideCount++},document:{getElementById:()=>el(),createElement:()=>el()},navigator:{requestMIDIAccess:async()=>acc}};
-  w.window=w;vm.createContext(w);for(const f of ['devices-data.js','devices.js'])vm.runInContext(fs.readFileSync(www+f,'utf8'),w);
+  w.window=w;w.performance=performance;vm.createContext(w);for(const f of ['devices-data.js','devices.js'])vm.runInContext(fs.readFileSync(www+f,'utf8'),w);
   const S={devId,led:true,ledPortManual:!!ledOut,ledOut:ledOut||ports[0].id,lang:'en'};
   w.mbDevices.init({S,requireLearn,saveS(){},scan(){},laneCount:()=>lanes,padKey:i=>'1:'+(note+i)});w.mbDevices.refresh();
   return {w,sent,acc,ports,S,pagehideCount:()=>pagehideCount};
@@ -76,7 +76,7 @@ const tick=()=>new Promise(r=>setTimeout(r,15)),pads=s=>s.filter(m=>m.length===3
 // ---- LED port check: try each output, save the confirmed one ----
 (async()=>{const log=[],ports=['p0','p0#1'].map(id=>({id,name:'Launchpad Mini MK3'+(id.includes('#')?' port 2':''),state:'connected',send:b=>log.push([id,[...b]])}));
  const el=()=>({append(){},appendChild(x){return x},style:{}}),w={console,setTimeout,clearTimeout,addEventListener(){},document:{getElementById:el,createElement:el},navigator:{requestMIDIAccess:async()=>({outputs:new Map(ports.map(p=>[p.id,p]))})}};
- w.window=w;vm.createContext(w);for(const f of ['devices-data.js','devices.js'])vm.runInContext(fs.readFileSync(www+f,'utf8'),w);
+ w.window=w;w.performance=performance;vm.createContext(w);for(const f of ['devices-data.js','devices.js'])vm.runInContext(fs.readFileSync(www+f,'utf8'),w);
  const S={devId:'novation-launchpad-mini-mk3',led:true,lang:'en'};w.mbDevices.init({S,saveS(){},scan(){},requireLearn:true,laneCount:()=>8,padKey:()=>null});w.mbDevices.refresh();await tick();
  w.mbDevices.startCal();assert.equal(log.at(-1)[0],'p0#1','profile port is tried first');
  w.mbDevices.answerCal(false);assert.equal(log.at(-1)[0],'p0','then the next one');
@@ -87,7 +87,7 @@ const tick=()=>new Promise(r=>setTimeout(r,15)),pads=s=>s.filter(m=>m.length===3
 (async()=>{const EX={legacy:[112,113,114,115,116,117,118,119],grid:[81,72,63,54,45,36,27,18],apc:[56,49,42,35,28,21,14,7]};
  const mkw=(devId,led,keys)=>{const sent=[],port={id:'d1',name:'x',state:'connected',send:b=>sent.push([...b])},el=()=>({append(){},appendChild(x){return x},setAttribute(){},style:{}});
   const w={console,setTimeout,clearTimeout,addEventListener(){},document:{getElementById:el,createElement:el},navigator:{requestMIDIAccess:async()=>({outputs:new Map([['d1',port]])})}};
-  w.window=w;vm.createContext(w);for(const f of ['devices-data.js','devices.js'])vm.runInContext(fs.readFileSync(www+f,'utf8'),w);
+  w.window=w;w.performance=performance;vm.createContext(w);for(const f of ['devices-data.js','devices.js'])vm.runInContext(fs.readFileSync(www+f,'utf8'),w);
   const S={devId,led,lang:'en'};w.mbDevices.init({S,saveS(){},scan(){},requireLearn:true,laneCount:()=>8,padKey:i=>keys[i]});w.mbDevices.refresh();return {w,S,sent,port}};
  const lit=(t,lane)=>{t.sent.length=0;t.w.mbLed.hit(lane);return t.sent.find(m=>m.length===3)?.[1]};
  for(const p of on){const c=p.commands,id=p.device_id,keys=EX[c.layout].map(n=>'1:'+n),t=mkw(id,true,keys);

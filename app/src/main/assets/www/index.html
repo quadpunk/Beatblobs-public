@@ -4054,10 +4054,10 @@ function djMixPose(p,side){
 }
 function djPath(ctx,fn){ctx.beginPath();fn(ctx);ctx.closePath();ctx.fill()}
 function djHand(ctx,side,x,y,angle,open){
-  ctx.save();ctx.translate(x,y);ctx.rotate(-side*angle*djRad);ctx.scale(side,1);
+  ctx.save();ctx.translate(x,y);ctx.rotate(-side*angle*djRad);ctx.scale(side*.80,.72);
   // Handflata, tumme och fyra separata, mjukt böjda fingrar. Vid mixning böjs
   // fingrarna in mot reglagen; vid publikgester sträcker de på sig.
-  const k=open;
+  const k=djClamp(open,0,1)*.65;
   djPath(ctx,c=>{
     c.moveTo(-5.3,-4);c.bezierCurveTo(-6,0,-8,3,-8.6,6);
     c.bezierCurveTo(-11-k*2,9,-14-k*3,11,-13-k*3,13+k*2);
@@ -4075,11 +4075,28 @@ function djHand(ctx,side,x,y,angle,open){
 }
 // Sammanhängande armkontur: en mjuk böj kring armbågen, i stället för två
 // separata former som kan lämna vassa veck eller synliga skarvar när leden böjs.
-const DJ_ARM_WIDTH=[[0,18],[15,17.4],[36,14.4],[55,13.8],[70,12.9],[85,12.5],[103,10.6],[124,7.7],[142.5,5.9]];
+const DJ_UPPER=59,DJ_FORE=53;
+const DJ_ARM_WIDTH=[[0,15],[.12,14.5],[.30,12.4],[.46,10.8],[.53,10.1],[.65,10],[.80,8.1],[.94,5.9],[1,4.8]];
 function djArmWidth(d){
+  d=djClamp(d/(DJ_UPPER+DJ_FORE),0,1);
   for(let i=1;i<DJ_ARM_WIDTH.length;i++)if(d<=DJ_ARM_WIDTH[i][0]){
-    const a=DJ_ARM_WIDTH[i-1],b=DJ_ARM_WIDTH[i];return djLerp(a[1],b[1],djSmooth(djClamp((d-a[0])/(b[0]-a[0]),0,1)));
-  }return DJ_ARM_WIDTH[DJ_ARM_WIDTH.length-1][1];
+    const a=DJ_ARM_WIDTH[i-1],b=DJ_ARM_WIDTH[i];return djLerp(a[1],b[1],djSmooth((d-a[0])/(b[0]-a[0])));
+  }return 4.8;
+}
+// Two-link IK: keep bone lengths constant, even during headphone gestures.
+function djArmPoints(pose,s){
+  const A=pose[0]*djRad,B=pose[1]*djRad,reach=djClamp(pose[4]||0,0,1),sx=s*46,sy=-130;
+  let ex=sx+s*DJ_UPPER*Math.sin(A),ey=sy+DJ_UPPER*Math.cos(A);
+  let wx=ex+s*DJ_FORE*Math.sin(B),wy=ey+DJ_FORE*Math.cos(B);
+  if(reach>0){
+    const tx=djLerp(wx,pose[5]??wx,reach)-sx,ty=djLerp(wy,pose[6]??wy,reach)-sy;
+    const raw=Math.hypot(tx,ty),r=djClamp(raw,Math.abs(DJ_UPPER-DJ_FORE)+.1,DJ_UPPER+DJ_FORE-.1);
+    const dx=raw>1e-6?tx/raw:0,dy=raw>1e-6?ty/raw:1;
+    const along=(DJ_UPPER*DJ_UPPER-DJ_FORE*DJ_FORE+r*r)/(2*r),height=Math.sqrt(Math.max(0,DJ_UPPER*DJ_UPPER-along*along));
+    const sign=s*(dy>=0?1:-1);
+    ex=sx+dx*along+dy*height*sign;ey=sy+dy*along-dx*height*sign;wx=sx+dx*r;wy=sy+dy*r;
+  }
+  return {sx,sy,ex,ey,wx,wy,reach};
 }
 function djArmOutline(c,points){
   // Kvadratiska kurvor över de täta kontrollpunkterna ger en jämn tangent.
@@ -4091,37 +4108,31 @@ function djArmOutline(c,points){
   c.lineTo(...points[points.length-1]);
 }
 function djDrawArm(ctx,s,pose){
-  const [a,b,h,o]=pose,A=a*djRad,B=b*djRad;
-  // Project a forward elbow bend into the frontal silhouette. The wrist follows
-  // the ear independently so raising the hand never sweeps out past the deck.
-  const sx=s*46,sy=-130,reach=pose[4]||0;
-  const ex=sx+s*djLerp(70*Math.sin(A),37,reach)+s*12*Math.sin(Math.PI*reach);
-  const ey=sy+djLerp(70*Math.cos(A),18,reach);
-  const wx=djLerp(sx+s*(70*Math.sin(A)+71*Math.sin(B)),pose[5]??sx,reach)+s*24*Math.sin(Math.PI*reach);
-  const wy=djLerp(sy+70*Math.cos(A)+71*Math.cos(B),pose[6]??sy,reach);
-  const ux=(ex-sx)/70,uy=(ey-sy)/70,vx=(wx-ex)/71,vy=(wy-ey)/71;
+  const [a,b,h,o]=pose;
+  const {sx,sy,ex,ey,wx,wy}=djArmPoints(pose,s);
+  const ux=(ex-sx)/DJ_UPPER,uy=(ey-sy)/DJ_UPPER,vx=(wx-ex)/DJ_FORE,vy=(wy-ey)/DJ_FORE;
   // Behåll Bézier-rundningen på utsidan. Insidan får ett enda skarpt hörn.
   const bend=Math.acos(djClamp((ux*vx+uy*vy)/(Math.hypot(ux,uy)*Math.hypot(vx,vy)||1),-1,1));
-  const trim=20+9*(bend/Math.PI*2),px=ex-ux*trim,py=ey-uy*trim,qx=ex+vx*trim,qy=ey+vy*trim;
+  const trim=14+6*(bend/Math.PI*2),px=ex-ux*trim,py=ey-uy*trim,qx=ex+vx*trim,qy=ey+vy*trim;
   const left=[],right=[];
   const add=(x,y,dx,dy,d)=>{
     const n=Math.hypot(dx,dy)||1,w=djArmWidth(d),nx=-dy/n*w,ny=dx/n*w;
     left.push([x+nx,y+ny]);right.push([x-nx,y-ny]);
   };
   // Överarmen, den rundade armbågen (Bézier), och underarmen ut till handleden.
-  for(let i=0;i<=12;i++){const d=(70-trim)*i/12;add(sx+ux*d,sy+uy*d,ux,uy,d)}
+  for(let i=0;i<=12;i++){const d=(DJ_UPPER-trim)*i/12;add(sx+ux*d,sy+uy*d,ux,uy,d)}
   for(let i=1;i<=20;i++){
     const t=i/20,z=1-t;
-    add(z*z*px+2*z*t*ex+t*t*qx,z*z*py+2*z*t*ey+t*t*qy,z*ux+t*vx,z*uy+t*vy,70-trim+2*trim*t);
+    add(z*z*px+2*z*t*ex+t*t*qx,z*z*py+2*z*t*ey+t*t*qy,z*ux+t*vx,z*uy+t*vy,DJ_UPPER-trim+2*trim*t);
   }
-  for(let i=1;i<=12;i++){const d=70+trim+(72.5-trim)*i/12;add(ex+vx*(d-70),ey+vy*(d-70),vx,vy,d)}
+  for(let i=1;i<=12;i++){const d=DJ_UPPER+trim+(DJ_FORE-trim)*i/12;add(ex+vx*(d-DJ_UPPER),ey+vy*(d-DJ_UPPER),vx,vy,d)}
   // Intersect the inward offsets on the angle bisector. Limit the extension
   // for folded/foreshortened arms so the inner edge cannot fold back on itself.
   const cross=ux*vy-uy*vx,lu=Math.hypot(ux,uy),lv=Math.hypot(vx,vy);
   if(Math.abs(cross)>1e-6&&lu>0&&lv>0){
     const sign=Math.sign(cross),inner=sign>0?left:right;
     const nx=-sign*(uy/lu+vy/lv),ny=sign*(ux/lu+vx/lv);
-    const r=Math.min(djArmWidth(70)/Math.cos(bend*.5),trim*Math.min(lu,lv)*.88);
+    const r=Math.min(djArmWidth(DJ_UPPER)/Math.cos(bend*.5),trim*Math.min(lu,lv)*.88);
     const m=r/Math.hypot(nx,ny);
     const corner=[ex+nx*m,ey+ny*m];corner.corner=true;
     inner.splice(13,19,corner);
@@ -4140,7 +4151,7 @@ function djDrawArm(ctx,s,pose){
     const l=left[0],r=right[0];
     c.bezierCurveTo(r[0]-ux*24, r[1]-uy*24, l[0]-ux*24,l[1]-uy*24,...l);
   });
-  ctx.fillStyle=handInk;djHand(ctx,s,wx,wy,h,o);ctx.restore();
+  ctx.fillStyle=handInk;djHand(ctx,s,wx,wy,b+djClamp(h-b,-45,45),o);ctx.restore();
 }
 function djDrawSilhouette(ctx,state){
   const {sway,bob,lean,head,nod,hair,sad,arms}=state;
@@ -4310,9 +4321,9 @@ function tickDJ(d,t,ph,dt){
       const ty=130-(1.104+.565+.032*Math.cos(q*2*Math.PI))*k-p.bob;
       const x=-(tx*Math.cos(p.lean)+ty*Math.sin(p.lean))-46;
       const y=ty*Math.cos(p.lean)-tx*Math.sin(p.lean)+130;
-      const r=djClamp(Math.hypot(x,y),2,140.99),axis=Math.atan2(x,y)/djRad;
-      pose[0]=axis-Math.acos(djClamp((r*r-141)/(140*r),-1,1))/djRad;
-      pose[1]=axis+Math.acos(djClamp((r*r+141)/(142*r),-1,1))/djRad;
+      const r=djClamp(Math.hypot(x,y),Math.abs(DJ_UPPER-DJ_FORE)+.1,DJ_UPPER+DJ_FORE-.01),axis=Math.atan2(x,y)/djRad;
+      pose[0]=axis-Math.acos(djClamp((r*r+DJ_UPPER**2-DJ_FORE**2)/(2*DJ_UPPER*r),-1,1))/djRad;
+      pose[1]=axis+Math.acos(djClamp((r*r+DJ_FORE**2-DJ_UPPER**2)/(2*DJ_FORE*r),-1,1))/djRad;
     }
     if(pose!==base){
       if(move==='deck'||move==='shuffle'||move==='flick'){
@@ -6061,7 +6072,7 @@ function sceneUncover(){const el=$('sceneLoading');el.hidden=true;delete el.data
 function scenePaint(){return new Promise(resolve=>{let done=false;const finish=()=>{if(!done){done=true;resolve()}};setTimeout(finish,250);requestAnimationFrame(()=>requestAnimationFrame(finish))})}
 async function startCoveredGame(){if(VS_ROLE)return startGame();const mode=game.mode;sceneCover('song');try{await scenePaint();if(game.mode!==mode)return false;if(S.graphics==='high'&&ADULT()&&!highAssetsReady)await loadHighAssets();if(game.mode!==mode)return false;return startGame()}finally{sceneUncover()}}
 function startGame(){try{return startGameRun()}catch(e){abortGame(e);return false}}
-function startGameRun(){window.mbLed?.idle();
+function startGameRun(){
   stopRun();ensureCtx();venueHitTimes.fill(-Infinity);
   const L=game.lesson,plain=game.free||game.rec;
   const rule=songModeRules(game,S);game.extraRun=rule.extra;game.scoreFactor=rule.factor;
@@ -6287,7 +6298,7 @@ function restoreBrakeGain(){
 let pauseToken=0,resumeWarm=null;
 function cancelPauseTransition(){pauseToken++;game.counting=false;resumeWarm=null}
 function cancelFailureTransition(){if(game.failTimer!=null){clearTimeout(game.failTimer);game.failTimer=null}hideFailureNotice()}
-function stopRun(){window.mbLed?.clear();cancelPauseTransition();cancelFailureTransition();resetHolds();game.on=false;game.paused=false;stopSong();releaseStemGains();restoreBrakeGain();clearChallengeDanger()}
+function stopRun(){window.mbLed?.clear();window.mbLed?.idle();cancelPauseTransition();cancelFailureTransition();resetHolds();game.on=false;game.paused=false;stopSong();releaseStemGains();restoreBrakeGain();clearChallengeDanger()}
 function safeClearRunFx(){try{clearFx()}catch(e){console.warn('Clear effects',e)}try{resetStreakFeedback()}catch(e){console.warn('Clear streak',e)}}
 function abortGame(err){console.error('Game playback',err);if(VS_ROLE){stopRun();safeClearRunFx();parent.__bbVersus.fail(VS_ROLE,err?.message||err);return}if(game.chartTest){ceReturnTest(T('Kunde inte starta provkörningen.'));return}stopRun();safeClearRunFx();if(game.calRun){const keep=cal.keep;game.calRun=false;if(keep)Object.assign(game,keep);cal.keep=null;game.on=false;game.paused=false}game.mode='menu';show('menu');$('songname').textContent=T('Spelet kunde inte starta eller fortsätta. Försök igen.')}
 function toMenu(){if(game.chartTest){ceReturnTest();return}stopRun();safeClearRunFx();if(game.calRun){const keep=cal.keep;game.calRun=false;if(keep)Object.assign(game,keep);cal.keep=null;updateInputUI()}game.mode='menu';show('menu');refreshBest();if(ctx&&ctx.state==='suspended')ctx.resume().catch(()=>{})}
@@ -7769,11 +7780,11 @@ function wizRender(){
   $('wizSkip').disabled=done;$('wizUndo').disabled=wiz.step===0;
   $('wizDev').textContent=$('devList').textContent;
 }
-function wizStart(){wiz.from=game.mode;wiz.count=wiz.from==='start'?S.lanes:8;ensureCtx();S.input='midi';saveS();updateInputUI();$('wizSaved').hidden=!Object.keys(S.map8||{}).length;wiz.on=true;wiz.step=0;wiz.keys=[];wiz.backup=Object.assign({},S.map8);wiz.backupOrder=S.padOrder.slice();$('wizMsg').textContent='';game.mode='wiz';show('wiz');window.mbDevices?.renderWizard();wizRender()}
+function wizStart(){wiz.from=game.mode;wiz.count=wiz.from==='start'?S.lanes:8;ensureCtx();S.input='midi';saveS();updateInputUI();$('wizSaved').hidden=!Object.keys(S.map8||{}).length;wiz.on=true;wiz.step=0;wiz.keys=[];wiz.backup=Object.assign({},S.map8);wiz.backupOrder=S.padOrder.slice();$('wizMsg').textContent='';game.mode='wiz';show('wiz');window.mbDevices?.renderWizard();window.mbDevices?.prepareLearn();wizRender()}
 function wizSave(){S.map8=wiz.count===4?Object.fromEntries(Object.entries(wiz.backup||{}).filter(([k,i])=>i>=4&&!wiz.keys.includes(k))):{};wiz.keys.forEach((k,i)=>{if(k)S.map8[k]=i});S.padOrder=normalizePadOrder(wiz.count===4?[...Array.from({length:4},(_,i)=>wiz.keys[i]||null),...wiz.backupOrder.slice(4).map(k=>wiz.keys.includes(k)?null:k)]:wiz.keys);window.mbDevices?.saveLayout(wiz.keys);saveS()}
 async function wizHit(ch,n,port){
   if(wiz.busy)return;
-  if(wiz.step===0&&port){wiz.busy=true;let repeat=false;try{repeat=await window.mbDevices?.learnInput(port)}finally{wiz.busy=false}if(!wiz.on)return;if(repeat){$('wizMsg').textContent=S.lang==='en'?'Port detected. Press pad 1 again in Programmer mode.':'Port identifierad. Tryck på pad 1 igen i Programmer-läge.';return}}
+  if(wiz.step===0&&port){wiz.busy=true;let repeat=false;try{repeat=await window.mbDevices?.learnInput(port)}finally{wiz.busy=false}if(!wiz.on)return;if(repeat){$('wizMsg').textContent=S.lang==='en'?'That press did NOT count. Press pad 1 once more.':'Det trycket räknades INTE. Tryck på pad 1 en gång till.';return}}
 
   const key=ch+':'+n;
   if(wiz.step>=wiz.count){const i=wiz.keys.indexOf(key);
@@ -9613,7 +9624,7 @@ function makeDJRig(d){
   const band=(idx,y)=>{for(let w=.03;w<.2;w+=.02){const sel=idx.filter(i=>Math.abs(P0[i*3+1]-y)<w);if(sel.length)return [0,1,2].map(k=>sel.reduce((a,i)=>a+P0[i*3+k],0)/sel.length)}return [0,y,0]};
   const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],len=a=>Math.hypot(a[0],a[1],a[2]),nor=a=>{const l=len(a)||1;return [a[0]/l,a[1]/l,a[2]/l]};
   const arms=sets.map((set,side)=>{
-    const idx=[...set],S=band(idx,1.45),E=band(idx,1.25),W=band(idx,1.09);S[1]=1.45;E[1]=1.25;W[1]=1.09;
+    const idx=[...set],S=band(idx,1.45),E=band(idx,1.25),W=band(idx,1.09);
     const rU=nor(sub(E,S)),rV=nor(sub(W,E)),L1=len(sub(E,S)),L2=len(sub(W,E)),bis=nor([rU[0]+rV[0],rU[1]+rV[1],rU[2]+rV[2]]);
     const verts=new Int32Array(idx),wA=new Float32Array(idx.length),wF=new Float32Array(idx.length),wH=new Float32Array(idx.length);
     idx.forEach((i,j)=>{const v=[P0[i*3],P0[i*3+1],P0[i*3+2]];
@@ -9626,12 +9637,7 @@ function makeDJRig(d){
     const lp=Math.hypot(dx,dy),up=dy/L,rho=lerp(rho0,1,sm((up+.1)/.6)),pl=Math.min(lp/L,1)*rho,dz=Math.sqrt(Math.max(0,1-pl*pl));
     return lp>1e-6?nor([dx/lp*pl,dy/lp*pl,signz*dz]):[0,0,1];
   }
-  function armPts(a,s){
-    const A=a[0]*rad,B=a[1]*rad,reach=a[4]||0,sx=s*46,sy=-130;
-    const ex=sx+s*lerp(70*Math.sin(A),37,reach)+s*12*Math.sin(Math.PI*reach),ey=sy+lerp(70*Math.cos(A),18,reach);
-    const wx=lerp(sx+s*(70*Math.sin(A)+71*Math.sin(B)),a[5]??sx,reach)+s*24*Math.sin(Math.PI*reach),wy=lerp(sy+70*Math.cos(A)+71*Math.cos(B),a[6]??sy,reach);
-    return {sx,sy,ex,ey,wx,wy,reach};
-  }
+  const armPts=djArmPoints;
   // kvaternion (x,y,z,w) som vrider enhetsvektor a till b
   function qFrom(a,b){
     const d=dot(a,b);
@@ -9649,21 +9655,21 @@ function makeDJRig(d){
     const P=outA.p,Nn=outA.n;
     for(let k=0;k<2;k++){
       const a=pose.arms[k],R=arms[k],s=R.s,pt=armPts(a,s),reach=pt.reach;
-      const du=dirOf(pt.ex-pt.sx,-(pt.ey-pt.sy),70,.86,1),dv=dirOf(pt.wx-pt.ex,-(pt.wy-pt.ey),71,.80,1-2*sm(reach*1.5));
+      const du=dirOf(pt.ex-pt.sx,-(pt.ey-pt.sy),DJ_UPPER,.86,1),dv=dirOf(pt.wx-pt.ex,-(pt.wy-pt.ey),DJ_FORE,.80,1-2*sm(reach*1.5));
       matInto(mu,qFrom(R.rU,du));matInto(mf,qFrom(R.rV,dv));
       const Sx=R.S[0],Sy=R.S[1],Sz=R.S[2],Ex=R.E[0],Ey=R.E[1],Ez=R.E[2];
-      const E2x=Sx+du[0]*R.L1,E2y=Sy+du[1]*R.L1,E2z=Sz+du[2]*R.L1,W2x=E2x+dv[0]*R.L2,W2y=E2y+dv[1]*R.L2,W2z=E2z+dv[2]*R.L2;
-      const Beff=Math.atan2(s*(pt.wx-pt.ex),pt.wy-pt.ey)/rad,phi=Math.max(-60,Math.min(100,(a[2]-Beff)))*.55,hz=s*phi*rad,hc=Math.cos(hz),hs=Math.sin(hz);
+      const E2x=Sx+du[0]*R.L1*.92,E2y=Sy+du[1]*R.L1*.92,E2z=Sz+du[2]*R.L1*.92,W2x=E2x+dv[0]*R.L2*.86,W2y=E2y+dv[1]*R.L2*.86,W2z=E2z+dv[2]*R.L2*.86;
+      const Beff=Math.atan2(s*(pt.wx-pt.ex),pt.wy-pt.ey)/rad,phi=Math.max(-45,Math.min(45,(a[2]-Beff)))*.55,hz=s*phi*rad,hc=Math.cos(hz),hs=Math.sin(hz);
       const wA=R.wA,wF=R.wF,wH=R.wH,V=R.verts;
       for(let j=0;j<V.length;j++){
         const wa=wA[j];if(wa<=0)continue;const i=V[j],i3=i*3,f=wF[j],hh=wH[j];
         const vx=P0[i3],vy=P0[i3+1],vz=P0[i3+2],nx=N0[i3],ny=N0[i3+1],nz=N0[i3+2];
-        let dx=vx-Sx,dy=vy-Sy,dz=vz-Sz;
+        let dx=(vx-Sx)*.92,dy=(vy-Sy)*.92,dz=(vz-Sz)*.92;
         const pux=mu[0]*dx+mu[1]*dy+mu[2]*dz+Sx,puy=mu[3]*dx+mu[4]*dy+mu[5]*dz+Sy,puz=mu[6]*dx+mu[7]*dy+mu[8]*dz+Sz;
-        dx=vx-Ex;dy=vy-Ey;dz=vz-Ez;
+        dx=(vx-Ex)*.86;dy=(vy-Ey)*.86;dz=(vz-Ez)*.86;
         const pfx=mf[0]*dx+mf[1]*dy+mf[2]*dz+E2x,pfy=mf[3]*dx+mf[4]*dy+mf[5]*dz+E2y,pfz=mf[6]*dx+mf[7]*dy+mf[8]*dz+E2z;
-        dx=pfx-W2x;dy=pfy-W2y;
-        const phx=hc*dx-hs*dy+W2x,phy=hs*dx+hc*dy+W2y,phz=pfz;
+        dx=(pfx-W2x)*.85;dy=(pfy-W2y)*.85;
+        const phx=hc*dx-hs*dy+W2x,phy=hs*dx+hc*dy+W2y,phz=W2z+(pfz-W2z)*.85;
         const fx=pfx+(phx-pfx)*hh,fy=pfy+(phy-pfy)*hh,fz=pfz+(phz-pfz)*hh;
         const ax=pux+(fx-pux)*f,ay=puy+(fy-puy)*f,az=puz+(fz-puz)*f;
         P[i3]=vx+(ax-vx)*wa;P[i3+1]=vy+(ay-vy)*wa;P[i3+2]=vz+(az-vz)*wa;
