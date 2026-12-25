@@ -1,3 +1,8 @@
+## 1.1.99 – README screenshot automation
+
+- Use unique HTML markers to replace only the generated concert screenshots, preserving descriptive text and editor sections. Validate markers before capturing images.
+- Keep the new graphics names and language-independent graphics button check.
+
 ## 1.1.99 – LED fault recovery and menu crowd lighting
 
 - Retry failed gameplay LED sends, cancel pending single-player recovery when LED is disabled or released, and defer reassertion during streak waves.

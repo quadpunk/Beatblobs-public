@@ -74,9 +74,11 @@ Choose between two visual styles and seven environments:
 - **Adult:** Neon nightclub, Ibiza sunset beach party and Metal rock stage.
 - **Kids:** Club, Studio, Beach and Space.
 
-Enjoy animated performers, dancing audiences, music-reactive lighting, crowd reactions and concert effects. Switch freely between Low and High graphics, adjust resolution and picture settings, and explore cinematic camera angles in Adult High solo play.
+Enjoy animated performers, dancing audiences, music-reactive lighting, crowd reactions and concert effects. Switch freely between Performance (2D) and Detailed (3D) graphics, adjust resolution and picture settings, and explore cinematic camera angles in Adult Detailed (3D) solo play.
 
-### Adult — High graphics
+<!-- README-SCREENSHOTS:START -->
+
+### Adult — Detailed (3D)
 
 | Neon | Ibiza | Metal |
 | :---: | :---: | :---: |
@@ -87,18 +89,20 @@ Enjoy animated performers, dancing audiences, music-reactive lighting, crowd rea
 
 ![MIDI-Beat start screen on a portrait display](docs/images/high-neon-start-portrait.png)
 
-### Adult — Low graphics
+### Adult — Performance (2D)
 
 | Neon | Ibiza | Metal |
 | :---: | :---: | :---: |
 | ![Low graphics gameplay](docs/images/adult-gameplay.png) | ![Low graphics gameplay](docs/images/ibiza-gameplay.png) | ![Low graphics gameplay](docs/images/metal-gameplay.png) |
 
-### Kids — High graphics
+### Kids — Detailed (3D)
 
 | Club | Beach |
 | :---: | :---: |
 | ![Kids club gameplay](docs/images/kids-gameplay.png) | ![Kids beach gameplay](docs/images/kids-beach-gameplay.png) |
 
+
+<!-- README-SCREENSHOTS:END -->
 
 ## Chart Editor & Chart Studio
 

@@ -8,6 +8,13 @@ const project=path.resolve(__dirname,'..'),root=path.join(project,'app/src/main/
 const output=path.resolve(process.env.BB_README_OUTPUT||path.join(project,'readme-capture'));
 const imgs=path.join(output,'docs/images');
 const version=JSON.parse(fs.readFileSync(path.join(project,'version.json'),'utf8')).name;
+const startMarker='<!-- README-SCREENSHOTS:START -->',endMarker='<!-- README-SCREENSHOTS:END -->';
+function screenshotBounds(readme){
+ const a=readme.indexOf(startMarker),b=readme.indexOf(endMarker);
+ assert(a>=0&&b>a+startMarker.length&&readme.lastIndexOf(startMarker)===a&&readme.lastIndexOf(endMarker)===b,'README screenshot markers missing, duplicated or out of order');
+ return [a+startMarker.length,b];
+}
+screenshotBounds(fs.readFileSync(path.join(project,'README.md'),'utf8'));
 if(fs.existsSync(output))throw Error('Choose a new, empty BB_README_OUTPUT path: '+output);
 fs.mkdirSync(imgs,{recursive:true});
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css','.json':'application/json','.webmanifest':'application/manifest+json','.png':'image/png','.mp3':'audio/mpeg','.woff2':'font/woff2'};
@@ -115,10 +122,9 @@ function finalize(){
  fs.copyFileSync(path.join(project,'docs/images/banner.png'),path.join(imgs,'banner.png'));
  let readme=fs.readFileSync(path.join(project,'README.md'),'utf8');
  readme=readme.replace(/Some earlier screenshots below still show the previous[^\n]*?\.(?=\n)/,'The screenshots below were captured from the actual MIDI-Beat preview in Chromium with WebGL.');
- const a=readme.indexOf('## Environments'),b=readme.indexOf('## Chart editor',a);
- assert(a>=0&&b>a);
+ const [a,b]=screenshotBounds(readme);
  const img=(n,alt)=>'!['+alt+'](docs/images/'+n+'.png)';
- let section='## Environments\n\n### Adult — Detailed (3D)\n\n| Neon | Ibiza | Metal |\n| :---: | :---: | :---: |\n';
+ let section='\n\n### Adult — Detailed (3D)\n\n| Neon | Ibiza | Metal |\n| :---: | :---: | :---: |\n';
  section+='| '+['neon','ibiza','metal'].map(n=>img('high-'+n+'-gameplay','Detailed (3D) '+n+' gameplay')).join(' | ')+' |\n';
  section+='| '+['neon','ibiza','metal'].map(n=>img('high-'+n+'-menu','MIDI-Beat Detailed (3D) '+n+' menu')).join(' | ')+' |\n\n';
  section+=img('high-neon-start','MIDI-Beat start screen in Detailed (3D) Neon')+'\n\n'+img('high-neon-start-portrait','MIDI-Beat start screen on a portrait display')+'\n\n';
