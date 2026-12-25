@@ -42,7 +42,7 @@ async function openGame(page,prefs){
  await page.locator('#nickOkFirst').click();
  await page.locator('#start.on #stVirt').waitFor();
  const high=prefs.graphics==='high';
- await page.waitForFunction(high=>document.querySelector('#startGraphicsB').textContent==='Graphics: '+(high?'High':'Low'),high,{timeout:90000});
+ await page.waitForFunction(high=>document.querySelector('#startGraphicsB')?.getAttribute('aria-pressed')===String(high),high,{timeout:90000});
  if(high)await page.waitForFunction(kids=>kids?window.__bb.graphicsStatus().kidsMenu:window.__bb.graphicsStatus().menuHigh,prefs.theme==='kids',{timeout:90000});
  assert.equal(await page.locator('#startLogo').textContent(),'MIDI-Beat');
 }
@@ -118,12 +118,12 @@ function finalize(){
  const a=readme.indexOf('## Environments'),b=readme.indexOf('## Chart editor',a);
  assert(a>=0&&b>a);
  const img=(n,alt)=>'!['+alt+'](docs/images/'+n+'.png)';
- let section='## Environments\n\n### Adult — High graphics\n\n| Neon | Ibiza | Metal |\n| :---: | :---: | :---: |\n';
- section+='| '+['neon','ibiza','metal'].map(n=>img('high-'+n+'-gameplay','High '+n+' gameplay')).join(' | ')+' |\n';
- section+='| '+['neon','ibiza','metal'].map(n=>img('high-'+n+'-menu','MIDI-Beat High '+n+' menu')).join(' | ')+' |\n\n';
- section+=img('high-neon-start','MIDI-Beat start screen in High Neon')+'\n\n'+img('high-neon-start-portrait','MIDI-Beat start screen on a portrait display')+'\n\n';
- section+='### Adult — Low graphics\n\n| Neon | Ibiza | Metal |\n| :---: | :---: | :---: |\n| '+['adult-gameplay','ibiza-gameplay','metal-gameplay'].map(n=>img(n,'Low graphics gameplay')).join(' | ')+' |\n\n';
- section+='### Kids — High graphics\n\n| Club | Beach |\n| :---: | :---: |\n| '+img('kids-gameplay','Kids club gameplay')+' | '+img('kids-beach-gameplay','Kids beach gameplay')+' |\n\n';
+ let section='## Environments\n\n### Adult — Detailed (3D)\n\n| Neon | Ibiza | Metal |\n| :---: | :---: | :---: |\n';
+ section+='| '+['neon','ibiza','metal'].map(n=>img('high-'+n+'-gameplay','Detailed (3D) '+n+' gameplay')).join(' | ')+' |\n';
+ section+='| '+['neon','ibiza','metal'].map(n=>img('high-'+n+'-menu','MIDI-Beat Detailed (3D) '+n+' menu')).join(' | ')+' |\n\n';
+ section+=img('high-neon-start','MIDI-Beat start screen in Detailed (3D) Neon')+'\n\n'+img('high-neon-start-portrait','MIDI-Beat start screen on a portrait display')+'\n\n';
+ section+='### Adult — Performance (2D)\n\n| Neon | Ibiza | Metal |\n| :---: | :---: | :---: |\n| '+['adult-gameplay','ibiza-gameplay','metal-gameplay'].map(n=>img(n,'Performance (2D) gameplay')).join(' | ')+' |\n\n';
+ section+='### Kids — Detailed (3D)\n\n| Club | Beach |\n| :---: | :---: |\n| '+img('kids-gameplay','Kids club gameplay')+' | '+img('kids-beach-gameplay','Kids beach gameplay')+' |\n\n';
  section+='*Actual screenshots from MIDI-Beat '+version+', captured with Chromium and software WebGL. Each image uses the game itself, not a reconstruction.*\n\n';
  readme=readme.slice(0,a)+section+readme.slice(b);
  readme=readme.replace('Overview of the note grid at 12.5 bars, with absolute 0:10, 0:20 and 0:30 time labels','Note grid shown at 16 bars with absolute time labels');
