@@ -18,9 +18,10 @@ let pagehideBound=false,H=null,access=null,out=null,outModel=null,query='',names
 const L=(sv,en)=>H.S.lang==='en'?en:sv;
 const portKey=()=>names.length?JSON.stringify([...names].sort()):'';
 // Learned pads and the LED choice belong to one physical device. A second device plugged in next to it changes nothing.
+const family=n=>{const d=detect([n]);return d.id!=='generic'?d.id:String(n).replace(/ port \d+$/i,'')};
 function swapPads(list){
   const devs=[...new Set(list.map(n=>String(n).replace(/ port \d+$/i,'')))].sort(),owner=H.S.padsOwner;
-  if(!devs.length||devs.includes(owner))return;
+  if(!devs.length||devs.includes(owner)||owner&&devs.some(n=>family(n)===family(owner)))return;
   const saved=H.S.devPads||{},next=devs.find(n=>saved[n])||devs[0];
   if(owner){
     H.S.devPads={...saved,[owner]:{map8:H.S.map8,padOrder:H.S.padOrder,led:!!H.S.led,manual:!!H.S.ledPortManual}};
@@ -74,21 +75,27 @@ const ready=()=>!H.requireLearn||!!learned()?.complete&&modeSafe(learned());
 
 const send=bytes=>{try{if(!out)return false;out.send(bytes);return true}catch(e){sendError=String(e);return false}};
 const mode=(m,on)=>{if(m?.mode_sysex_prefix)send([...m.mode_sysex_prefix,on?(m.mode_on??1):(m.mode_off??0),0xF7])};
-const layoutKeys=()=>out&&outModel?.default_pads?(H.S.ledLayouts?.[deviceKey()]||outModel.default_pads.map(n=>'1:'+n)):null;
+const layoutKeys=()=>out&&outModel?.default_pads?(H.S.ledLayouts?.[deviceKey()]||H.S.ledLayouts?.[current().id]||outModel.default_pads.map(n=>'1:'+n)):null;
 function pad(lane,color){const p=outModel,k=layoutKeys()?.[lane]||(p?.default_pads?null:H.padKey(lane));if(!out||!k||!p)return;const note=+k.split(':')[1];const valid=p.layout==='legacy'?note>=0&&note<=119&&note%16<8:p.layout==='apc'?note>=0&&note<=63:p.layout==='push'?note>=36&&note<=99:note>=11&&note<=88&&note%10>=1&&note%10<=8;if(!valid)return;if(lane>=count())return;send([p.note_status,note,color]);lit.add(note)}
 const idle=()=>{if(!ready())return;clear();for(let i=0;i<count();i++)pad(i,outModel?.dim[i])};
 function flash(lane,color,ms){if(!out||!ready()||lane>=count())return;pad(lane,color);clearTimeout(timers[lane]);timers[lane]=setTimeout(()=>pad(lane,outModel?.dim[lane]),ms)}
-let waveTimers=[],waveNotes=new Set();
+let waveTimers=[],waveNotes=new Set(),waveUntil=0;
 function stopWave(){for(const t of waveTimers)clearTimeout(t);waveTimers=[];if(out&&outModel)for(const n of waveNotes)send([outModel.note_status,n,outModel.off]);waveNotes.clear()}
 function clear(){stopWave();for(const t of Object.values(timers))clearTimeout(t);timers={};if(out&&outModel)for(const note of lit)send([outModel.note_status,note,outModel.off]);lit.clear()}
 function release(){stopCal();clear();if(out)mode(outModel,0);out=null;outModel=null}
+let watched=null,learning=false;
+function watch(){const a=access,prev=a.onstatechange,handler=e=>{prev?.(e);if(out?.state==='disconnected'){out=null;outModel=null;lit.clear()}connect()};a.onstatechange=handler;watched={a,prev,handler}}
+function unwatch(){if(watched&&watched.a.onstatechange===watched.handler)watched.a.onstatechange=watched.prev;watched=null}
+// A pad that was just plugged in or switched mode may drop the first messages, so set it up once more.
+let settle=[];
+function resync(){settle.forEach(clearTimeout);settle=[300,1500].map(ms=>setTimeout(()=>{if(out&&performance.now()>waveUntil){mode(outModel,1);idle()}},ms))}
 async function connect(){
   if(vsActive)return;
   if(cal&&H.S.led&&current().id===cal.id)return;
   const token=++generation,d=current(),p=LED[d.id];
   if(!H.S.led||!p){release();outs=[];return render()}
   const sysex=!!p.mode_sysex_prefix;
-  try{if(!access||sysex&&!sysexAccess){const a=await navigator.requestMIDIAccess({sysex});if(token!==generation)return;if(access)access.onstatechange=null;access=a;sysexAccess=sysex;access.onstatechange=()=>connect()}}catch(e){if(token!==generation)return;release();H.S.led=false;H.saveS();return render(L('MIDI-åtkomst nekades.','MIDI access denied.'))}
+  try{if(!access||sysex&&!sysexAccess){const a=await navigator.requestMIDIAccess({sysex});if(token!==generation)return;unwatch();access=a;sysexAccess=sysex;watch()}}catch(e){if(token!==generation)return;release();H.S.led=false;H.saveS();return render(L('MIDI-åtkomst nekades.','MIDI access denied.'))}
   if(token!==generation)return;
   const manual=(H.S.devId||'auto')!=='auto';
   const all=[...access.outputs.values()].filter(o=>o.state!=='disconnected');
@@ -104,8 +111,8 @@ async function connect(){
   const saved=H.S.ledPorts?.[deviceKey()];
   const selected=pool.find(o=>o.id===H.S.ledOut);
   const remembered=saved&&pool.find(o=>o.id===saved.id&&o.name===saved.name)||saved&&pool.filter(o=>o.name===saved.name).length===1&&pool.find(o=>o.name===saved.name);
-  const next=(!ready()&&!probe)?null:H.S.ledPortManual?selected||remembered||null:remembered||preferred||null;
-  if(!next||!out||(next.id??next.name)!==(out.id??out.name)||outModel!==p){release();out=next;outModel=next?p:null;if(out){sendError='';mode(p,1);if(sendError){out=null;outModel=null}else if(ready())idle()}}else out=next;
+  const next=(!ready()&&!probe&&!learning)?null:H.S.ledPortManual?selected||remembered||null:remembered||preferred||null;
+  if(!next||!out||(next.id??next.name)!==(out.id??out.name)||outModel!==p){release();out=next;outModel=next?p:null;if(out){sendError='';mode(p,1);if(sendError){out=null;outModel=null}else if(ready()){idle();resync()}}}else out=next;
   render();
 }
 
@@ -180,39 +187,42 @@ async function vsStart(configs){vsStop(false);vsActive=true;generation++;release
  try{mode2(o,q,1);notes.forEach((n,j)=>o.send([q.note_status,n,q.dim[j]]));used.add(o.id);vsLights.set(i+1,{o,p:q,notes,timers:new Map(),extra:new Set()})}catch(e){console.warn('Versus LED setup',e)}
  }}
 function vsEvent(player,kind,lane){const v=vsLights.get(player);if(!v)return;const {o,p,notes,timers}=v;
+ if(kind==='hit'&&performance.now()<v.waveUntil)return;if(kind==='wave')v.waveUntil=performance.now()+700;else if(kind!=='hit')v.waveUntil=0;
  if(kind==='wave'&&(['legacy','grid'].includes(p.layout)||p.default_pads)){
  for(const t of [...timers.keys()])if(typeof t==='string'){clearTimeout(timers.get(t));timers.delete(t)}
  for(let r=0;r<8;r++)timers.set('wave'+r,setTimeout(()=>{for(let c=0;c<8;c++){const n=p.layout==='legacy'?r*16+c:(r+1)*10+c+1;if(notes.includes(n))continue;try{o.send([p.note_status,n,p.streak]);v.extra.add(n)}catch(e){console.warn(e)}}},r*35));
- timers.set('waveEnd',setTimeout(()=>{for(const n of v.extra)try{o.send([p.note_status,n,p.off])}catch(e){console.warn(e)}v.extra.clear()},420));}
- const lanes=kind==='wave'||kind==='bomb'?[0,1,2,3]:[lane];for(const j of lanes){if(!Number.isInteger(j)||j<0||j>=notes.length)continue;clearTimeout(timers.get(j));try{o.send([p.note_status,notes[j],kind==='hit'?p.hit:kind==='miss'||kind==='bomb'?p.miss:p.streak]);timers.set(j,setTimeout(()=>{try{o.send([p.note_status,notes[j],p.dim[j]])}catch(e){console.warn(e)}},kind==='hit'?110:260))}catch(e){console.warn(e)}}}
+ timers.set('waveEnd',setTimeout(()=>{for(const n of v.extra)try{o.send([p.note_status,n,p.off])}catch(e){console.warn(e)}v.extra.clear()},700));}
+ const lanes=kind==='wave'||kind==='bomb'?[0,1,2,3]:[lane];for(const j of lanes){if(!Number.isInteger(j)||j<0||j>=notes.length)continue;clearTimeout(timers.get(j));try{o.send([p.note_status,notes[j],kind==='hit'?p.hit:kind==='miss'||kind==='bomb'?p.miss:p.streak]);timers.set(j,setTimeout(()=>{try{o.send([p.note_status,notes[j],p.dim[j]])}catch(e){console.warn(e)}},kind==='hit'?110:kind==='wave'?700:260))}catch(e){console.warn(e)}}}
 async function vsOptions(c){const a=await navigator.requestMIDIAccess({sysex:true});const b=c.maps?.midi?.[0],input=a.inputs.get(b?.device);if(!input)return [];const d=detect([input.name]);if(!LED[d.id])return [];return [...a.outputs.values()].filter(o=>o.state!=='disconnected'&&detect([o.name]).id===d.id&&(!/^d\d+(?:#\d+)?$/.test(input.id)||o.id.split('#')[0]===input.id.split('#')[0])).map((o,i)=>({id:o.id,name:o.name+' · '+(o.label||'Port '+(i+1))}))}
 async function vsTest(c){const a=await navigator.requestMIDIAccess({sysex:true}),b=c.maps?.midi?.[0],input=a.inputs.get(b?.device),o=a.outputs.get(c.ledOutput);if(!input||!o||!(await vsOptions(c)).some(x=>x.id===o.id))throw Error('Select a matching output');const p=LED[detect([input.name]).id],n=+b.note.split(':')[1],status=c.ledChannel?((p.note_status&240)|(c.ledChannel-1)):p.note_status;generation++;release();try{mode2(o,p,1);o.send([status,n,p.hit]);await new Promise(r=>setTimeout(r,450));o.send([status,n,p.miss]);await new Promise(r=>setTimeout(r,450));o.send([status,n,p.streak]);await new Promise(r=>setTimeout(r,450))}finally{try{o.send([status,n,p.off])}finally{mode2(o,p,0)}}}
 window.mbDevices={detect,startCal,answerCal,
   selectProfile,renderWizard,
-  async learnInput(port){if(!H||!port)return false;const d=current(),p=LED[d.id];if(!p)return false;const next={id:String(port.id||''),name:String(port.name||''),complete:false,led:!!H.S.led};if(!next.id)return false;const old=probe||learned();if(old?.id===next.id&&(probe||old.complete&&!!old.led===!!H.S.led))return false;probe=next;await connect();return !!(H.S.led&&p.mode_sysex_prefix)},
-  finishLearn(){if(!probe)return;H.S.ledInputs={...H.S.ledInputs,[current().id]:{...probe,complete:true},[deviceKey()]:{...probe,complete:true}};probe=null;H.saveS();connect();idle()},
-  cancelLearn(){probe=null;connect()},
+  // Switch the pad's mode before the first press, so that press can count as pad 1.
+  prepareLearn(){learning=true;return H?connect():null},
+  async learnInput(port){if(!H||!port)return false;const d=current(),p=LED[d.id];if(!p)return false;const next={id:String(port.id||''),name:String(port.name||''),complete:false,led:!!H.S.led};if(!next.id)return false;const old=probe||learned();if(old?.id===next.id&&(probe||old.complete&&!!old.led===!!H.S.led))return false;const switched=learning&&!!out&&outModel===p;probe=next;await connect();return !switched&&!!(H.S.led&&p.mode_sysex_prefix)},
+  finishLearn(){learning=false;if(!probe)return;H.S.ledInputs={...H.S.ledInputs,[current().id]:{...probe,complete:true},[deviceKey()]:{...probe,complete:true}};probe=null;H.saveS();connect();idle()},
+  cancelLearn(){learning=false;probe=null;connect()},
   needsLearn:()=>!!H?.S.led&&!ready(),
 
   layoutSlot:(ch,note)=>{const keys=layoutKeys();return keys?keys.indexOf(ch+':'+note):null},
-  saveLayout:keys=>{if(!outModel?.default_pads)return false;const k=Array.from({length:8},(_,i)=>keys[i]||null);if(k.some(v=>v&&!/^1:[1-8][1-8]$/.test(v))||new Set(k.filter(Boolean)).size!==k.filter(Boolean).length)return false;H.S.ledLayouts={...H.S.ledLayouts,[deviceKey()]:k};H.saveS();idle();return true},
-  resetLayout:()=>{if(!outModel?.default_pads)return;const layouts={...H.S.ledLayouts};delete layouts[deviceKey()];H.S.ledLayouts=layouts;H.saveS();idle()},
+  saveLayout:keys=>{if(!outModel?.default_pads)return false;const k=Array.from({length:8},(_,i)=>keys[i]||null);if(k.some(v=>v&&!/^1:[1-8][1-8]$/.test(v))||new Set(k.filter(Boolean)).size!==k.filter(Boolean).length)return false;H.S.ledLayouts={...H.S.ledLayouts,[deviceKey()]:k,[current().id]:k};H.saveS();idle();return true},
+  resetLayout:()=>{if(!outModel?.default_pads)return;const layouts={...H.S.ledLayouts};delete layouts[deviceKey()];delete layouts[current().id];H.S.ledLayouts=layouts;H.saveS();idle()},
   setupHelp:()=>H?help(current()):'',
   defaultPadSlot:(ch,note)=>{if(!H||current().id!=='akai-mpc-sample')return null;return current().internal_surface.pad_notes.indexOf(note)},
-  init(h){generation++;release();if(access)access.onstatechange=null;access=null;H=h;names=[];render();if(!pagehideBound){addEventListener('pagehide',()=>{vsStop(false);release()});pagehideBound=true}},
-  ports(n){if(!H||String(n)===String(names))return;const old=portKey();names=n;const key=portKey();
+  init(h){generation++;release();unwatch();access=null;H=h;names=[];render();if(!pagehideBound){addEventListener('pagehide',()=>{vsStop(false);release()});pagehideBound=true}},
+  ports(n){if(!H||String(n)===String(names))return;if(!cal){release()}const old=portKey();names=n;const key=portKey();
     if(key&&key!==old){const saved=H.S.devProfiles?.[key];
-      if(saved||old||Object.keys(H.S.devProfiles||{}).length){const next=saved||'auto';if(next!==H.S.devId){generation++;release();H.S.led=false;H.S.ledOut='';H.S.ledPortManual=false;}H.S.devId=next;H.saveS()}
+      if(saved||old||Object.keys(H.S.devProfiles||{}).length){const next=saved||(detect(names).id===H.S.devId?H.S.devId:'auto');if(next!==H.S.devId){generation++;release();H.S.led=false;H.S.ledOut='';H.S.ledPortManual=false;}H.S.devId=next;H.saveS()}
       else if(H.S.devId&&H.S.devId!=='auto'){H.S.devProfiles={[key]:H.S.devId};H.saveS()}}
     swapPads(n);
     render();if(H.S.led)connect()},
   relang(){if(H)render()},
   refresh(){if(H){if(H.S.input==='midi')H.scan();render();if(H.S.led)connect()}}};
 window.mbLed={vsOptions,vsTest,vsStart,vsStop,vsEvent,active:()=>!!out&&ready(),clear,idle,
-  hit:lane=>flash(lane,outModel?.hit,110),miss:lane=>flash(lane,outModel?.miss,220),
-  wave:color=>{if(!out||!ready())return;stopWave();for(let i=0;i<count();i++)flash(i,color===5?outModel?.miss:outModel?.streak,260);
+  hit:lane=>{if(performance.now()>waveUntil)flash(lane,outModel?.hit,110)},miss:lane=>flash(lane,outModel?.miss,220),
+  wave:color=>{if(!out||!ready())return;stopWave();waveUntil=color===5?0:performance.now()+700;for(let i=0;i<count();i++)flash(i,color===5?outModel?.miss:outModel?.streak,color===5?260:700);
     if(color===5||!current().id.startsWith('novation-launchpad'))return;
     const p=outModel,active=new Set(Array.from({length:count()},(_,i)=>+(layoutKeys()?.[i]||H.padKey(i)||':-1').split(':')[1]));
     for(let r=0;r<8;r++)waveTimers.push(setTimeout(()=>{if(outModel!==p)return;for(let c=0;c<8;c++){const n=p.layout==='legacy'?r*16+c:(r+1)*10+c+1;if(active.has(n))continue;send([p.note_status,n,p.streak]);waveNotes.add(n)}},r*35));
-    waveTimers.push(setTimeout(stopWave,420));}};
+    waveTimers.push(setTimeout(stopWave,700));}};
 })();
