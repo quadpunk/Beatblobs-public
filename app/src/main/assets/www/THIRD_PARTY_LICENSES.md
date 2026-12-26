@@ -7,20 +7,27 @@ does **not** override any of the licenses below.
 | Component | Files | License / notice |
 |---|---|---|
 | Three.js r128 (Three.js Authors) | three.min.js | MIT; LICENSE-THREE.txt |
-| Fredoka (The Fredoka Project Authors) | fonts/*.woff2 | SIL Open Font License 1.1; fonts/OFL.txt |
+| Saira (The Saira Project Authors) | fonts/saira-*.woff2 | SIL Open Font License 1.1; fonts/OFL-Saira.txt |
+| Fredoka (The Fredoka Project Authors) | fonts/fredoka-*.woff2 | SIL Open Font License 1.1; fonts/OFL.txt |
 | Groove MIDI Dataset (Google LLC) | grooves.json and GMD excerpts in index.html | CC BY 4.0; LICENSE-GMD.txt and LICENSE-CC-BY-4.0.txt |
 | ADTOF model and adapter | adtof/adtof-f16.json, adtof/engine.js | CC BY-NC-SA 4.0; adtof/LICENSE-ADTOF.txt |
+| Spleeter 2stems vocal model (Deezer SA) | vocals/model.bin | MIT; vocals/LICENSE-SPLEETER.txt |
 | Six demo recordings and companion analyses | demos/*.mp3, demos/*-analysis.json | CC0 1.0 (recordings); demos/DEMO-MUSIC-LICENSE.txt |
 | FutureAmbient_3 menu soundtrack | music/FutureAmbient_3.mp3 | Bundled soundtrack; music/MENU-MUSIC-LICENSE.txt |
+| Metal menu loop | music/metal-menu.mp3 | Original MIDI-Beat music, synthesised by tools/build-menu-rock.py without samples; same licence as the game code (MIT) |
 
 ## Sources and modifications
 
 * Three.js: https://github.com/mrdoob/three.js/tree/r128
+* Saira: https://github.com/Omnibus-Type/Saira (Semi Condensed and Extra Condensed, unmodified webfont files from Fontsource)
 * Fredoka: https://github.com/google/fonts/tree/main/ofl/fredoka
 * Groove MIDI Dataset: https://magenta.withgoogle.com/datasets/groove .
   Core patterns have been extracted, quantized and mapped to eight drum
   instruments. Citation: Gillick et al., *Learning to Groove with Inverse
   Sequence Transformations*, ICML 2019.
+* Spleeter by Deezer (Hennequin, Khlif, Voituret, Moussallam):
+  https://github.com/deezer/spleeter . Weights of the vocal network, taken from the ONNX conversion by
+  https://github.com/k2-fsa/sherpa-onnx and stored as 4 and 8 bit numbers. The inference code is original.
 * ADTOF by Mickaël Zehren, Marco Alunno and Paolo Bientinesi:
   https://github.com/MZehren/ADTOF . PyTorch port by Xavier Riley:
   https://github.com/xavriley/ADTOF-pytorch . Model weights were converted
@@ -38,3 +45,14 @@ redistribute those files.
 * High graphics: baked Quaternius Ultimate Modular Men and Women (CC0 1.0), locally bundled in graphics/. Original license notices are alongside those files. Original procedural models and game code remain MIT.
 * Additional demo recordings: Ciptuned Rock tune (bertsz) and Cosmic Combatants (LemonheadVGM). Both original source pages identify CC0; see demos/DEMO-MUSIC-LICENSE.txt.
 * Crowd recordings: eight individually verified CC0 1.0 recordings from Freesound. Original source URLs, credits and SHA256 hashes are in music/crowd/CROWD-AUDIO-SOURCES.txt. Earlier Pixabay files have been replaced.
+
+## Ultra performers
+
+`graphics/ultra-performer-*.js` are derived from the MakeHuman base mesh, targets, rig and mask textures by the MakeHuman Community
+(https://github.com/makehumancommunity/mpfb2), released under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/).
+Clothing, hair and equipment are original MIDI-Beat work. No MPFB program code is included.
+
+## LRCLIB (online service, nothing bundled)
+
+Lyrics can be searched at https://lrclib.net when the player asks for it. The service's program is MIT-licensed (https://github.com/tranxuanthang/lrclib).
+No lyrics are distributed with the game; found lyrics belong to their authors, stay on the player's device and are left out of backup files.

@@ -5,7 +5,7 @@ const TIPS=[
 ['Utmana en kompis! Prova Versus från låtens sida.','Challenge a friend! Try Versus from the song screen.'],
 ['Touch fungerar också. Öva på bussen!','Touch works too. Practise on the bus!'],
 ['Känns timingen fel? Tryck på Kalibrera timing i huvudmenyn.','Timing feels off? Press Calibrate timing in the main menu.'],
-['Spelet hackar? Byt Grafik till Prestanda (2D).','Game stuttering? Switch Graphics to Performance (2D).'],
+['Spelet hackar? Byt Grafik till Förenklad (2D).','Game stuttering? Switch Graphics to Simplified (2D).'],
 ['Kopplade du in USB sent? Tryck på Sök efter enhet igen.','Plugged in USB late? Press Detect device again.'],
 ['Fel pad? Lär in padsen på nytt under Styrning.','Wrong pad? Teach your pads again under Controls.'],
 ['Fastnat? Hjälp i huvudmenyn är sökbar.','Stuck? Help in the main menu is searchable.'],
@@ -17,9 +17,13 @@ const TIPS=[
 ['Övningsbanorna är ett bra sätt att värma upp.','Practice tracks are a great way to warm up.'],
 ['Vill du bara trumma fritt? Välj Fritt spel.','Just want to drum? Choose Free play.'],
 ['Trådlösa hörlurar kan ge fördröjning. Prova med sladd.','Wireless headphones can add delay. Try a cable.'],
-['Du kan spela med tangentbord eller gamepad också.','You can also play with a keyboard or gamepad.'],
+['Du kan spela med gamepad eller datorns tangenter också.','You can also play with a gamepad or computer keys.'],
 ['Skapa egna noter i noteditorn, på en kopia av analysen.','Make your own notes in the note editor, on a copy of the analysis.'],
 ['Jaga nya rekord under High scores.','Chase new records under High scores.'],
+['Flera låtar i rad? Bygg en spellista i Concert mode.','Several songs in a row? Build a setlist in Concert mode.'],
+['Är ni fler? I Party mode turas ni om och får en topplista.','More players? Take turns in Party mode and get a leaderboard.'],
+['Låttext finns under Fler val på låtens sida.','Lyrics are under More options on the song screen.'],
+['Svår del? Sänk tempot och loopa den under Avsnitt.','Hard part? Lower the tempo and loop it under Section.'],
 ['Spela lite varje dag och håll din streak vid liv.','Play a little every day and keep your streak alive.']];
 TIPS[0][0]=TIPS[0][0].replace('pådsen','paddarna');
 let last=-1;

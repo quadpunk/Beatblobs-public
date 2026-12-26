@@ -3,7 +3,7 @@
 'use strict';
 const BASE_KEY='bb_versusSettingsV1';
 const overlap=(a,b)=>a&&b&&(a.device===b.device||a.device==='*'||b.device==='*')&&a.note===b.note;
-const modeNames={virtual:['Touch','Touch'],keyboard:['Tangentbord','Keyboard'],gamepad:['Handkontroll','Gamepad'],midi:['MIDI','MIDI']};
+const modeNames={virtual:['Touch','Touch'],keyboard:['Datortangenter','Computer keys'],gamepad:['Handkontroll','Gamepad'],midi:['MIDI','MIDI']};
 const diffs=['veryeasy','easy','medium','adv','hard'];
 const diffNames=['Mycket lätt','Lätt','Mellan','Svår','Expert'];
 function role(){
@@ -36,15 +36,15 @@ function validate(configs){
 }
 function create(host){
   const tvMode=host.tvMode===true,KEY=tvMode?'bb_tvVersusSettingsV1':BASE_KEY;
-  let setupOnly=false,setupStep=0,layout='side',active=false,phase='closed',configs=[],data=null,frames=[],players=[],results=[],learn=null,cal=null,
+  let draft=null,setupOnly=false,setupStep=0,layout='side',active=false,phase='closed',configs=[],data=null,frames=[],players=[],results=[],learn=null,cal=null,
     source=null,sourceGain=null,startAt=0,frozen=-2.5,serial=0,raf=0,padDown=new Map(),resumeTimer=0,lockMidi=false;
   const en=()=>host.settings().lang==='en',tr=(sv,english)=>en()?english:sv, t=host.translate;
   const cleanGuest=v=>typeof v==='string'?Array.from(v.replace(/[\x00-\x1f\x7f]/g,'').trim()).slice(0,16).join(''):'';
   const name=i=>i===0?host.profile()||tr('Spelare 1','Player 1'):cleanGuest(configs[1]?.guestName)||tr('Gäst','Guest');
   const root=document.createElement('section');root.id='bbVersusRoot';root.hidden=true;
-  root.innerHTML='<div class="vsSetup"><div class="vsPanel"><h2>Versus</h2><p class="vsIntro"></p><label class="vsField vsLayoutRow"><span class="vsLayoutLabel"></span><select class="vsLayout"><option value="side">Side-by-side</option><option value="above">Above-below</option></select></label><div class="vsCards"></div><p class="vsStatus" role="status" aria-live="polite"></p><div class="vsActions"><button class="alt vsBack"></button><button class="vsGo"></button></div></div></div><div class="vsStage" hidden><div class="vsBar"><b class="vsName1"></b><span class="vsTitle">Versus</span><button class="alt vsPause"></button><b class="vsName2"></b></div><div class="vsFrames"></div><div class="vsOverlay" hidden><div class="vsMirror"></div><div class="vsPanel"><h2 class="vsOverlayTitle"></h2><p class="vsOverlayStatus"></p><div class="vsActions"></div></div></div></div>';
+  root.innerHTML='<div class="vsSetup"><div class="vsPanel"><h2>Versus</h2><p class="vsIntro"></p><label class="vsField vsLayoutRow"><span class="vsLayoutLabel"></span><select class="vsLayout"><option value="side">Side-by-side</option><option value="above">Above-below</option></select></label><div class="vsCards"></div><p class="vsStatus" role="status" aria-live="polite"></p><div class="vsActions"><button class="alt vsBack"></button><button class="vsGo"></button></div></div></div><div class="vsStage" hidden><div class="vsBar"><b class="vsName1"></b><span class="vsTitle">Versus</span><button class="alt vsPause"></button><b class="vsName2"></b></div><div class="vsFrames"></div><div class="lyric vsLyric" aria-hidden="true" hidden></div><div class="vsOverlay" hidden><div class="vsMirror"></div><div class="vsPanel"><h2 class="vsOverlayTitle"></h2><p class="vsOverlayStatus"></p><div class="vsActions"></div></div></div></div>';
   document.body.append(root);
-  const el=s=>root.querySelector(s), setup=el('.vsSetup'),stage=el('.vsStage'),cards=el('.vsCards'),status=el('.vsStatus'),overlay=el('.vsOverlay'),overlayActions=overlay.querySelector('.vsActions'),frameBox=el('.vsFrames');
+  const el=s=>root.querySelector(s), setup=el('.vsSetup'),stage=el('.vsStage'),cards=el('.vsCards'),status=el('.vsStatus'),overlay=el('.vsOverlay'),overlayActions=overlay.querySelector('.vsActions'),frameBox=el('.vsFrames'),lyric=el('.vsLyric');
   function stopAudio(){if(source){try{source.stop()}catch(e){}try{source.disconnect()}catch(e){}source=null}if(sourceGain){try{sourceGain.disconnect()}catch(e){}sourceGain=null}}
   function position(perf){
     if(phase==='running'||phase==='resume')return host.heard(perf)-startAt;
@@ -110,7 +110,8 @@ function create(host){
         const b=document.createElement('button');b.type='button';b.className='alt vsLearn';b.textContent=tr('Lär in alla fyra','Learn all four');b.onclick=()=>{cancelCal();learn={i,lane:0,all:true};if(c.mode==='midi')connectMidi();render();message(tr('Aktivera pad 1','Press pad 1'));document.activeElement?.blur()};card.append(b)
       }
       if(c.mode==='midi'){
-        const led=document.createElement('input');led.type='checkbox';led.checked=!!c.led;led.onchange=()=>{c.led=led.checked;render()};row('LED Feedback (Beta)',led);
+        const led=document.createElement('input');led.type='checkbox';led.checked=!!c.led;led.onchange=()=>{c.led=led.checked;render()};row(tr('Lampor på padsen (Beta)','Pad lights (Beta)'),led);
+        Promise.resolve(host.midiGuide?.(c)).then(g=>{if(!g||!card.isConnected)return;const d=document.createElement('details'),s=document.createElement('summary'),pic=document.createElement('div'),ol=document.createElement('ol');d.className='mbGuide';s.textContent=g.title;pic.className='mbPic';pic.innerHTML=g.svg;ol.className='mbSteps';for(const t of [...g.steps,g.note].filter(Boolean)){const li=document.createElement('li');li.textContent=t;ol.append(li)}d.append(s,pic,ol);card.append(d)}).catch(()=>{});
         if(c.led){const port=select([['',tr('Auto','Auto')]],'',()=>{});row(tr('LED-utgång','LED output'),port);Promise.resolve(host.ledOptions?.(c)||[]).then(opts=>{if(!port.isConnected)return;for(const x of opts){const o=document.createElement('option');o.value=x.id;o.textContent=x.name;port.append(o)}port.value=c.ledOutput||'';port.onchange=()=>{c.ledOutput=port.value;c.ledConfirmed=false}}).catch(e=>message(String(e)));
         const channel=select([['0',tr('Profilstandard','Profile default')],...Array.from({length:16},(_,j)=>[String(j+1),String(j+1)])],String(c.ledChannel||0),v=>{c.ledChannel=+v;c.ledConfirmed=false});row(tr('LED-kanal','LED channel'),channel);
         const test=document.createElement('button');test.textContent=tr('Testa LED-färger','Test LED colors');test.onclick=async()=>{test.disabled=true;try{await host.ledTest(c);c.ledConfirmed=window.confirm(tr('Lyste rätt pad i tre färger?','Did the correct pad light in three colors?'));message(c.ledConfirmed?tr('LED bekräftad','LED confirmed'):tr('Prova en annan port eller kanal','Try another port or channel'))}catch(e){message(String(e))}finally{test.disabled=false}};card.append(test)}
@@ -180,7 +181,7 @@ function create(host){
   function midi(e){
     const [s,n,v]=e.data||[],cmd=s&240;if(cmd!==128&&cmd!==144)return;
     const note=((s&15)+1)+':'+n,device=String(e.target?.id||''),b={device,note,name:String(e.target?.name||'')};
-    route('midi',b,cmd===144&&v>0,e.timeStamp||performance.now(),'midi:'+device+':'+note,v)
+    route('midi',b,cmd===144&&v>0,host.midiTime(e),'midi:'+device+':'+note,v)
   }
   function tvInput(kind,device,button,down,at,code){
     if(!tvMode||!active)return;
@@ -197,6 +198,7 @@ function create(host){
       if(padDown.get(id)!==down){padDown.set(id,down);if(down||phase==='running')route('gamepad',{device:g.index,button},down,now,'pad:'+id)}
     })}}catch(e){}
     for(const [id,down] of padDown)if(!seen.has(id)){if(down){const [device,button]=id.split(':').map(Number);route('gamepad',{device,button},false,now,'pad:'+id)}padDown.delete(id)}
+    if(lyric)host.lyric?.(lyric,phase==='running'?position():null,data?.song.seg);
     raf=requestAnimationFrame(poll)
   }
   function buttons(defs){
@@ -217,7 +219,7 @@ function create(host){
     setupOnly=configure;setupStep=0;setup.classList[setupOnly?'add':'remove']('vsWizard');try{layout=localStorage.getItem(KEY+':layout')==='above'?'above':'side'}catch(e){layout='side'}
     if(tvMode)layout='side';
     el('.vsLayoutRow').hidden=tvMode||setupOnly;el('.vsLayoutLabel').textContent=tr('Spelplaner','Playfields');el('.vsLayout').value=layout;
-    host.audio();active=true;phase='setup';host.stopMenu();root.hidden=false;stage.hidden=true;setup.hidden=false;configs=loadConfigs();learn=null;
+    host.audio();active=true;phase='setup';host.stopMenu();root.hidden=false;stage.hidden=true;setup.hidden=false;configs=!setupOnly&&draft||loadConfigs();learn=null;
     el('.vsIntro').textContent=tr('Samma låt, två spelplaner med fyra pads var. Välj styrning och svårighet för varje spelare.','One song, two playfields with four pads each. Choose controls and difficulty for each player.');
     el('.vsBack').textContent=tr('Tillbaka','Back');el('.vsGo').textContent=setupOnly?tr('Nästa: spelare 2','Next: player 2'):tr('Starta Versus','Start Versus');message('');render();
     if(configs.some(c=>c.mode==='midi'))connectMidi();if(!tvMode)poll()
@@ -304,12 +306,33 @@ function create(host){
     if(!active||results[n-1])return;
     results[n-1]=r;
     if(!results[0]||!results[1])return;
-    host.ledStop?.();stopAudio();phase='results';el('.vsPause').disabled=true;
+    stopAudio();phase='results';el('.vsPause').disabled=true;
     const [a,b]=results,w=a.failed!==b.failed?(a.failed?1:0):a.score===b.score?-1:a.score>b.score?0:1;
+    if(host.ledWinner)host.ledWinner(w);else host.ledStop?.();
     const headline=w<0?tr('Oavgjort!','Draw!'):name(w)+tr(' vinner!',' wins!');
     overlayShow(headline,name(0)+' '+a.score.toLocaleString()+' · '+name(1)+' '+b.score.toLocaleString(),[[tr('Spela igen','Play again'),rematch],[tr('Tillbaka','Back'),toSetup],[tr('Till låten','Back to song'),close]]);
     overlay.classList.add('vsResult');
   }
+  // The Versus side of the song menu: who plays, with what and how hard. Pads and calibration stay in the full setup.
+  function menu(box,fresh){
+    if(fresh||!draft)draft=loadConfigs();
+    const make=(tag,props,...kids)=>{const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e};
+    const pick=(opts,val,change)=>{const s=make('select',{},...opts.map(([value,textContent])=>make('option',{value,textContent})));s.value=val;s.onchange=()=>change(s.value);return s};
+    // An unfinished setup is kept for this song only: a stored one must always be playable.
+    const keep=()=>{if(!validate(draft))try{localStorage.setItem(KEY,JSON.stringify(draft))}catch(e){}};
+    try{layout=localStorage.getItem(KEY+':layout')==='above'?'above':'side'}catch(e){layout='side'}
+    configs=draft;
+    box.replaceChildren(...draft.map((c,i)=>{
+      const title=make('b',{textContent:name(i)}),card=make('div',{className:'duelCard'},title);
+      if(i){const input=make('input',{type:'text',maxLength:32,value:c.guestName||'',placeholder:tr('Gäst','Guest'),oninput:()=>{c.guestName=cleanGuest(input.value);title.textContent=name(i)},onchange:()=>{input.value=c.guestName;keep()}});input.onkeydown=e=>e.stopPropagation();title.textContent=name(i);card.append(make('label',{},tr('Smeknamn','Nickname'),input))}
+      else card.append(make('small',{textContent:tr('Resultatet sparas på ditt smeknamn','The result is saved to your nickname')}));
+      card.append(make('label',{},tr('Styrning','Controls'),pick(Object.entries(modeNames).filter(([v])=>!tvMode||v!=='virtual').map(([v,n])=>[v,n[en()?1:0]]),c.mode,v=>{c.mode=v;keep()})),
+        make('label',{},tr('Svårighet','Difficulty'),pick(diffs.map((v,n)=>[v,t(diffNames[n])]),c.diff,v=>{c.diff=v;keep()})));
+      return card}));
+    if(!tvMode)box.append(make('label',{className:'duelLayout'},tr('Spelplaner','Playfields'),pick([['side',tr('Sida vid sida','Side by side')],['above',tr('Mitt emot varandra','Face to face')]],layout,v=>{layout=v;try{localStorage.setItem(KEY+':layout',v)}catch(e){}})));
+  }
+  // Straight into the round. If something is missing the full setup stays open and says what.
+  function play(){open();if(active&&phase==='setup'&&!setupOnly)return start()}
   // One step back from the results: the Versus setup, to change controls, difficulty or layout.
   function toSetup(){close();open()}
   function back(){
@@ -326,7 +349,7 @@ function create(host){
   window.__bbVersus={accept:(n,w)=>active&&frames[n-1]?.contentWindow===w,audio:host.audio,output:host.output,heard:host.heard,position,
     led:(n,kind,lane)=>{if(active&&phase==='running')host.ledEvent?.(n,kind,lane)},
     ready:(n,p)=>{if(active&&frames[n-1])players[n-1]=p},key,pause,done,fail:(n,e)=>{if(active&&phase!=='error')error(Error('Player '+n+': '+e))}};
-  return {get active(){return active},open,pause,back,midi,tvState,tvInput,tvCancelCapture}
+  return {get active(){return active},open,menu,play,pause,back,midi,tvState,tvInput,tvCancelCapture}
 }
 window.BBVersus={role,create,validate,conflict};
 })();

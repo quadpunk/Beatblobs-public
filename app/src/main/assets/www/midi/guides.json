@@ -1,0 +1,1566 @@
+{
+  "generic": {
+    "connect": "usb",
+    "picture": {
+      "type": "pads",
+      "rows": 4,
+      "cols": 4
+    },
+    "press": [
+      "NOTE"
+    ],
+    "steps_sv": [
+      "Välj ett läge där padsen eller tangenterna spelar ljud, ofta kallat Note, Drum eller Keyboard. Lägen som heter CC, Control, Mixer eller DAW fungerar inte."
+    ],
+    "steps_en": [
+      "Choose a mode where the pads or keys play sounds, often called Note, Drum or Keyboard. Modes called CC, Control, Mixer or DAW do not work."
+    ],
+    "basis": "general"
+  },
+  "launchpad-legacy": {
+    "connect": "usb",
+    "picture": {
+      "type": "pads",
+      "rows": 8,
+      "cols": 8
+    },
+    "press": [],
+    "steps_sv": [
+      "Koppla in den och låt den stå som den är. Tryck inte på User 1 eller User 2."
+    ],
+    "steps_en": [
+      "Plug it in and leave it as it is. Do not press User 1 or User 2."
+    ],
+    "basis": "official",
+    "tip_sv": "Enheten ska vara i X-Y-läge, inte Drum Rack.",
+    "tip_en": "The device must be in X-Y layout, not Drum Rack."
+  },
+  "launchpad-mk2": {
+    "connect": "usb",
+    "picture": {
+      "type": "pads",
+      "rows": 8,
+      "cols": 8
+    },
+    "press": [
+      "SESSION"
+    ],
+    "steps_sv": [
+      "Tryck på Session. Spelet sätter rätt läge själv när lamporna är på."
+    ],
+    "steps_en": [
+      "Press Session. The game sets the right mode by itself when the lights are on."
+    ],
+    "basis": "official"
+  },
+  "launchpad-pro1": {
+    "connect": "usb",
+    "picture": {
+      "type": "pads",
+      "rows": 8,
+      "cols": 8
+    },
+    "press": [],
+    "steps_sv": [
+      "Låt Lampor på padsen vara på. Då byter spelet till Programmer-läget åt dig."
+    ],
+    "steps_en": [
+      "Keep Pad lights turned on. The game then switches to Programmer mode for you."
+    ],
+    "basis": "official"
+  },
+  "launchpad-session": {
+    "connect": "usb",
+    "picture": {
+      "type": "pads",
+      "rows": 8,
+      "cols": 8
+    },
+    "press": [],
+    "steps_sv": [
+      "Låt Lampor på padsen vara på. Då byter spelet till Programmer-läget åt dig och nedersta raden tänds."
+    ],
+    "steps_en": [
+      "Keep Pad lights turned on. The game then switches to Programmer mode for you and the bottom row lights up."
+    ],
+    "basis": "official",
+    "tip_sv": "Vill du göra det för hand: håll in Session och välj Programmer i menyn som visas på padsen.",
+    "tip_en": "To do it by hand: hold Session and choose Programmer in the menu shown on the pads."
+  },
+  "launchpad-pro3": {
+    "connect": "usb",
+    "picture": {
+      "type": "pads",
+      "rows": 8,
+      "cols": 8
+    },
+    "press": [],
+    "steps_sv": [
+      "Låt Lampor på padsen vara på. Då byter spelet till Programmer-läget åt dig och nedersta raden tänds."
+    ],
+    "steps_en": [
+      "Keep Pad lights turned on. The game then switches to Programmer mode for you and the bottom row lights up."
+    ],
+    "basis": "official",
+    "tip_sv": "Vill du göra det för hand: håll in Setup, tryck på den orange padden (Programmer) och släpp Setup.",
+    "tip_en": "To do it by hand: hold Setup, press the orange pad (Programmer) and release Setup."
+  },
+  "circuit": {
+    "connect": "power",
+    "picture": {
+      "type": "pads",
+      "rows": 4,
+      "cols": 8
+    },
+    "press": [
+      "SHIFT",
+      "SAVE"
+    ],
+    "steps_sv": [
+      "Välj ett trumspår och öppna Note View så att padsen spelar ljud.",
+      "Håll in Shift och tryck på Save för att öppna Setup. Kontrollera att MIDI Note Tx är på (det är på från början) och tryck på Play för att gå ut."
+    ],
+    "steps_en": [
+      "Choose a drum track and open Note View so the pads play sounds.",
+      "Hold Shift and press Save to open Setup. Check that MIDI Note Tx is on (it is on by default), then press Play to leave."
+    ],
+    "basis": "official"
+  },
+  "circuit1": {
+    "connect": "power",
+    "picture": {
+      "type": "pads",
+      "rows": 4,
+      "cols": 8
+    },
+    "press": [
+      "SHIFT",
+      "NOTE"
+    ],
+    "steps_sv": [
+      "Tryck på Synth 1. Håll sedan in Shift och tryck på Note, så att hela rutnätet blir spelbara toner."
+    ],
+    "steps_en": [
+      "Press Synth 1. Then hold Shift and press Note, so the whole grid becomes playable notes."
+    ],
+    "basis": "official",
+    "tip_sv": "Använd inte Drum-knapparna. I trumvyn är padsen steg i en slinga, inte ljud du spelar.",
+    "tip_en": "Do not use the Drum buttons. In the drum view the pads are steps in a loop, not sounds you play."
+  },
+  "launchkey": {
+    "connect": "usb",
+    "picture": {
+      "type": "pads",
+      "rows": 2,
+      "cols": 8
+    },
+    "press": [
+      "SHIFT",
+      "DRUM"
+    ],
+    "steps_sv": [
+      "Håll in Shift och välj Drum bland padslägena."
+    ],
+    "steps_en": [
+      "Hold Shift and choose Drum among the pad modes."
+    ],
+    "basis": "official"
+  },
+  "launchkey4": {
+    "connect": "usb",
+    "picture": {
+      "type": "pads",
+      "rows": 2,
+      "cols": 8
+    },
+    "press": [
+      "DRUM"
+    ],
+    "steps_sv": [
+      "Ställ padsen i läget Drum."
+    ],
+    "steps_en": [
+      "Set the pads to Drum mode."
+    ],
+    "basis": "official"
+  },
+  "launchkey2": {
+    "connect": "usb",
+    "picture": {
+      "type": "pads",
+      "rows": 2,
+      "cols": 8
+    },
+    "press": [
+      "INCONTROL = OFF"
+    ],
+    "steps_sv": [
+      "Släck InControl-knappen vid padsen. Då spelar padsen trummor."
+    ],
+    "steps_en": [
+      "Turn off the InControl button next to the pads. The pads then play drums."
+    ],
+    "basis": "official",
+    "tip_sv": "Lamporna styrs via porten som heter InControl. Tänds inget, tryck på Hitta rätt lampor.",
+    "tip_en": "The lights use the port named InControl. If nothing lights up, run the light check."
+  },
+  "launch-control": {
+    "connect": "usb",
+    "picture": {
+      "type": "pads",
+      "rows": 1,
+      "cols": 8,
+      "knobs": 2
+    },
+    "press": [
+      "USER"
+    ],
+    "steps_sv": [
+      "Håll in User och tryck på den första padden så att en User-mall används."
+    ],
+    "steps_en": [
+      "Hold User and press the first pad so a User template is used."
+    ],
+    "basis": "general",
+    "tip_sv": "Lamporna följer padsen du lär in. Byt inte mall efteråt, för då byts också noterna.",
+    "tip_en": "The lights follow the pads you learn. Do not change template afterwards, because the notes change too."
+  },
+  "launch-control-xl": {
+    "connect": "usb",
+    "picture": {
+      "type": "pads",
+      "rows": 2,
+      "cols": 8,
+      "knobs": 3
+    },
+    "press": [
+      "USER"
+    ],
+    "steps_sv": [
+      "Håll in User och tryck på den första knappen så att en User-mall används. Använd den nedersta knappraden som pads."
+    ],
+    "steps_en": [
+      "Hold User and press the first button so a User template is used. Use the bottom row of buttons as pads."
+    ],
+    "basis": "general",
+    "tip_sv": "Lamporna följer knapparna du lär in. Byt inte mall efteråt, för då byts också noterna.",
+    "tip_en": "The lights follow the buttons you learn. Do not change template afterwards, because the notes change too."
+  },
+  "mpd": {
+    "connect": "usb",
+    "picture": {
+      "type": "pads",
+      "rows": 4,
+      "cols": 4
+    },
+    "press": [
+      "PROG SELECT",
+      "PAD 1"
+    ],
+    "steps_sv": [
+      "Håll in Prog Select och tryck på pad 1 för program 1.",
+      "Låt Pad Bank stå på A och håll inte in Note Repeat."
+    ],
+    "steps_en": [
+      "Hold Prog Select and press pad 1 for program 1.",
+      "Keep Pad Bank on A and do not hold Note Repeat."
+    ],
+    "basis": "official",
+    "tip_sv": "Med iPhone eller iPad: håll in Note Repeat medan du kopplar in kabeln.",
+    "tip_en": "With iPhone or iPad: hold Note Repeat while you connect the cable."
+  },
+  "mpd2": {
+    "connect": "usb",
+    "picture": {
+      "type": "pads",
+      "rows": 4,
+      "cols": 4
+    },
+    "press": [
+      "PRESET"
+    ],
+    "steps_sv": [
+      "Tryck på Preset, vrid på ratten till program 1 och tryck på ratten.",
+      "Välj Pad Bank A och stäng av Note Repeat."
+    ],
+    "steps_en": [
+      "Press Preset, turn the dial to program 1 and press the dial.",
+      "Choose Pad Bank A and turn Note Repeat off."
+    ],
+    "basis": "official",
+    "tip_sv": "Svarar inte padsen: tryck på Preset och prova ett annat program.",
+    "tip_en": "If the pads do not respond: press Preset and try another program."
+  },
+  "mpk-mini": {
+    "connect": "usb",
+    "picture": {
+      "type": "pads",
+      "rows": 2,
+      "cols": 4
+    },
+    "press": [
+      "CC = OFF"
+    ],
+    "steps_sv": [
+      "Kontrollera att knappen CC inte lyser. När den lyser skickar padsen inga noter.",
+      "Använd Pad Bank A och slå av Note Repeat."
+    ],
+    "steps_en": [
+      "Check that the CC button is not lit. When it is lit the pads send no notes.",
+      "Use Pad Bank A and turn Note Repeat off."
+    ],
+    "basis": "official"
+  },
+  "mpk-mini4": {
+    "connect": "usb",
+    "picture": {
+      "type": "pads",
+      "rows": 2,
+      "cols": 4
+    },
+    "press": [
+      "SHIFT",
+      "PAD 4"
+    ],
+    "steps_sv": [
+      "Håll in Shift och tryck på pad 4 så att den lyser grönt. Då skickar padsen noter.",
+      "Stäng av Note Repeat och Arp."
+    ],
+    "steps_en": [
+      "Hold Shift and press pad 4 so it lights green. The pads then send notes.",
+      "Turn off Note Repeat and Arp."
+    ],
+    "basis": "official"
+  },
+  "lpd8": {
+    "connect": "usb",
+    "picture": {
+      "type": "pads",
+      "rows": 2,
+      "cols": 4
+    },
+    "press": [
+      "PAD"
+    ],
+    "steps_sv": [
+      "Ställ lägesknappen på PAD (noter), inte CC eller PROG CHNG."
+    ],
+    "steps_en": [
+      "Set the mode button to PAD (notes), not CC or PROG CHNG."
+    ],
+    "basis": "general"
+  },
+  "lpd8-mk2": {
+    "connect": "usb",
+    "picture": {
+      "type": "pads",
+      "rows": 2,
+      "cols": 4
+    },
+    "press": [
+      "PROG 1"
+    ],
+    "steps_sv": [
+      "Välj program 1.",
+      "Ställ padsen på noter, inte CC eller PROG CHNG."
+    ],
+    "steps_en": [
+      "Choose program 1.",
+      "Set the pads to notes, not CC or PROG CHNG."
+    ],
+    "basis": "community"
+  },
+  "apc-mini": {
+    "connect": "usb",
+    "picture": {
+      "type": "pads",
+      "rows": 8,
+      "cols": 8
+    },
+    "press": [],
+    "steps_sv": [
+      "Koppla in den och låt den stå i startläget. Stäng Ableton Live om det är igång."
+    ],
+    "steps_en": [
+      "Plug it in and leave it in its start-up mode. Close Ableton Live if it is running."
+    ],
+    "basis": "community"
+  },
+  "apc-mini-2": {
+    "connect": "usb",
+    "picture": {
+      "type": "pads",
+      "rows": 8,
+      "cols": 8
+    },
+    "press": [],
+    "steps_sv": [
+      "Koppla in den och låt den stå i startläget (Session). Byt inte till Drum eller Note.",
+      "Stäng Ableton Live om det är igång."
+    ],
+    "steps_en": [
+      "Plug it in and leave it in its start-up mode (Session). Do not switch to Drum or Note.",
+      "Close Ableton Live if it is running."
+    ],
+    "basis": "official"
+  },
+  "apc-key": {
+    "connect": "usb",
+    "picture": {
+      "type": "pads",
+      "rows": 5,
+      "cols": 8
+    },
+    "press": [],
+    "steps_sv": [
+      "Använd de färgade clip-padsen och låt den stå i startläget. Stäng Ableton Live om det är igång."
+    ],
+    "steps_en": [
+      "Use the coloured clip pads and leave it in its start-up mode. Close Ableton Live if it is running."
+    ],
+    "basis": "community"
+  },
+  "apc64": {
+    "connect": "usb",
+    "picture": {
+      "type": "pads",
+      "rows": 8,
+      "cols": 8
+    },
+    "press": [
+      "NOTE MODE"
+    ],
+    "steps_sv": [
+      "Håll in Shift och tryck på Custom. Välj Device Mode och sedan Standalone.",
+      "Tryck på Note Mode."
+    ],
+    "steps_en": [
+      "Hold Shift and press Custom. Choose Device Mode and then Standalone.",
+      "Press Note Mode."
+    ],
+    "basis": "official",
+    "tip_sv": "Händer inget: håll in Shift, tryck på Step Seq och kontrollera att Send to USB lyser.",
+    "tip_en": "If nothing happens: hold Shift, press Step Seq and check that Send to USB is lit."
+  },
+  "fire": {
+    "connect": "usb",
+    "picture": {
+      "type": "pads",
+      "rows": 4,
+      "cols": 16
+    },
+    "press": [],
+    "steps_sv": [
+      "Koppla in den och stäng FL Studio. Spelet tänder padsen själv."
+    ],
+    "steps_en": [
+      "Plug it in and close FL Studio. The game lights the pads by itself."
+    ],
+    "basis": "community"
+  },
+  "mpc-standalone": {
+    "connect": "power",
+    "picture": {
+      "type": "pads",
+      "rows": 4,
+      "cols": 4
+    },
+    "press": [
+      "MENU",
+      "MIDI CONTROL"
+    ],
+    "steps_sv": [
+      "Tryck på Menu, gå till sida två och välj MIDI Control.",
+      "Välj USB-porten vid MIDI Output Port högst upp på skärmen.",
+      "Använd Pad Bank A och stäng av Full Level och Note Repeat."
+    ],
+    "steps_en": [
+      "Press Menu, go to page two and choose MIDI Control.",
+      "Choose the USB port at MIDI Output Port at the top of the screen.",
+      "Use Pad Bank A and turn off Full Level and Note Repeat."
+    ],
+    "basis": "official",
+    "tip_sv": "Använd inte Controller Mode, det kräver datorprogrammet. Visas ingen USB-port: starta om MPC med kabeln inkopplad.",
+    "tip_en": "Do not use Controller Mode, which needs the computer software. If no USB port is shown: restart the MPC with the cable connected."
+  },
+  "mpc-key37": {
+    "connect": "power",
+    "picture": {
+      "type": "pads",
+      "rows": 4,
+      "cols": 4
+    },
+    "press": [
+      "PREFERENCES",
+      "MIDI / SYNC"
+    ],
+    "steps_sv": [
+      "Öppna Preferences → MIDI / Sync. Slå på Track för USB-porten under Output Ports.",
+      "Välj ett spår och sätt dess MIDI Output Port till USB-porten, kanal 10.",
+      "Öppna Pad Bank A och slå av Full Level och Note Repeat."
+    ],
+    "steps_en": [
+      "Open Preferences → MIDI / Sync. Turn on Track for the USB port under Output Ports.",
+      "Choose a track and set its MIDI Output Port to the USB port, channel 10.",
+      "Open Pad Bank A and turn off Full Level and Note Repeat."
+    ],
+    "basis": "official"
+  },
+  "force": {
+    "connect": "power",
+    "picture": {
+      "type": "pads",
+      "rows": 8,
+      "cols": 8
+    },
+    "press": [
+      "NOTE"
+    ],
+    "steps_sv": [
+      "Öppna Preferences → MIDI / Sync och slå på Track för USB-porten under Output Ports.",
+      "Välj ett MIDI-spår och ställ in USB-porten vid MIDI Output Port.",
+      "Tryck på Note så att padsen spelar ljud."
+    ],
+    "steps_en": [
+      "Open Preferences → MIDI / Sync and turn on Track for the USB port under Output Ports.",
+      "Choose a MIDI track and set the USB port at MIDI Output Port.",
+      "Press Note so the pads play sounds."
+    ],
+    "basis": "official"
+  },
+  "mpc-sample": {
+    "connect": "power",
+    "picture": {
+      "type": "pads",
+      "rows": 4,
+      "cols": 4
+    },
+    "press": [
+      "PAD MIDI OUT",
+      "ALWAYS"
+    ],
+    "steps_sv": [
+      "Öppna MIDI Configuration och sätt Pad MIDI Out till Always.",
+      "Använd Pad Bank A. Padsens färger (RGB) styrs av enheten, inte av spelet."
+    ],
+    "steps_en": [
+      "Open MIDI Configuration and set Pad MIDI Out to Always.",
+      "Use Pad Bank A. The pad colours (RGB) are controlled by the device, not by the game."
+    ],
+    "basis": "official"
+  },
+  "mpc-studio2": {
+    "connect": "usb",
+    "picture": {
+      "type": "pads",
+      "rows": 4,
+      "cols": 4
+    },
+    "press": [],
+    "steps_sv": [
+      "Stäng MPC-programmet på datorn, annars tar det över padsen."
+    ],
+    "steps_en": [
+      "Close the MPC software on the computer, otherwise it takes over the pads."
+    ],
+    "basis": "community",
+    "tip_sv": "Ska du välja port själv: ta Public, inte Private.",
+    "tip_en": "If you choose the port yourself: use Public, not Private."
+  },
+  "mpc-controller": {
+    "connect": "usb",
+    "picture": {
+      "type": "pads",
+      "rows": 4,
+      "cols": 4
+    },
+    "press": [
+      "SHIFT",
+      "SONG / OTHER"
+    ],
+    "steps_sv": [
+      "Starta MPC-programmet på datorn. Håll in Shift och tryck på Song/Other för MIDI Control Mode.",
+      "Använd Pad Bank A."
+    ],
+    "steps_en": [
+      "Start the MPC software on the computer. Hold Shift and press Song/Other for MIDI Control Mode.",
+      "Use Pad Bank A."
+    ],
+    "basis": "official",
+    "tip_sv": "Den här modellen är gjord för datorprogrammet och går oftast inte att använda med mobil.",
+    "tip_en": "This model is made for the computer software and usually cannot be used with a phone."
+  },
+  "mpc-din": {
+    "connect": "din",
+    "picture": {
+      "type": "pads",
+      "rows": 4,
+      "cols": 4
+    },
+    "press": [
+      "MIDI"
+    ],
+    "steps_sv": [
+      "Öppna MIDI-inställningarna och låt trumprogrammet skicka noter på MIDI OUT.",
+      "Använd Pad Bank A."
+    ],
+    "steps_en": [
+      "Open the MIDI settings and let the drum program send notes on MIDI OUT.",
+      "Use Pad Bank A."
+    ],
+    "basis": "general"
+  },
+  "beatstep": {
+    "connect": "usb",
+    "picture": {
+      "type": "pads",
+      "rows": 2,
+      "cols": 8
+    },
+    "press": [
+      "CNTRL"
+    ],
+    "steps_sv": [
+      "Tryck på CNTRL/SEQ tills knappen lyser rött (CNTRL). I blått läge är padsen stegknappar."
+    ],
+    "steps_en": [
+      "Press CNTRL/SEQ until the button is red (CNTRL). In the blue mode the pads are step buttons."
+    ],
+    "basis": "official"
+  },
+  "beatstep-pro": {
+    "connect": "usb",
+    "picture": {
+      "type": "pads",
+      "rows": 2,
+      "cols": 8
+    },
+    "press": [
+      "CONTROL MODE"
+    ],
+    "steps_sv": [
+      "Tryck på Control Mode. Då spelar alla 16 pads var sin ton över USB.",
+      "Slå på de stora padsen, inte de små stegknapparna."
+    ],
+    "steps_en": [
+      "Press Control Mode. All 16 pads then play their own note over USB.",
+      "Strike the large pads, not the small step buttons."
+    ],
+    "basis": "official"
+  },
+  "keys": {
+    "connect": "usb",
+    "picture": {
+      "type": "keys"
+    },
+    "press": [
+      "ARP = OFF"
+    ],
+    "steps_sv": [
+      "Använd åtta vita tangenter intill varandra. Stäng av arpeggio, sequencer och hold."
+    ],
+    "steps_en": [
+      "Use eight white keys next to each other. Turn off arpeggiator, sequencer and hold."
+    ],
+    "basis": "general"
+  },
+  "minilab2": {
+    "connect": "usb",
+    "picture": {
+      "type": "pads",
+      "rows": 1,
+      "cols": 8
+    },
+    "press": [
+      "SHIFT",
+      "PAD 1"
+    ],
+    "steps_sv": [
+      "Håll in Shift och tryck på pad 1 för minne 1.",
+      "Låt knappen Pad 1-8 / 9-16 vara släckt. Då spelar de åtta padsen noter."
+    ],
+    "steps_en": [
+      "Hold Shift and press pad 1 for memory 1.",
+      "Leave the Pad 1-8 / 9-16 button unlit. The eight pads then play notes."
+    ],
+    "basis": "official"
+  },
+  "minilab3": {
+    "connect": "usb",
+    "picture": {
+      "type": "pads",
+      "rows": 1,
+      "cols": 8
+    },
+    "press": [
+      "SHIFT",
+      "PAD 3"
+    ],
+    "steps_sv": [
+      "Håll in Shift och tryck på pad 3, så väljs DAW-programmet.",
+      "Använd padbank A."
+    ],
+    "steps_en": [
+      "Hold Shift and press pad 3 to choose the DAW program.",
+      "Use pad bank A."
+    ],
+    "basis": "official"
+  },
+  "keylab-essential": {
+    "connect": "usb",
+    "picture": {
+      "type": "pads",
+      "rows": 2,
+      "cols": 4
+    },
+    "press": [],
+    "steps_sv": [
+      "Padsen spelar trummor direkt. Har den en Bank-knapp: välj den första banken."
+    ],
+    "steps_en": [
+      "The pads play drums right away. If it has a Bank button: choose the first bank."
+    ],
+    "basis": "official",
+    "tip_sv": "Svarar inte padsen går det lika bra med åtta vita tangenter.",
+    "tip_en": "If the pads do not respond, eight white keys work just as well."
+  },
+  "keylab": {
+    "connect": "usb",
+    "picture": {
+      "type": "pads",
+      "rows": 4,
+      "cols": 4
+    },
+    "press": [
+      "PAD"
+    ],
+    "steps_sv": [
+      "Tryck på Pad-knappen till vänster om padsen, så att de spelar noter och inte ackord."
+    ],
+    "steps_en": [
+      "Press the Pad button to the left of the pads, so they play notes and not chords."
+    ],
+    "basis": "official",
+    "tip_sv": "Svarar inte padsen går det lika bra med åtta vita tangenter.",
+    "tip_en": "If the pads do not respond, eight white keys work just as well."
+  },
+  "elektron": {
+    "connect": "power",
+    "picture": {
+      "type": "pads",
+      "rows": 2,
+      "cols": 8
+    },
+    "press": [
+      "SETTINGS",
+      "MIDI CONFIG"
+    ],
+    "steps_sv": [
+      "Öppna Settings → MIDI Config → Port Config. Sätt Output To till USB (eller MIDI+USB) och Trig Key Dest till INT+EXT.",
+      "Kontrollera att USB Config står på USB MIDI, inte Overbridge.",
+      "Slå på Chromatic/Keyboard-läget så att de 16 knapparna spelar noter."
+    ],
+    "steps_en": [
+      "Open Settings → MIDI Config → Port Config. Set Output To to USB (or MIDI+USB) and Trig Key Dest to INT+EXT.",
+      "Check that USB Config is set to USB MIDI, not Overbridge.",
+      "Turn on Chromatic/Keyboard mode so the 16 keys play notes."
+    ],
+    "basis": "community",
+    "tip_sv": "Menynamnen kan skilja lite mellan modeller och programversioner. Digitakt: Chromatic Mode. Digitakt II: Keyboard Mode.",
+    "tip_en": "Menu names can differ a little between models and software versions. Digitakt: Chromatic Mode. Digitakt II: Keyboard Mode."
+  },
+  "octatrack": {
+    "connect": "din",
+    "picture": {
+      "type": "pads",
+      "rows": 2,
+      "cols": 8
+    },
+    "press": [
+      "FUNC",
+      "▲ / ▼"
+    ],
+    "steps_sv": [
+      "Öppna Project → MIDI → Control och ställ Audio Note Out på INT+EXT.",
+      "Håll in Func och tryck på upp eller ner tills Chromatic visas."
+    ],
+    "steps_en": [
+      "Open Project → MIDI → Control and set Audio Note Out to INT+EXT.",
+      "Hold Func and press up or down until Chromatic is shown."
+    ],
+    "basis": "official",
+    "tip_sv": "Spåret måste ha en MIDI-kanal: se Trig Channel under Project → MIDI → Channels.",
+    "tip_en": "The track needs a MIDI channel: see Trig Channel under Project → MIDI → Channels."
+  },
+  "rytm": {
+    "connect": "power",
+    "picture": {
+      "type": "pads",
+      "rows": 3,
+      "cols": 4
+    },
+    "press": [
+      "SETTINGS",
+      "MIDI CONFIG"
+    ],
+    "steps_sv": [
+      "Öppna Settings → MIDI Config → Port Config. Sätt Output To till USB (eller MIDI+USB) och Trig Key Dest till INT+EXT.",
+      "Kontrollera att USB Config står på USB MIDI, inte Overbridge.",
+      "Slå på de tolv stora padsen."
+    ],
+    "steps_en": [
+      "Open Settings → MIDI Config → Port Config. Set Output To to USB (or MIDI+USB) and Trig Key Dest to INT+EXT.",
+      "Check that USB Config is set to USB MIDI, not Overbridge.",
+      "Strike the twelve large pads."
+    ],
+    "basis": "community"
+  },
+  "maschine": {
+    "connect": "usb",
+    "picture": {
+      "type": "pads",
+      "rows": 4,
+      "cols": 4
+    },
+    "press": [
+      "SHIFT",
+      "CHANNEL (MIDI)"
+    ],
+    "steps_sv": [
+      "Stäng Maschine-programmet.",
+      "Håll in SHIFT och tryck på CHANNEL (MIDI), så går padsen över till MIDI-läge."
+    ],
+    "steps_en": [
+      "Close the Maschine software.",
+      "Hold SHIFT and press CHANNEL (MIDI) to switch the pads to MIDI mode."
+    ],
+    "basis": "official",
+    "tip_sv": "Händer inget: installera Native Instruments drivrutin och Controller Editor på datorn. Med mobil fungerar det oftast inte.",
+    "tip_en": "If nothing happens: install the Native Instruments driver and Controller Editor on the computer. It usually does not work with a phone."
+  },
+  "maschine-mikro": {
+    "connect": "usb",
+    "picture": {
+      "type": "pads",
+      "rows": 4,
+      "cols": 4
+    },
+    "press": [
+      "SHIFT",
+      "PROJECT"
+    ],
+    "steps_sv": [
+      "Stäng Maschine-programmet.",
+      "Håll in SHIFT och tryck på PROJECT, så går padsen över till MIDI-läge."
+    ],
+    "steps_en": [
+      "Close the Maschine software.",
+      "Hold SHIFT and press PROJECT to switch the pads to MIDI mode."
+    ],
+    "basis": "official",
+    "tip_sv": "Händer inget: installera Native Instruments drivrutin och Controller Editor på datorn. Med mobil fungerar det oftast inte.",
+    "tip_en": "If nothing happens: install the Native Instruments driver and Controller Editor on the computer. It usually does not work with a phone."
+  },
+  "maschine-old": {
+    "connect": "usb",
+    "picture": {
+      "type": "pads",
+      "rows": 4,
+      "cols": 4
+    },
+    "press": [
+      "CONTROLLER EDITOR"
+    ],
+    "steps_sv": [
+      "Stäng Maschine-programmet.",
+      "Starta Controller Editor på datorn. Då går enheten över till MIDI-läge och padsen skickar noter."
+    ],
+    "steps_en": [
+      "Close the Maschine software.",
+      "Start Controller Editor on the computer. The device then switches to MIDI mode and the pads send notes."
+    ],
+    "basis": "official",
+    "tip_sv": "Händer inget: installera Native Instruments drivrutin och Controller Editor på datorn. Med mobil fungerar det oftast inte.",
+    "tip_en": "If nothing happens: install the Native Instruments driver and Controller Editor on the computer. It usually does not work with a phone."
+  },
+  "maschine-jam": {
+    "connect": "usb",
+    "picture": {
+      "type": "pads",
+      "rows": 8,
+      "cols": 8
+    },
+    "press": [
+      "CONTROLLER EDITOR"
+    ],
+    "steps_sv": [
+      "Stäng Maschine-programmet.",
+      "Starta Controller Editor på datorn. Då går enheten över till MIDI-läge och padsen skickar noter."
+    ],
+    "steps_en": [
+      "Close the Maschine software.",
+      "Start Controller Editor on the computer. The device then switches to MIDI mode and the pads send notes."
+    ],
+    "basis": "official",
+    "tip_sv": "Händer inget: installera Native Instruments drivrutin och Controller Editor på datorn. Med mobil fungerar det oftast inte.",
+    "tip_en": "If nothing happens: install the Native Instruments driver and Controller Editor on the computer. It usually does not work with a phone."
+  },
+  "nanopad": {
+    "connect": "usb",
+    "picture": {
+      "type": "pads",
+      "rows": 2,
+      "cols": 8
+    },
+    "press": [
+      "SCENE 1"
+    ],
+    "steps_sv": [
+      "Tryck på Scene tills scen 1 lyser.",
+      "Stäng av Touch Scale och Gate Arp om de är på."
+    ],
+    "steps_en": [
+      "Press Scene until scene 1 is lit.",
+      "Turn off Touch Scale and Gate Arp if they are on."
+    ],
+    "basis": "general",
+    "tip_sv": "Svarar inte padsen: öppna Korg Kontrol Editor på datorn och ställ dem på Note.",
+    "tip_en": "If the pads do not respond: open Korg Kontrol Editor on a computer and set them to Note."
+  },
+  "nanopad1": {
+    "connect": "usb",
+    "picture": {
+      "type": "pads",
+      "rows": 2,
+      "cols": 6
+    },
+    "press": [
+      "SCENE 1"
+    ],
+    "steps_sv": [
+      "Tryck på Scene tills scen 1 lyser."
+    ],
+    "steps_en": [
+      "Press Scene until scene 1 is lit."
+    ],
+    "basis": "general",
+    "tip_sv": "Svarar inte padsen: öppna Korg Kontrol Editor på datorn och ställ dem på Note.",
+    "tip_en": "If the pads do not respond: open Korg Kontrol Editor on a computer and set them to Note."
+  },
+  "padkontrol": {
+    "connect": "usb",
+    "picture": {
+      "type": "pads",
+      "rows": 4,
+      "cols": 4
+    },
+    "press": [
+      "SCENE",
+      "1"
+    ],
+    "steps_sv": [
+      "Tryck på Scene och välj scen 1. Slå av Roll och Flam."
+    ],
+    "steps_en": [
+      "Press Scene and choose scene 1. Turn off Roll and Flam."
+    ],
+    "basis": "general",
+    "tip_sv": "Ska du välja port själv: prova Port A först.",
+    "tip_en": "If you choose the port yourself: try Port A first."
+  },
+  "kit-roland": {
+    "connect": "power",
+    "picture": {
+      "type": "kit"
+    },
+    "press": [
+      "USB COMPUTER"
+    ],
+    "steps_sv": [
+      "Använd uttaget USB COMPUTER på modulen, inte USB MEMORY.",
+      "Låt trumsetets notnummer stå på fabriksinställningen."
+    ],
+    "steps_en": [
+      "Use the USB COMPUTER port on the module, not USB MEMORY.",
+      "Leave the kit's note numbers on the factory setting."
+    ],
+    "basis": "official",
+    "tip_sv": "Syns inte modulen: byt USB-drivrutin till Generic i modulens systeminställningar och starta om den.",
+    "tip_en": "If the module does not show up: change the USB driver to Generic in the module's system settings and restart it."
+  },
+  "kit": {
+    "connect": "power",
+    "picture": {
+      "type": "kit"
+    },
+    "press": [
+      "USB"
+    ],
+    "steps_sv": [
+      "Låt trumsetets notnummer stå på fabriksinställningen."
+    ],
+    "steps_en": [
+      "Leave the kit's note numbers on the factory setting."
+    ],
+    "basis": "general",
+    "tip_sv": "Hör du dubbla ljud: sänk modulens volym eller stäng av Local Control.",
+    "tip_en": "If you hear double sounds: turn the module down or switch Local Control off."
+  },
+  "spd": {
+    "connect": "power",
+    "picture": {
+      "type": "pads",
+      "rows": 3,
+      "cols": 3
+    },
+    "press": [
+      "MENU",
+      "KIT",
+      "MIDI"
+    ],
+    "steps_sv": [
+      "Välj ett kit där varje pad har ett eget notnummer.",
+      "Kontrollera under MENU → KIT → MIDI att MIDI NOTE# inte står på OFF."
+    ],
+    "steps_en": [
+      "Choose a kit where every pad has its own note number.",
+      "Check under MENU → KIT → MIDI that MIDI NOTE# is not OFF."
+    ],
+    "basis": "official"
+  },
+  "samplepad": {
+    "connect": "power",
+    "picture": {
+      "type": "pads",
+      "rows": 2,
+      "cols": 4
+    },
+    "press": [
+      "KIT"
+    ],
+    "steps_sv": [
+      "Välj ett kit där varje pad har ett eget MIDI-nummer.",
+      "Ändra vid behov: slå på padden, gå till MIDI med pil upp eller ner och ändra med pil höger eller vänster."
+    ],
+    "steps_en": [
+      "Choose a kit where every pad has its own MIDI number.",
+      "To change it: strike the pad, go to MIDI with cursor up or down, and change it with cursor left or right."
+    ],
+    "basis": "official"
+  },
+  "push": {
+    "connect": "usb",
+    "picture": {
+      "type": "pads",
+      "rows": 8,
+      "cols": 8
+    },
+    "press": [
+      "USER"
+    ],
+    "steps_sv": [
+      "Tryck på User så att knappen lyser. Då skickar padsen noter till andra program än Live."
+    ],
+    "steps_en": [
+      "Press User so the button lights up. The pads then send notes to programs other than Live."
+    ],
+    "basis": "official",
+    "tip_sv": "Stäng Ableton Live om det är igång. Ska du välja port själv: ta User Port (port 2).",
+    "tip_en": "Close Ableton Live if it is running. If you choose the port yourself: use User Port (port 2)."
+  },
+  "push2": {
+    "connect": "power",
+    "picture": {
+      "type": "pads",
+      "rows": 8,
+      "cols": 8
+    },
+    "press": [
+      "USER"
+    ],
+    "steps_sv": [
+      "Låt Lampor på padsen vara på. Då sätter spelet Push 2 i User-läge åt dig. Du kan också trycka på User själv."
+    ],
+    "steps_en": [
+      "Keep Pad lights turned on. The game then puts Push 2 in User mode for you. You can also press User yourself."
+    ],
+    "basis": "official",
+    "tip_sv": "Stäng Ableton Live om det är igång. Ska du välja port själv: ta User Port (port 2).",
+    "tip_en": "Close Ableton Live if it is running. If you choose the port yourself: use User Port (port 2)."
+  },
+  "push3": {
+    "connect": "power",
+    "picture": {
+      "type": "pads",
+      "rows": 8,
+      "cols": 8
+    },
+    "press": [
+      "CONTROL MODE",
+      "USER"
+    ],
+    "steps_sv": [
+      "Gå till Control Mode och sätt Expression Mode till Mono eller Poly Aftertouch, inte MPE.",
+      "Tryck på User så att padsen skickar noter till andra program än Live."
+    ],
+    "steps_en": [
+      "Go to Control Mode and set Expression Mode to Mono or Poly Aftertouch, not MPE.",
+      "Press User so the pads send notes to programs other than Live."
+    ],
+    "basis": "official"
+  },
+  "atom": {
+    "connect": "usb",
+    "picture": {
+      "type": "pads",
+      "rows": 4,
+      "cols": 4
+    },
+    "press": [
+      "BANK 1"
+    ],
+    "steps_sv": [
+      "Koppla in den och stäng Studio One. Använd Bank 1."
+    ],
+    "steps_en": [
+      "Plug it in and close Studio One. Use Bank 1."
+    ],
+    "basis": "official"
+  },
+  "atom-sq": {
+    "connect": "usb",
+    "picture": {
+      "type": "pads",
+      "rows": 2,
+      "cols": 16
+    },
+    "press": [],
+    "steps_sv": [
+      "Koppla in den och stäng Studio One. Använd MIDI-läget (startläget)."
+    ],
+    "steps_en": [
+      "Plug it in and close Studio One. Use MIDI mode (the start-up mode)."
+    ],
+    "basis": "official"
+  },
+  "oxygen": {
+    "connect": "usb",
+    "picture": {
+      "type": "pads",
+      "rows": 2,
+      "cols": 4
+    },
+    "press": [
+      "PRESET"
+    ],
+    "steps_sv": [
+      "Ställ den i Preset-läge med knappen DAW/Preset eller Preset. I DAW-läge skickar padsen inte vanliga noter.",
+      "Stäng av Note Repeat och Arp."
+    ],
+    "steps_en": [
+      "Set it to Preset mode with the DAW/Preset or Preset button. In DAW mode the pads do not send normal notes.",
+      "Turn off Note Repeat and Arp."
+    ],
+    "basis": "official",
+    "tip_sv": "Svarar inte padsen går det lika bra med åtta vita tangenter.",
+    "tip_en": "If the pads do not respond, eight white keys work just as well."
+  },
+  "impact": {
+    "connect": "usb",
+    "picture": {
+      "type": "pads",
+      "rows": 2,
+      "cols": 4
+    },
+    "press": [
+      "SHIFT / MUTE",
+      "PAD 1"
+    ],
+    "steps_sv": [
+      "Håll in Shift/Mute och tryck på pad 1 för Pad Map 1."
+    ],
+    "steps_en": [
+      "Hold Shift/Mute and press pad 1 for Pad Map 1."
+    ],
+    "basis": "official",
+    "tip_sv": "Svarar inte padsen går det lika bra med åtta vita tangenter.",
+    "tip_en": "If the pads do not respond, eight white keys work just as well."
+  },
+  "aura": {
+    "connect": "usb",
+    "picture": {
+      "type": "pads",
+      "rows": 4,
+      "cols": 4
+    },
+    "press": [
+      "PAD MAP"
+    ],
+    "steps_sv": [
+      "Välj en padkarta (Pad Map) som skickar noter, inte CC."
+    ],
+    "steps_en": [
+      "Choose a pad map that sends notes, not CC."
+    ],
+    "basis": "general"
+  },
+  "quneo": {
+    "connect": "usb",
+    "picture": {
+      "type": "pads",
+      "rows": 4,
+      "cols": 4
+    },
+    "press": [
+      "PRESET 1"
+    ],
+    "steps_sv": [
+      "Välj förval 1 på själva enheten. Valet i datorprogrammet räknas inte."
+    ],
+    "steps_en": [
+      "Choose preset 1 on the device itself. The choice in the computer editor does not count."
+    ],
+    "basis": "official"
+  },
+  "lightpad": {
+    "connect": "usb",
+    "picture": {
+      "type": "pads",
+      "rows": 4,
+      "cols": 4
+    },
+    "press": [
+      "DRUM BLOCK"
+    ],
+    "steps_sv": [
+      "Välj Drum Block-appen i ROLI Dashboard eller ROLI Connect så att ytan delas i pads."
+    ],
+    "steps_en": [
+      "Choose the Drum Block app in ROLI Dashboard or ROLI Connect so the surface is split into pads."
+    ],
+    "basis": "general"
+  },
+  "linnstrument": {
+    "connect": "usb",
+    "picture": {
+      "type": "pads",
+      "rows": 8,
+      "cols": 16
+    },
+    "press": [
+      "ONE CHANNEL"
+    ],
+    "steps_sv": [
+      "Ställ den på One Channel under Per-Split Settings → MIDI Mode, så skickar alla rutor på samma kanal."
+    ],
+    "steps_en": [
+      "Set it to One Channel under Per-Split Settings → MIDI Mode, so every cell sends on the same channel."
+    ],
+    "basis": "general"
+  },
+  "xjam": {
+    "connect": "usb",
+    "picture": {
+      "type": "pads",
+      "rows": 4,
+      "cols": 4
+    },
+    "press": [
+      "PRESET",
+      "1"
+    ],
+    "steps_sv": [
+      "Välj förval 1. Padsen ska skicka noter."
+    ],
+    "steps_en": [
+      "Choose preset 1. The pads must send notes."
+    ],
+    "basis": "general"
+  },
+  "groovebox": {
+    "connect": "din",
+    "picture": {
+      "type": "pads",
+      "rows": 4,
+      "cols": 4
+    },
+    "press": [
+      "SHIFT",
+      "PAD 13"
+    ],
+    "steps_sv": [
+      "Håll in Shift och tryck på pad 13. Välj System och bläddra till MIDI-inställningarna.",
+      "Ställ PAD Note Out på ON."
+    ],
+    "steps_en": [
+      "Hold Shift and press pad 13. Choose System and go to the MIDI settings.",
+      "Set PAD Note Out to ON."
+    ],
+    "basis": "official",
+    "tip_sv": "Uttaget MIDI OUT är ett litet runt uttag (3,5 mm). Du behöver en adapter till vanlig MIDI.",
+    "tip_en": "The MIDI OUT socket is a small round one (3.5 mm). You need an adapter to normal MIDI."
+  },
+  "tr8s": {
+    "connect": "power",
+    "picture": {
+      "type": "pads",
+      "rows": 1,
+      "cols": 16
+    },
+    "press": [
+      "INST PLAY"
+    ],
+    "steps_sv": [
+      "Tryck på Inst Play så att knapparna 1–11 spelar var sitt trumljud."
+    ],
+    "steps_en": [
+      "Press Inst Play so buttons 1–11 each play a drum sound."
+    ],
+    "basis": "official",
+    "tip_sv": "Stoppa mönstret först, annars skickar TR-8S även mönstrets trumslag.",
+    "tip_en": "Stop the pattern first, or the TR-8S also sends the drum hits of the pattern."
+  },
+  "flkey": {
+    "connect": "usb",
+    "picture": {
+      "type": "keys"
+    },
+    "press": [
+      "SCALE = OFF"
+    ],
+    "steps_sv": [
+      "Padsen på FLkey är gjorda för FL Studio. Använd åtta vita tangenter bredvid varandra i stället.",
+      "Stäng av Scale, Fixed Chord och Note Repeat."
+    ],
+    "steps_en": [
+      "The FLkey pads are made for FL Studio. Use eight white keys next to each other instead.",
+      "Turn off Scale, Fixed Chord and Note Repeat."
+    ],
+    "basis": "official",
+    "tip_sv": "Vill du använda padsen: gör ett eget Custom-läge med noter i Novation Components.",
+    "tip_en": "To use the pads: make your own Custom mode with notes in Novation Components."
+  },
+  "mpc-touch": {
+    "connect": "usb",
+    "picture": {
+      "type": "pads",
+      "rows": 4,
+      "cols": 4
+    },
+    "press": [
+      "MIDI CONTROL"
+    ],
+    "steps_sv": [
+      "Starta MPC-programmet på datorn och välj läget MIDI Control, så skickar padsen vanliga noter.",
+      "Använd Pad Bank A."
+    ],
+    "steps_en": [
+      "Start the MPC software on the computer and choose MIDI Control mode, so the pads send normal notes.",
+      "Use Pad Bank A."
+    ],
+    "basis": "general",
+    "tip_sv": "Den här modellen är gjord för datorprogrammet och går oftast inte att använda med mobil.",
+    "tip_en": "This model is made for the computer software and usually cannot be used with a phone."
+  },
+  "maschine-plus": {
+    "connect": "power",
+    "picture": {
+      "type": "pads",
+      "rows": 4,
+      "cols": 4
+    },
+    "press": [
+      "CONTROLLER EDITOR"
+    ],
+    "steps_sv": [
+      "Ställ Maschine+ i Controller-läge och starta Controller Editor på datorn. Då skickar padsen noter."
+    ],
+    "steps_en": [
+      "Set Maschine+ to Controller mode and start Controller Editor on the computer. The pads then send notes."
+    ],
+    "basis": "general",
+    "tip_sv": "Händer inget: installera Native Instruments drivrutin och Controller Editor på datorn. Med mobil fungerar det oftast inte.",
+    "tip_en": "If nothing happens: install the Native Instruments driver and Controller Editor on the computer. It usually does not work with a phone."
+  },
+  "mpd18": {
+    "connect": "usb",
+    "picture": {
+      "type": "pads",
+      "rows": 4,
+      "cols": 4
+    },
+    "press": [
+      "PROG SELECT",
+      "PAD 1"
+    ],
+    "steps_sv": [
+      "Håll in Prog Select och tryck på pad 1 för program 1.",
+      "Låt Pad Bank stå på A och slå av Note Repeat."
+    ],
+    "steps_en": [
+      "Hold Prog Select and press pad 1 for program 1.",
+      "Keep Pad Bank on A and turn Note Repeat off."
+    ],
+    "basis": "general",
+    "tip_sv": "Svarar inte padsen skickar programmet troligen CC. Prova ett annat program.",
+    "tip_en": "If the pads do not respond, the program probably sends CC. Try another program."
+  },
+  "mpc-standalone-3": {
+    "connect": "power",
+    "picture": {
+      "type": "pads",
+      "rows": 4,
+      "cols": 4
+    },
+    "press": [
+      "MENU",
+      "MIDI CONTROL"
+    ],
+    "steps_sv": [
+      "Tryck på Menu, gå till sida två och välj MIDI Control.",
+      "Välj USB-porten vid MIDI Output Port högst upp på skärmen.",
+      "Använd Pad Bank A och stäng av Full Level och Note Repeat."
+    ],
+    "steps_en": [
+      "Press Menu, go to page two and choose MIDI Control.",
+      "Choose the USB port at MIDI Output Port at the top of the screen.",
+      "Use Pad Bank A and turn off Full Level and Note Repeat."
+    ],
+    "basis": "general",
+    "tip_sv": "Använd inte Controller Mode, det kräver datorprogrammet. Visas ingen USB-port: starta om MPC med kabeln inkopplad.",
+    "tip_en": "Do not use Controller Mode, which needs the computer software. If no USB port is shown: restart the MPC with the cable connected."
+  },
+  "mpc-element": {
+    "connect": "usb",
+    "picture": {
+      "type": "pads",
+      "rows": 4,
+      "cols": 4
+    },
+    "press": [
+      "MIDI CONTROL"
+    ],
+    "steps_sv": [
+      "Starta MPC-programmet på datorn och välj läget MIDI Control, så skickar padsen vanliga noter.",
+      "Använd Pad Bank A."
+    ],
+    "steps_en": [
+      "Start the MPC software on the computer and choose MIDI Control mode, so the pads send normal notes.",
+      "Use Pad Bank A."
+    ],
+    "basis": "general",
+    "tip_sv": "Den här modellen är gjord för datorprogrammet och går oftast inte att använda med mobil.",
+    "tip_en": "This model is made for the computer software and usually cannot be used with a phone."
+  },
+  "keystep": {
+    "connect": "usb",
+    "picture": {
+      "type": "keys"
+    },
+    "press": [
+      "STOP"
+    ],
+    "steps_sv": [
+      "Använd åtta vita tangenter bredvid varandra.",
+      "Tryck på Stop och släck Hold, så att varken arpeggio eller sequencer spelar."
+    ],
+    "steps_en": [
+      "Use eight white keys next to each other.",
+      "Press Stop and turn Hold off, so neither the arpeggiator nor the sequencer plays."
+    ],
+    "basis": "official"
+  },
+  "keylab3": {
+    "connect": "usb",
+    "picture": {
+      "type": "pads",
+      "rows": 3,
+      "cols": 4
+    },
+    "press": [
+      "BANK −",
+      "BANK +"
+    ],
+    "steps_sv": [
+      "Tryck på båda Bank-knapparna samtidigt för att välja bank A. Padsen spelar då trummor."
+    ],
+    "steps_en": [
+      "Press both Bank buttons together to choose bank A. The pads then play drums."
+    ],
+    "basis": "official"
+  },
+  "kit-alesis": {
+    "connect": "power",
+    "picture": {
+      "type": "kit"
+    },
+    "press": [
+      "USB"
+    ],
+    "steps_sv": [
+      "Låt trumsetets notnummer stå på fabriksinställningen."
+    ],
+    "steps_en": [
+      "Leave the kit's note numbers on the factory setting."
+    ],
+    "basis": "official",
+    "tip_sv": "Hör du dubbla ljud: tryck på Utility tills LOC visas och välj OFF.",
+    "tip_en": "If you hear double sounds: press Utility until LOC is shown and choose OFF."
+  },
+  "kit-strike": {
+    "connect": "power",
+    "picture": {
+      "type": "kit"
+    },
+    "press": [
+      "USB"
+    ],
+    "steps_sv": [
+      "Låt trumsetets notnummer stå på fabriksinställningen."
+    ],
+    "steps_en": [
+      "Leave the kit's note numbers on the factory setting."
+    ],
+    "basis": "official",
+    "tip_sv": "Hör du dubbla ljud: sänk modulens volym.",
+    "tip_en": "If you hear double sounds: turn the module down."
+  },
+  "kit-dtx402": {
+    "connect": "power",
+    "picture": {
+      "type": "kit"
+    },
+    "press": [
+      "USB"
+    ],
+    "steps_sv": [
+      "Låt trumsetets notnummer stå på fabriksinställningen."
+    ],
+    "steps_en": [
+      "Leave the kit's note numbers on the factory setting."
+    ],
+    "basis": "official",
+    "tip_sv": "Datorn hittar inget: installera Yamaha Steinberg USB Driver från Yamahas webbplats.",
+    "tip_en": "The computer finds nothing: install the Yamaha Steinberg USB Driver from Yamaha's website."
+  },
+  "kit-td02": {
+    "connect": "power",
+    "picture": {
+      "type": "kit"
+    },
+    "press": [
+      "USB"
+    ],
+    "steps_sv": [
+      "Låt trumsetets notnummer stå på fabriksinställningen.",
+      "Kontrollera i MIDI-menyn att Tx/Rx Sw står på ON."
+    ],
+    "steps_en": [
+      "Leave the kit's note numbers on the factory setting.",
+      "Check in the MIDI menu that Tx/Rx Sw is ON."
+    ],
+    "basis": "official",
+    "tip_sv": "Hittas den inte: ställ USBDrv på GENERIC och starta om modulen. Dubbla ljud: ställ Local Ctrl på OFF.",
+    "tip_en": "If it is not found: set USBDrv to GENERIC and restart the module. Double sounds: set Local Ctrl to OFF."
+  }
+}

@@ -5,12 +5,12 @@ for(const [file,size] of Object.entries(sizes))assert.equal(fs.statSync(path.joi
 const scope='https://example.test/beatblobs/',handlers={},cached=new Map(),preloads=[];
 let fetches=0,offline=false,badGraphics=false,lastFetchOptions;
 const cache={
- addAll:async files=>{preloads.push(...files);for(const file of files)cached.set(new URL(file,scope).href,{url:file,ok:true})},
+ addAll:async list=>{const files=list.map(r=>{assert.equal(r.cache,'reload','installation goes past the browser cache');return r.file});preloads.push(...files);for(const file of files)cached.set(new URL(file,scope).href,{url:file,ok:true})},
  match:async request=>cached.get(typeof request==='string'?new URL(request,scope).href:request.url),
  put:async(request,response)=>cached.set(typeof request==='string'?new URL(request,scope).href:request.url,response),
  delete:async request=>cached.delete(new URL(request,scope).href)
 };
-const context={URL,Response,console,self:{registration:{scope},addEventListener:(name,h)=>handlers[name]=h,skipWaiting:()=>Promise.resolve(),clients:{claim:()=>Promise.resolve()}},caches:{open:async()=>cache,keys:async()=>[],delete:async()=>true},fetch:async (r,options)=>{
+const context={URL,Response,Request:function(file,o){return {file,...o}},console,self:{registration:{scope},addEventListener:(name,h)=>handlers[name]=h,skipWaiting:()=>Promise.resolve(),clients:{claim:()=>Promise.resolve()}},caches:{open:async()=>cache,keys:async()=>[],delete:async()=>true},fetch:async (r,options)=>{
  fetches++;lastFetchOptions=options;if(offline)throw Error('offline');return {ok:true,status:200,headers:{get:()=> r.url.includes('/graphics/')?(badGraphics?'text/html':'application/javascript'):'audio/mpeg'},url:r.url,clone(){return {...this}}};
 }};
 vm.createContext(context);vm.runInContext(fs.readFileSync(path.resolve(__dirname,'../app/src/main/assets/www/sw.js'),'utf8'),context);

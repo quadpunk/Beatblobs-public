@@ -20,7 +20,7 @@ function sample(b,now,idle,hi=false){
  b.ema=b.ema?b.ema*.90+d*.10:d;b.n++;b.ms+=d;if(d>threshold)b.slow++;
  if(b.ms<span||b.n<12)return null;
  const slow=b.n>=12&&b.ms/b.n>target&&b.slow/b.n>share&&b.ema>target;
- b.n=b.ms=b.slow=0;return slow;
+ b.over=b.ms/b.n/target;b.share=b.slow/b.n;b.n=b.ms=b.slow=0;return slow;
 }
 // Scene cadence and render-target resolution are independent from the
 // authoritative lane refresh. Never move back up a tier during a song.

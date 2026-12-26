@@ -2,6 +2,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- Versus on two devices over the local network (LanBridge). The game's page is kept off the network. -->
+    <uses-permission android:name="android.permission.INTERNET" />
 
     <!-- A single APK is installable with or without a touchscreen or TV launcher. -->
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />

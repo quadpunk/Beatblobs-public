@@ -1,0 +1,162 @@
+/* The menus, the same for every style and graphics choice (body.ultra-ui, set in index.html; body.ultra-hud = High graphics). Looks only: sizes and layout come from the shared responsive rules.
+   One filled button per screen says where to go next, everything else is quiet. The four stripes are the four lanes. */
+@font-face{font-family:'BB Text';font-weight:500;font-display:swap;src:url(fonts/saira-semi-condensed-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'BB Text';font-weight:500;font-display:swap;src:url(fonts/saira-semi-condensed-latin-ext-500-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'BB Text';font-weight:700;font-display:swap;src:url(fonts/saira-semi-condensed-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'BB Text';font-weight:700;font-display:swap;src:url(fonts/saira-semi-condensed-latin-ext-700-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'BB Title';font-weight:800;font-display:swap;src:url(fonts/saira-extra-condensed-latin-800-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'BB Title';font-weight:800;font-display:swap;src:url(fonts/saira-extra-condensed-latin-ext-800-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+
+body.ultra-ui{--ac:#35e4ff;--ac2:#ff4fb4;--on:#04121b;--slab:9,10,24;--lift:150,190,255;--panel:rgba(var(--slab),.80);--cy:var(--ac);--yel:#ffd25a;
+  --lanes:linear-gradient(90deg,#3ddc84 0 25%,#ff4d5e 0 50%,#ffd23f 0 75%,#3f8cff 0)}
+body.ultra-ui[data-adult-style="ibiza"]{--ac:#ffb45e;--ac2:#57e3d2;--on:#241005;--slab:30,15,26;--lift:255,205,175}
+body.ultra-ui[data-adult-style="metal"]{--ac:#ff6b3d;--ac2:#d9dde0;--on:#1a0700;--slab:14,13,14;--lift:235,225,220}
+body.ultra-ui .scr:not(#chartedit):not(#hud),body.ultra-ui .scr:not(#chartedit):not(#hud) button,body.ultra-ui .scr:not(#chartedit):not(#hud) select,body.ultra-ui .scr:not(#chartedit):not(#hud) input,body.ultra-hud #hud,body.ultra-hud #hud button,body.ultra-hud #hud select{font-family:'BB Text','Segoe UI',Roboto,system-ui,sans-serif}
+/* The panel: a dark slab with the lanes along its top edge. */
+body.ultra-ui .scr:not(#chartedit):not(#hud)>.panel{background:linear-gradient(180deg,rgba(var(--slab),.74),rgba(var(--slab),.90));border:0;border-radius:5px 5px 14px 14px;box-shadow:0 24px 70px rgba(0,0,0,.55),inset 0 0 0 1px rgba(var(--lift),.10);position:relative;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+body.ultra-ui .scr:not(#chartedit):not(#hud)>.panel::before{content:"";position:absolute;inset:0 0 auto;height:4px;background:var(--lanes)}
+body.ultra-ui .scr:not(#chartedit):not(#hud) h2{font-family:'BB Title','BB Text',sans-serif;font-weight:800;text-transform:uppercase;letter-spacing:.015em;font-size:clamp(30px,5.6dvh,46px);line-height:.98}
+body.ultra-ui .scr:not(#chartedit):not(#hud) .lbl,body.ultra-ui .scr:not(#chartedit):not(#hud) .graphicsChoiceLabel{font-weight:700;letter-spacing:.02em;text-transform:none;font-size:13px;opacity:1;color:rgba(var(--lift),.78)}
+body.ultra-ui .scr:not(#chartedit):not(#hud) .small{opacity:1;color:rgba(255,255,255,.76)}
+/* Buttons */
+body.ultra-ui .scr:not(#chartedit):not(#hud) button,body.ultra-ui .scr:not(#chartedit):not(#hud) select{background:rgba(var(--lift),.115);color:#fff;border:0;border-radius:7px;box-shadow:inset 0 1px 0 rgba(255,255,255,.07);font-weight:700;letter-spacing:.01em;text-shadow:none;transition:background-color .14s,color .14s,transform .08s}
+body.ultra-ui .scr:not(#chartedit):not(#hud) button:active{transform:translateY(1px) scale(.985);background:rgba(var(--lift),.30);box-shadow:none}
+@media(hover:hover){body.ultra-ui .scr:not(#chartedit):not(#hud) button:hover:not(:disabled):not(.sel){background:rgba(var(--lift),.23)}}
+body.ultra-ui .scr:not(#chartedit):not(#hud) button:focus-visible,body.ultra-ui .scr:not(#chartedit):not(#hud) select:focus-visible,body.ultra-ui .scr:not(#chartedit):not(#hud) input:focus-visible{outline:3px solid #fff;outline-offset:2px}
+body.ultra-ui .scr:not(#chartedit):not(#hud) select option{background:rgb(var(--slab));color:#fff}
+body.ultra-ui .scr:not(#chartedit):not(#hud) #bFile,body.ultra-ui .scr:not(#chartedit):not(#hud) #bSongGo,body.ultra-ui .scr:not(#chartedit):not(#hud) #conGo,body.ultra-ui .scr:not(#chartedit):not(#hud) #conDone,body.ultra-ui .scr:not(#chartedit):not(#hud) #cnGo,body.ultra-ui .scr:not(#chartedit):not(#hud) #crAgain,body.ultra-ui .scr:not(#chartedit):not(#hud) #bDuelGo,body.ultra-ui .scr:not(#chartedit):not(#hud) #bRes,body.ultra-ui .scr:not(#chartedit):not(#hud) #bAgain,body.ultra-ui .scr:not(#chartedit):not(#hud) #bLesGo,body.ultra-ui .scr:not(#chartedit):not(#hud) #bNickOk,body.ultra-ui .scr:not(#chartedit):not(#hud) #stSaved,body.ultra-ui .scr:not(#chartedit):not(#hud) #bAdd,body.ultra-ui .scr:not(#chartedit):not(#hud) .demoShort{background:var(--ac);color:var(--on);box-shadow:0 8px 26px -8px var(--ac);text-shadow:none}
+@media(hover:hover){body.ultra-ui .scr:not(#chartedit):not(#hud) #bFile:hover,body.ultra-ui .scr:not(#chartedit):not(#hud) #bSongGo:hover,body.ultra-ui .scr:not(#chartedit):not(#hud) #conGo:hover,body.ultra-ui .scr:not(#chartedit):not(#hud) #conDone:hover,body.ultra-ui .scr:not(#chartedit):not(#hud) #cnGo:hover,body.ultra-ui .scr:not(#chartedit):not(#hud) #crAgain:hover,body.ultra-ui .scr:not(#chartedit):not(#hud) #bDuelGo:hover,body.ultra-ui .scr:not(#chartedit):not(#hud) #bRes:hover,body.ultra-ui .scr:not(#chartedit):not(#hud) #bAgain:hover,body.ultra-ui .scr:not(#chartedit):not(#hud) #bLesGo:hover,body.ultra-ui .scr:not(#chartedit):not(#hud) .demoShort:hover{background:color-mix(in srgb,var(--ac) 82%,#fff)!important}}
+body.ultra-ui .scr:not(#chartedit):not(#hud) #bSongGo,body.ultra-ui .scr:not(#chartedit):not(#hud) #bDuelGo,body.ultra-ui .scr:not(#chartedit):not(#hud) #bDuelGo{font-family:'BB Title','BB Text',sans-serif;font-weight:800;text-transform:uppercase;font-size:clamp(24px,4.6dvh,34px);letter-spacing:.03em;line-height:1}
+/* Choices: a sunken track, the chosen one is solid. */
+body.ultra-ui .scr:not(#chartedit):not(#hud) .seg,body.ultra-ui .scr:not(#chartedit):not(#hud) .menuTabs{background:rgba(0,0,0,.36);border:0;border-radius:9px;padding:4px;gap:3px;box-shadow:inset 0 1px 3px rgba(0,0,0,.5)}
+body.ultra-ui .scr:not(#chartedit):not(#hud) .seg button{background:transparent;box-shadow:none;color:rgba(255,255,255,.72);border-radius:6px}
+body.ultra-ui .scr:not(#chartedit):not(#hud) .seg button.sel{background:#f3f6fb;color:#0b0d18;box-shadow:0 2px 10px rgba(0,0,0,.35)}
+body.ultra-ui .scr:not(#chartedit):not(#hud) .menuTabs button{color:rgba(255,255,255,.74)!important;border-radius:6px!important}
+body.ultra-ui .scr:not(#chartedit):not(#hud) .menuTabs button.sel{background:rgba(var(--lift),.17)!important;color:#fff!important;box-shadow:inset 0 -3px 0 var(--ac)!important}
+/* Start: how to play, and the three venues as small skies. */
+body.ultra-ui .scr:not(#chartedit):not(#hud) #startLogo,body.ultra-ui .scr:not(#chartedit):not(#hud) #nickLogo{font-family:'BB Title','BB Text',sans-serif;font-style:normal;font-weight:800;text-transform:uppercase;letter-spacing:.005em;font-size:clamp(46px,7.6vmin,84px);line-height:.86;background:none;color:#fff;filter:none;-webkit-text-fill-color:#fff}
+body.ultra-ui .scr:not(#chartedit):not(#hud) #startQ{font-weight:700;font-size:clamp(17px,3dvh,23px)}
+body.ultra-ui .scr:not(#chartedit):not(#hud) .stBig{background:rgba(var(--lift),.10)}
+body.ultra-ui .scr:not(#chartedit):not(#hud) .stBig b{font-family:'BB Title','BB Text',sans-serif;font-weight:800;text-transform:uppercase;letter-spacing:.01em;font-size:clamp(23px,4.2dvh,32px);line-height:1}
+body.ultra-ui .scr:not(#chartedit):not(#hud) .stBig span{font-weight:500;opacity:.86}
+body.ultra-ui #start .stBig{border:0!important;background:rgba(var(--lift),.115)!important;color:#fff!important}
+body.ultra-ui #start .stBig.isLastInput{border:0!important;background:var(--ac)!important;color:var(--on)!important;box-shadow:0 8px 26px -8px var(--ac)!important}
+body.ultra-ui #start .stBig b{font-size:clamp(20px,3.9dvh,32px);white-space:nowrap}
+body.ultra-ui #adultStyleStart button,body.ultra-ui #adultStyleSet button{color:#fff!important;min-height:44px;background:var(--sky)!important;text-shadow:0 1px 4px #000c;opacity:.66}
+body.ultra-ui #adultStyleStart button.sel,body.ultra-ui #adultStyleSet button.sel{opacity:1;box-shadow:inset 0 0 0 2px #fff!important}
+body.ultra-ui [data-a="neon"]{--sky:linear-gradient(115deg,#0b1a5e,#5a1fa0 55%,#e0308f)}
+body.ultra-ui [data-a="ibiza"]{--sky:linear-gradient(180deg,#46265c,#c2503f 52%,#ffb45e 78%,#7a3c3a 80%)}
+body.ultra-ui [data-a="metal"]{--sky:linear-gradient(115deg,#121112,#3a2a26 58%,#b5401d)}
+/* The camera choice is only there in 3D; the row keeps its height without it. */
+body.ultra-ui :is(#startNav,#menuNav){min-height:36px;align-items:center}
+/* Main menu */
+body.ultra-ui[data-adult-style] #logo h1{font-family:'BB Title','BB Text',sans-serif;font-style:normal;font-weight:800;text-transform:uppercase;letter-spacing:.005em;line-height:.86;color:#fff;text-shadow:0 3px 22px rgba(0,0,0,.6);font-size:clamp(50px,9.4vmin,104px);width:fit-content;margin-left:auto}
+body.ultra-ui #logo h1::after{content:"";display:block;height:.075em;margin-top:.10em;background:var(--lanes)}
+@media(max-aspect-ratio:5/4){body.ultra-ui[data-adult-style] #logo h1{margin-inline:auto}}
+body.ultra-ui #logo p,body.ultra-ui #logo .profileDisplay{font-family:'BB Text',sans-serif;color:#fff;text-transform:none;letter-spacing:.01em;text-shadow:0 1px 8px #000}
+body.ultra-ui #bFile{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='square'%3E%3Cpath d='M9 18V5l11-2v13'/%3E%3Ccircle cx='6.5' cy='18' r='2.5'/%3E%3Ccircle cx='17.5' cy='16' r='2.5'/%3E%3C/svg%3E")}
+body.ultra-ui #bDemo{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='square'%3E%3Cpath d='M7 4l12 8-12 8z'/%3E%3C/svg%3E")}
+body.ultra-ui #bConcert{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='square'%3E%3Cpath d='M4 6h10M4 11h10M4 16h6M17 19V6l3 2'/%3E%3Ccircle cx='15' cy='19' r='2'/%3E%3C/svg%3E")}
+body.ultra-ui #bLes{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='square'%3E%3Cpath d='M3 20h5v-5h5v-5h5V5h3'/%3E%3C/svg%3E")}
+body.ultra-ui #bFree{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='square'%3E%3Cellipse cx='12' cy='13' rx='8' ry='3'/%3E%3Cpath d='M4 13v5c0 1.700 3.600 3 8 3s8-1.300 8-3v-5M4 3l7 8M20 3l-7 8'/%3E%3C/svg%3E")}
+body.ultra-ui #bStats{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='square'%3E%3Cpath d='M5 21V12M12 21V4M19 21V9'/%3E%3C/svg%3E")}
+body.ultra-ui #bAchievements{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='square'%3E%3Cpath d='M7 3h10v6a5 5 0 0 1-10 0zM7 5H3c0 4 2 5 4 5M17 5h4c0 4-2 5-4 5M12 14v4M8 21h8'/%3E%3C/svg%3E")}
+body.ultra-ui #bSet{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='square'%3E%3Cpath d='M4 7h9M19 7h1M4 17h1M11 17h9'/%3E%3Ccircle cx='16' cy='7' r='2.500'/%3E%3Ccircle cx='8' cy='17' r='2.500'/%3E%3C/svg%3E")}
+body.ultra-ui #bCal{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='square'%3E%3Ccircle cx='12' cy='12' r='8.500'/%3E%3Cpath d='M12 7v5l3.500 2'/%3E%3C/svg%3E")}
+body.ultra-ui #menu .menuActions button,body.ultra-ui #menu #bSet,body.ultra-ui #menu #bCal{display:flex;align-items:center;justify-content:flex-start;gap:10px;text-align:left;padding-inline:12px}
+body.ultra-ui #menu .menuActions button::before,body.ultra-ui #menu #bSet::before,body.ultra-ui #menu #bCal::before{content:"";flex:none;width:21px;height:21px;background:var(--ac);-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
+body.ultra-ui #menu .menuActions #bFile{font-size:clamp(17px,2.7dvh,21px);min-height:clamp(48px,9dvh,68px)}
+body.ultra-ui #menu .menuActions #bFile::before{background:var(--on);width:27px;height:27px}
+body.ultra-ui .scr:not(#chartedit):not(#hud) :is(#menuNav,#startNav,#nickNav) :is(button,select),body.ultra-ui .scr:not(#chartedit):not(#hud) .cameraModeSelect{background:rgba(var(--slab),.66);box-shadow:none;font-weight:500}
+body.ultra-ui .scr:not(#chartedit):not(#hud) .menuBack,body.ultra-ui #menu #bStartBack{background:rgba(var(--slab),.90);box-shadow:inset 0 0 0 1.5px rgba(var(--lift),.42);font-weight:700}
+/* Lists and cards */
+body.ultra-ui .scr:not(#chartedit):not(#hud) .lc,body.ultra-ui .scr:not(#chartedit):not(#hud) .li,body.ultra-ui .scr:not(#chartedit):not(#hud) .conRow,body.ultra-ui .scr:not(#chartedit):not(#hud) .achCard,body.ultra-ui .scr:not(#chartedit):not(#hud) .statsCard,body.ultra-ui .scr:not(#chartedit):not(#hud) .achOverview div,body.ultra-ui .scr:not(#chartedit):not(#hud) .stats div,body.ultra-ui .scr:not(#chartedit):not(#hud) .statsMetric,body.ultra-ui .scr:not(#chartedit):not(#hud) .lane,body.ultra-ui .scr:not(#chartedit):not(#hud) #lastMidi{background:rgba(var(--lift),.075);border-color:transparent;border-radius:8px;box-shadow:none}
+body.ultra-ui .scr:not(#chartedit):not(#hud) .lc.sel,body.ultra-ui .scr:not(#chartedit):not(#hud) .extraChoices button.sel{background:rgba(var(--lift),.20);color:#fff;outline:0;box-shadow:inset 4px 0 0 var(--ac)}
+body.ultra-ui .scr:not(#chartedit):not(#hud) .extraChoices button{border-radius:8px}body.ultra-ui .scr:not(#chartedit):not(#hud) .extraChoices button .extraBonus{color:var(--ac)}
+body.ultra-ui .scr:not(#chartedit):not(#hud) .extraChoices button:focus-visible,body.ultra-ui .scr:not(#chartedit):not(#hud) .lc:focus-visible{outline:3px solid #fff}
+body.ultra-ui .scr:not(#chartedit):not(#hud) .achOverview b,body.ultra-ui .scr:not(#chartedit):not(#hud) .stats b,body.ultra-ui .scr:not(#chartedit):not(#hud) .statsScore,body.ultra-ui .scr:not(#chartedit):not(#hud) .statsMetric b,body.ultra-ui .scr:not(#chartedit):not(#hud) #resScore{font-family:'BB Title','BB Text',sans-serif;font-weight:800;color:#fff}
+body.ultra-ui .scr:not(#chartedit):not(#hud) .achOverview b{font-size:34px;line-height:1}body.ultra-ui .scr:not(#chartedit):not(#hud) .stats b{font-size:28px;line-height:1.05}body.ultra-ui .scr:not(#chartedit):not(#hud) #resScore{font-size:clamp(38px,7dvh,56px)!important;line-height:1}
+body.ultra-ui .scr:not(#chartedit):not(#hud) .achCard.unlocked{background:rgba(255,210,90,.15);border-color:transparent}body.ultra-ui .scr:not(#chartedit):not(#hud) .achGroup{color:#fff;font-weight:700}
+body.ultra-ui .scr:not(#chartedit):not(#hud) #demoList button:not(.demoShort) span{opacity:.7}
+body.ultra-ui .scr:not(#chartedit):not(#hud) #grade{font-family:'BB Title','BB Text',sans-serif;font-weight:800;font-size:clamp(110px,23dvh,190px);line-height:.80;margin:.06em 0 .04em;color:var(--ac);text-shadow:0 10px 50px color-mix(in srgb,var(--ac) 45%,transparent)}
+body.ultra-ui .scr:not(#chartedit):not(#hud) .bar{border-radius:3px;height:8px}body.ultra-ui .scr:not(#chartedit):not(#hud) .bar i{border-radius:3px;background:var(--ac)}
+body.ultra-ui .scr:not(#chartedit):not(#hud) input[type=range]{accent-color:var(--ac)}body.ultra-ui .scr:not(#chartedit):not(#hud) #nickInput{border:0;border-radius:7px;background:rgba(0,0,0,.45);box-shadow:inset 0 0 0 2px rgba(var(--lift),.28)}
+@media(max-height:540px){body.ultra-ui .scr:not(#chartedit):not(#hud) h2{font-size:27px}body.ultra-ui[data-adult-style] #menu #logo h1{font-size:44px}body.ultra-ui .scr:not(#chartedit):not(#hud) #startLogo{font-size:40px}body.ultra-ui .scr:not(#chartedit):not(#hud) #grade{font-size:74px}body.ultra-ui #menu .menuActions #bFile{min-height:44px}body.ultra-ui .scr:not(#chartedit):not(#hud) .stBig b{font-size:20px}body.ultra-ui #adultStyleStart button{min-height:32px}}
+/* Settings, graphics tab: two even columns instead of one long and one short, so the text can stay larger. */
+@media(orientation:landscape){body.ultra-ui #set-page-style:not([hidden]){display:block;columns:2;column-gap:clamp(12px,2.1vw,25px)}
+ body.ultra-ui #set-page-style .optionGroup{display:contents}
+ body.ultra-ui #set-page-style .optionGroup>*{break-inside:avoid;margin-bottom:7px!important}
+ body.ultra-ui #set-page-style .optionGroup>.lbl{break-after:avoid;margin-bottom:3px!important}}
+body:not(.ultra-ui) #bSetInput{display:none}
+body.ultra-ui #set #mirSeg button,body.ultra-ui #set #letSeg button{font-size:clamp(10px,1.7dvh,12.5px);letter-spacing:0;padding-inline:3px;overflow-wrap:anywhere}
+body.ultra-ui #set-page-style .optionGroup .row{flex-wrap:wrap}body.ultra-ui #set-page-style .optionGroup .row>*{flex:1 1 150px}
+body.ultra-ui #set-page-style :has(>#mirSeg){display:grid!important;grid-template-columns:1fr 1fr;gap:7px;align-items:end}body.ultra-ui #set-page-style :has(>#mirSeg)>label{grid-column:1/-1;order:1}
+body.ultra-ui #set-page-style #unlSeg{grid-column:1/-1}
+
+/* In the song, landscape: the score stands a fifth of the screen to the left, so that it never covers the performers. */
+@media (min-aspect-ratio:1/1){
+body.adult.ultra-hud.bb-camera-alt .htop>div:first-child{left:max(15vw,calc(env(safe-area-inset-left) + 190px));transform:none} /* always clear of the clock */
+}
+
+/* Room for the performers: on wide screens every panel stands to the right and the menu camera frames them in what is left (heroCamera in ultra.js). */
+@media(orientation:landscape) and (min-width:900px) and (min-height:600px){
+ body.ultra-ui :is(#start,#nick,#demo,#les,#lib,#concert,#conNext,#conRes,#song,#stats,#achievements,#extra,#set,#res).scr{align-items:flex-end;padding-right:max(clamp(14px,2.4vw,46px),env(safe-area-inset-right))}
+ body.ultra-ui #startP{width:min(540px,46vw);grid-template-columns:minmax(0,1fr);gap:14px}
+ body.ultra-ui #start .stBig{min-height:88px}
+ body.ultra-ui :is(#lib,#demo,#extra,#conNext,#conRes) .panel{width:min(640px,54vw)}
+ body.ultra-ui #extra .extraChoices{grid-template-columns:repeat(2,minmax(0,1fr))}
+ body.ultra-ui :is(#concert,#song,#stats,#achievements) .panel{width:min(740px,58vw)}
+ body.ultra-ui #achList{grid-template-columns:repeat(2,minmax(0,1fr))}
+ body.ultra-ui :is(#les,#set) .panel{width:min(860px,max(66vw,780px))}
+}
+/* Versus: the same slab, type and single filled button. Sizes come from versus.css. The two player colours stay. */
+body.ultra-ui #bbVersusRoot{background:radial-gradient(120% 90% at 50% 0,rgba(var(--lift),.16),transparent 62%),rgb(var(--slab));font-family:'BB Text','Segoe UI',Roboto,system-ui,sans-serif}
+body.ultra-ui #bbVersusRoot .vsPanel{background:linear-gradient(180deg,rgba(var(--slab),.80),rgba(var(--slab),.94));border:0;border-radius:5px 5px 14px 14px;box-shadow:0 24px 70px rgba(0,0,0,.55),inset 0 0 0 1px rgba(var(--lift),.12);position:relative}
+body.ultra-ui #bbVersusRoot .vsPanel::before{content:"";position:absolute;inset:0 0 auto;height:4px;background:var(--lanes)}
+body.ultra-ui #bbVersusRoot h2{font-family:'BB Title','BB Text',sans-serif;font-weight:800;text-transform:uppercase;letter-spacing:.015em;line-height:1}
+body.ultra-ui #bbVersusRoot .vsSetup h2,body.ultra-ui #bbVersusRoot .vsOverlay:not(.vsResult) h2{font-size:clamp(28px,5.4vmin,46px)}
+body.ultra-ui #bbVersusRoot .vsResult h2{font-size:clamp(24px,5vmin,44px)}
+body.ultra-ui #bbVersusRoot .vsAbove .vsResult h2{font-size:1.35rem}
+body.ultra-ui #bbVersusRoot .vsIntro,body.ultra-ui #bbVersusRoot small{color:rgba(255,255,255,.76)}
+body.ultra-ui #bbVersusRoot .vsCard{background:rgba(var(--lift),.06);border:0;border-top:4px solid #3ee0d0;border-radius:4px 4px 10px 10px}
+body.ultra-ui #bbVersusRoot .vsCard:nth-child(2){border-top-color:#ff6ba7}
+body.ultra-ui #bbVersusRoot button,body.ultra-ui #bbVersusRoot select,body.ultra-ui #bbVersusRoot input{font-family:inherit;background:rgba(var(--lift),.115);color:#fff;border:0;border-radius:7px;box-shadow:inset 0 1px 0 rgba(255,255,255,.07);font-weight:700;text-shadow:none}
+body.ultra-ui #bbVersusRoot select option{background:rgb(var(--slab));color:#fff}
+body.ultra-ui #bbVersusRoot button:active{transform:translateY(1px) scale(.985);background:rgba(var(--lift),.30)}
+body.ultra-ui #bbVersusRoot .vsGo,body.ultra-ui #bbVersusRoot .vsOverlay .vsActions button:first-child{background:var(--ac);color:var(--on)}
+body.ultra-ui #bbVersusRoot .vsSetup .vsPanel>.vsActions{background:rgb(var(--slab))}
+body.ultra-ui #bbVersusRoot .vsBar{background:rgb(var(--slab))}
+body.ultra-ui #bbVersusRoot .vsFrames{background:rgba(var(--lift),.30)}
+body.ultra-ui #bbVersusRoot button:focus-visible,body.ultra-ui #bbVersusRoot select:focus-visible,body.ultra-ui #bbVersusRoot input:focus-visible{outline:3px solid #fff;outline-offset:2px}
+body.bb-tv.ultra-ui #start .stBig b{font-size:clamp(17px,3.1dvh,27px)}
+
+/* Simplified: the same menus without blurring what is behind them, so a slow graphics chip has nothing extra to do. */
+body.ultra-ui:not(.ultra-hud) .scr:not(#chartedit):not(#hud)>.panel{background:linear-gradient(180deg,rgba(var(--slab),.86),rgba(var(--slab),.94));backdrop-filter:none;-webkit-backdrop-filter:none}
+/* Kids: same places, but round letters, round corners and candy colours. */
+body.ultra-ui:not(.adult){--ac:#ffd23f;--ac2:#ff5fa2;--on:#3b1d00;--slab:44,22,98;--lift:206,184,255}
+body.ultra-ui:not(.adult) .scr:not(#chartedit):not(#hud),body.ultra-ui:not(.adult) .scr:not(#chartedit):not(#hud) :is(button,select,input,h2,.stBig b,#startLogo,#nickLogo,#grade,#resScore,.achOverview b,.stats b,.statsScore,.statsMetric b),body.ultra-ui:not(.adult)[data-adult-style] #logo :is(h1,p,.profileDisplay){font-family:'Fredoka',system-ui,sans-serif}
+body.ultra-ui:not(.adult) .scr:not(#chartedit):not(#hud) :is(h2,.stBig b,#bSongGo,#bDuelGo,#startLogo,#nickLogo){text-transform:none;font-weight:700}
+body.ultra-ui:not(.adult)[data-adult-style] #logo h1{text-transform:none;font-weight:700;font-size:clamp(46px,8.4vmin,94px)}
+body.ultra-ui:not(.adult) .scr:not(#chartedit):not(#hud)>.panel{border-radius:10px 10px 24px 24px}
+body.ultra-ui:not(.adult) .scr:not(#chartedit):not(#hud) :is(button,select){border-radius:14px}
+body.ultra-ui:not(.adult) .scr:not(#chartedit):not(#hud) :is(.seg,.menuTabs){border-radius:16px}body.ultra-ui:not(.adult) .scr:not(#chartedit):not(#hud) .seg button{border-radius:12px}body.ultra-ui:not(.adult) .scr:not(#chartedit):not(#hud) .menuTabs button{border-radius:12px!important}
+body.ultra-ui:not(.adult) #menu #bDemo{--tint:#3ee0d0}body.ultra-ui:not(.adult) #menu #bLes{--tint:#b78bff}body.ultra-ui:not(.adult) #menu #bFree{--tint:#ff7fb6}body.ultra-ui:not(.adult) #menu #bStats{--tint:#6fc3ff}body.ultra-ui:not(.adult) #menu #bAchievements{--tint:#ffb14a}body.ultra-ui:not(.adult) #menu :is(#bSet,#bCal){--tint:#d9ccff}
+body.ultra-ui:not(.adult) #menu :is(#bDemo,#bLes,#bFree,#bStats,#bAchievements){background:color-mix(in srgb,var(--tint) 26%,rgb(var(--slab)))!important}
+body.ultra-ui:not(.adult) #menu :is(#bDemo,#bLes,#bFree,#bStats,#bAchievements,#bSet,#bCal)::before{background:var(--tint)!important}
+body.ultra-ui:not(.adult) .scr:not(#chartedit):not(#hud) :is(#startLogo,#nickLogo){background:linear-gradient(90deg,#ff6b81,#ffd23f 28%,#3ee0d0 52%,#7fa8ff 74%,#ff7fd0);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;width:fit-content;margin-inline:auto}
+
+/* Concert mode */
+body.ultra-ui #concert .conSong.sel{background:rgba(var(--lift),.24)!important;box-shadow:inset 4px 0 0 var(--ac)!important}body.ultra-ui #concert .conSong i,body.ultra-ui .cnGrade,body.ultra-ui .crG{color:var(--ac)}
+body.ultra-ui :is(#crScore,.cnGrade,.crG){font-family:'BB Title','BB Text',sans-serif;font-weight:800}
+
+/* ---------- The logo (brand.js) ---------- */
+/* One row everywhere; colours follow the stage. The plugs and pads keep theirs. */
+body{--logo-ring:#8b5cf6;--logo-beat:#28d3ff;--logo-in:#18142b}
+body.adult[data-adult-style="ibiza"]{--logo-ring:#ff8f5c;--logo-beat:#ffc978;--logo-in:#2a1520}
+body.adult[data-adult-style="metal"]{--logo-ring:#c9ced8;--logo-beat:#ff5a2e;--logo-in:#15161a}
+body:not(.adult){--logo-ring:#a77bff;--logo-beat:#ffd23f;--logo-in:#2a1a55}
+.logoPic svg{display:block;width:100%;height:auto;filter:drop-shadow(0 3px 10px rgba(0,0,0,.55))}
+body.ultra-ui #menu #logo h1.logoPic{width:clamp(205px,50vmin,500px);max-width:100%;margin-bottom:9px;text-shadow:none;animation:none}
+body.ultra-ui #logo h1.logoPic::after{display:none}
+body.ultra-ui .scr:not(#chartedit):not(#hud) :is(#startLogo,#nickLogo).logoPic{width:min(100%,clamp(205px,55vmin,540px));background:none;margin-inline:auto}
+@media(max-height:540px){body.ultra-ui #menu #logo h1.logoPic{width:clamp(180px,54vmin,270px)}}

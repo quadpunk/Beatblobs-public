@@ -47,9 +47,13 @@ m = re.search(r"const FILES=(\[.*?\]);", sw)
 for name in json.loads(m.group(1)):
     if name != "./" and not (web / name).is_file():
         problems.append("Missing offline asset: " + name)
-for path in ("LICENSE-BEATBLOBS.txt", "LICENSE-THREE.txt", "fonts/OFL.txt", "LICENSE-GMD.txt", "LICENSE-CC-BY-4.0.txt", "THIRD_PARTY_LICENSES.md", "demos/DEMO-MUSIC-LICENSE.txt", "music/MENU-MUSIC-LICENSE.txt"):
+for path in ("LICENSE-BEATBLOBS.txt", "LICENSE-THREE.txt", "fonts/OFL.txt", "fonts/OFL-Saira.txt", "LICENSE-GMD.txt", "LICENSE-CC-BY-4.0.txt", "THIRD_PARTY_LICENSES.md", "demos/DEMO-MUSIC-LICENSE.txt", "music/MENU-MUSIC-LICENSE.txt"):
     if not (web / path).is_file():
         problems.append("Missing license/notice: " + path)
+if (web / "vocals").exists():
+    for path in ("worker.js", "model.bin", "LICENSE-SPLEETER.txt"):
+        if not (web / "vocals" / path).is_file():
+            problems.append("Incomplete vocal detection component: " + path)
 if (web / "adtof").exists():
     for path in ("engine.js", "adtof-f16.json", "LICENSE-ADTOF.txt"):
         if not (web / "adtof" / path).is_file():

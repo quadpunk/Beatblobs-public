@@ -291,7 +291,7 @@ for(const style of ['neon','metal','ibiza'])for(const high of [false,true])for(c
   const fixedStage=before.E.stage.matrixWorld.elements.slice();
   const pivot=before.E.stage.localToWorld(new THREE.Vector3(0,before.E.stageFloorY,0));
   const setupScale=before.E.rig.getWorldScale(new THREE.Vector3());
-  for(const mode of ['2','3','4','5','A','1']){
+  for(const mode of ['2','3','4','6','5','A','1']){
     context.S.cameraMode=mode;renderer.trace=[];const depth=renderer.depthClears||0;
     context.renderGame();const after=context.gameSnapshot(),trace=renderer.trace.filter(x=>x.scene===before.world);renderer.trace=null;
     assert.equal(after.E,before.E);assert.equal(after.cam,before.cam);assert.deepEqual(after.projection,before.projection);assert.equal(after.hit,before.hit);
@@ -329,16 +329,20 @@ for(const style of ['neon','metal','ibiza'])for(const high of [false,true])for(c
       assert(shader.vertexShader.includes('cameraPosition.xz-center.xz')&&shader.vertexShader.includes('vec3(0.,transformed.y*length(axisY),0.)'));
       assert(shader.vertexShader.includes('transformed.x*length(axisX)*mirror')&&shader.uniforms.uLabBillboard===after.E.audience.uniforms.uLabBillboard);
     }
-    if(high&&['2','3','4','5'].includes(mode)){
+    if(high&&['2','3','4','5','6'].includes(mode)){
       const v=after.venueCam,dir=v.getWorldDirection(new THREE.Vector3());
       const pitch=Math.asin(-dir.y)*180/Math.PI;
-      assert(Math.abs(pitch-({2:30,3:28,4:23,5:38}[mode]))<.01);
+      assert(Math.abs(pitch-({2:30,3:28,4:23,5:38,6:33}[mode]))<.01);
       if(mode==='2'||mode==='3'){
         const deck=after.E.performerStage.localToWorld(new THREE.Vector3(0,after.E.stageDeckY+.03,0)).project(v);
         const head=after.E.performerStage.localToWorld(new THREE.Vector3(0,after.E.stageHeadY,-1.85)).project(v);
         const laneTop=new THREE.Vector3(0,0,-44).project(before.cam).y;
         assert(Math.abs(deck.x)<.001);assert(Math.abs(deck.y-laneTop)<.12,[style,w,mode,deck.y,laneTop]);
         assert(head.y>deck.y&&head.y<.99&&Math.abs(head.x)<.9,[style,w,mode,head.toArray()]);
+      }
+      if(mode==='6'){ // close, from above: the head of the performer and the desk are in the picture, over the lane
+        const deck=after.E.performerStage.localToWorld(new THREE.Vector3(0,after.E.stageDeckY+.03,0)),head=after.E.performerStage.localToWorld(new THREE.Vector3(0,after.E.stageHeadY,-1.85)).project(v);
+        assert(v.position.distanceTo(deck)<34&&v.position.y>after.E.performerStage.localToWorld(new THREE.Vector3(0,after.E.stageHeadY,-1.85)).y,[style,w,v.position.toArray()]);assert(head.y<.99&&head.y>0&&Math.abs(head.x)<.9,[style,w,mode,head.toArray()]);
       }
       if(mode==='2')assert(Math.abs(v.position.x)<5&&v.fov>=65&&v.fov<=70);
       if(mode==='3')assert(v.position.x<-15&&v.fov>=65&&v.fov<=70);
@@ -369,7 +373,9 @@ assert.equal(context.menuSelected(),1);context.ctx.currentTime=32.99;assert.equa
 context.ctx.currentTime=33;assert.equal(context.menuSelected(),2);context.ctx.currentTime=41.99;assert.equal(context.menuSelected(),2);
 context.ctx.currentTime=42;assert.equal(context.menuSelected(),1);
 context.MB.on=false;assert.equal(context.menuSelected(),1);context.MB.src=null;context.ctx=null;context.S.cameraMode='1';
-const d={run:null,lastCombo:0,lastGroove:false,until:-Infinity,next:-Infinity,shot:1};
+// The cuts that events give are checked with the regular tour held back; the tour has its own check below.
+const events=o=>Object.defineProperty(o,'calm',{get:()=>Infinity,set(){}});
+const d=events({run:null,lastCombo:0,lastGroove:false,until:-Infinity,next:-Infinity,shot:1});
 const g={on:true,runId:1,lastSt:0,combo:0,durReal:120,groove:false};
 function cue(t,c,groove=false){Object.assign(g,{lastSt:t,combo:c,groove});return context.autoShot(g,d,false)}
 assert.equal(cue(0,0),1);assert.equal(cue(7,50),2);assert.equal(cue(14.99,51),2);assert.equal(cue(15,55),1);
@@ -380,12 +386,12 @@ g.paused=true;assert.equal(context.autoShot(g,d,false),1);g.paused=false;
 assert.equal(context.autoShot(g,d,true),1);
 for(let epoch=0;epoch<8;epoch++){
   assert.equal(context.autoMenu(epoch*22+12.99),1);
-  assert.equal(context.autoMenu(epoch*22+13),2+epoch%3);
-  assert.equal(context.autoMenu(epoch*22+21.99),2+epoch%3);
+  assert.equal(context.autoMenu(epoch*22+13),[2,3,4,6][epoch%4]);
+  assert.equal(context.autoMenu(epoch*22+21.99),[2,3,4,6][epoch%4]);
   assert.equal(context.autoMenu((epoch+1)*22),1);
 }
 // The safe empty-lane interval excludes upcoming display time and holds.
-const breakGame={on:true,runId:2,lastSt:8,combo:0,durReal:80,notes:[{t:1},{t:7},{t:25},{t:50}]},director={run:null};
+const breakGame={on:true,runId:2,lastSt:8,combo:0,durReal:80,notes:[{t:1},{t:7},{t:25},{t:50}]},director=events({run:null});
 assert.equal(context.autoShot(breakGame,director,false,3,true,true),1);
 assert.equal(context.autoShot(breakGame,director,false,3,false,true),5);
 assert.equal(director.until,18);breakGame.lastSt=17.9;assert.equal(context.autoShot(breakGame,director,false,3,false,true),5);
@@ -394,6 +400,17 @@ breakGame.lastSt=26;assert.equal(context.autoShot(breakGame,director,false,3,fal
 breakGame.lastSt=27;assert.equal(context.autoShot(breakGame,director,false,23,false,false),1);
 const short={...breakGame,runId:3,lastSt:8,notes:[{t:7},{t:15}]};
 assert.equal(context.autoShot(short,{run:null},false,3,false,true),1);
+{ // The song lifts after a quiet passage: one cut to the stage, then back, and no second cut while the same lift lasts.
+  const s={...short,durReal:200,notes:Array.from({length:380},(_,i)=>({t:i*.5})),lastHoldEnd:0,combo:0,groove:false,lastSt:20},q=events({run:null}),at=(t,rise)=>{s.lastSt=t;return context.autoShot(s,q,false,3,false,false,rise)};
+  assert.equal(at(20,false),1);assert.equal(at(21,true),4);assert.equal(at(28.9,true),4);assert.equal(at(29.1,true),1);assert.equal(at(60,true),1);assert.equal(at(61,false),1);assert.equal(at(62,true),4);
+  assert.equal(context.autoShot(s,q,true,3,false,false,true),1,'reduced motion never cuts')}
+
+{ // Nothing special happens in the song: Automatic still visits every view, always by way of the standard one, and never near the end.
+  const s={on:true,runId:9,lastSt:0,combo:0,groove:false,durReal:200,notes:Array.from({length:398},(_,i)=>({t:i*.5}))},q={run:null},seen=[];
+  for(let t=0;t<200;t+=.1){s.lastSt=t;const c=context.autoShot(s,q,false);if(seen.at(-1)?.[0]!==c)seen.push([c,t])}
+  assert.deepEqual([...new Set(seen.map(x=>x[0]))].sort(),[1,2,3,4,6]);assert(seen.every((x,i)=>i%2?x[0]!==1:x[0]===1));assert(seen[1][1]>=18&&seen[1][1]<18.2);
+  assert(seen.slice(1,-1).every((x,i)=>seen[i+2][1]-x[1]>=7.9),'every view stays for a while');assert(seen.at(-1)[0]===1&&seen.at(-1)[1]<195);
+  assert.equal(context.autoShot({...s,lastSt:100},{run:null},true),1,'reduced motion never cuts')}
 
 // Render the real High scene on a simulated 60 Hz display, without a GPU.
 // Every refresh still renders the foreground, but only ~30 render the venue

@@ -44,3 +44,6 @@ Verktyget kontrollerar att High-renderaren verkligen är aktiv i High-bilderna,
 att titeln är MIDI-Beat, att Chart Studio har laddat Glory Days och att alla
 README-bildlänkar finns innan artefakten skapas. Bilderna får inte skapas
 genom att ändra texten i en gammal skärmdump.
+
+Bilderna kan också tas var för sig: `BB_README_OUTPUT=UT1 node tools/capture-readme.cjs --only high-metal-gameplay,metal-band`. Samla alla PNG-filer i
+`UT/docs/images`, kör `BB_README_OUTPUT=UT node tools/capture-readme.cjs --finish` och sedan `python3 tools/apply-readme-capture.py UT`.

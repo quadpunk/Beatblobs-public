@@ -1,0 +1,11 @@
+[package]
+name = "lan-peer"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+base64 = "0.22"
+mdns-sd = { version = "0.13", default-features = false }
+
+[workspace]

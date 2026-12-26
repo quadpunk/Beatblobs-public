@@ -19,7 +19,7 @@ function studioRemember(){if(!ce.charts)ce.charts={};ce.charts[S.diff]=ce.notes;
 function studioTotalNotes(){return Object.values(ce.charts||{}).reduce((n,a)=>n+a.length,0)}
 function studioAllNotesFit(d){studioRemember();return Object.values(ce.charts).every(a=>a.every(n=>n.t<d))}
 function studioGenerateAll(raw){
-  return Object.fromEntries(CHART_LEVELS.map(k=>[k,chartClean(buildChart(raw,k),game.dur)]))
+  const charts=Object.fromEntries(CHART_LEVELS.map(k=>[k,chartClean(buildChart(raw,k),game.dur)]));studioDoubt={raw,keys:studioFindDoubt(charts,raw)};return charts
 }
 function studioSwitchLevel(key){
   if(ce.busy||!CHART_LEVELS.includes(key)||key===S.diff)return;
@@ -71,18 +71,40 @@ function studioApplyLang(){
   document.documentElement.lang=S.lang;document.title='MIDI-Beat · Chart Studio';
   for(const el of document.querySelectorAll('[data-t]'))el.textContent=T(el.dataset.t);
   $('studioLang').textContent=S.lang==='sv'?'EN':'SV';$('studioLang').setAttribute('aria-label',S.lang==='sv'?'Switch to English':'Byt till svenska');
-  $('studioRec').title=T('Spela in')+' (R)';$('studioRec').setAttribute('aria-label',T('Spela in')+' (R)');
+  $('studioRec').title=T('Spela in')+' (R)';$('studioTest').title=T('Provspela härifrån i spelet')+' (T)';$('studioTest').setAttribute('aria-label',T('Provspela härifrån i spelet'));$('studioRec').setAttribute('aria-label',T('Spela in')+' (R)');
   if(!window.BBAdtof){$('studioEngine').value='classic';$('studioEngine').options[0].disabled=true}
   ceSyncZoom();ceSync();ceDraw()
 }
 function studioBuildPeaks(buf){
-  if(!buf){studioWavePeaks=null;return}
+  if(!buf){studioWavePeaks=null;studioFine=null;return}
   const bins=2048,lo=new Float32Array(bins),hi=new Float32Array(bins),len=buf.length,channels=Array.from({length:Math.min(2,buf.numberOfChannels)},(_,i)=>buf.getChannelData(i));
   for(let i=0;i<bins;i++){let low=1,high=-1;const a=Math.floor(i/bins*len),b=Math.max(a+1,Math.floor((i+1)/bins*len)),step=Math.max(1,Math.floor((b-a)/160));
     for(let k=a;k<b&&k<len;k+=step)for(const channel of channels){const v=channel[k];if(v<low)low=v;if(v>high)high=v}
     lo[i]=Math.min(0,low);hi[i]=Math.max(0,high)
   }
-  studioWavePeaks={lo,hi}
+  studioWavePeaks={lo,hi};studioBuildFine(buf)
+}
+/* The sound behind the notes: loudness every three milliseconds, and how suddenly it rises. A drum hit shows as a step, so a note that lies wrong is seen at once. */
+let studioFine=null,studioWaveOn=studioGet('wave',true)!==false;
+function studioBuildFine(buf){
+  studioFine=null;if(!buf?.length)return;
+  const hop=Math.max(64,Math.round(buf.sampleRate*.003),Math.ceil(buf.length/600000)),n=Math.ceil(buf.length/hop),level=new Float32Array(n),rise=new Float32Array(n),A=buf.getChannelData(0),B=buf.numberOfChannels>1?buf.getChannelData(1):A;
+  for(let i=0;i<n;i++){let e=0,k=0;for(let j=i*hop,end=Math.min(buf.length,j+hop);j<end;j+=2){const v=(A[j]+B[j])*.5;e+=v*v;k++}level[i]=Math.sqrt(e/Math.max(1,k))}
+  const sorted=Float32Array.from({length:Math.min(n,4000)},(_,i)=>level[Math.floor(i*n/Math.min(n,4000))]).sort(),top=Math.max(1e-4,sorted[Math.floor(sorted.length*.98)]);
+  let slow=0;for(let i=0;i<n;i++){const v=Math.min(1,level[i]/top);rise[i]=Math.max(0,v-slow*1.15);slow+=(v-slow)*(v>slow?.22:.06);level[i]=v}
+  // Only the peak of every rise is kept, so that a hit is one line and not a smear.
+  const mark=new Float32Array(n);for(let i=2;i<n-2;i++){const r=rise[i];if(r>.16&&r>=rise[i-1]&&r>rise[i+1]&&r>=rise[i-2]&&r>rise[i+2])mark[Math.max(0,i-1)]=Math.min(1,r*1.5)}
+  studioFine={level,mark,step:hop/buf.sampleRate}
+}
+function studioDrawWave(x,g){
+  if(!studioWaveOn||!studioFine)return;
+  const {level,mark,step}=studioFine,right=g.W-6,mid=(g.left+right)/2,half=(right-g.left)/2*.94;
+  const hits=[];x.fillStyle='rgba(110,205,245,.24)';
+  for(let y=Math.floor(g.top);y<g.bottom;y++){const a=Math.max(0,Math.floor(g.at(y+1)/step)),b=Math.min(level.length,Math.max(a+1,Math.ceil(g.at(y)/step)));let v=0,m=0;
+    for(let i=a;i<b;i++){if(level[i]>v)v=level[i];if(mark[i]>m)m=mark[i]}
+    const w=Math.max(1,half*v);if(v>.01)x.fillRect(mid-w,y,w*2,1);if(m)hits.push(y,m,w)}
+  // The start of every hit, as a brighter edge of the wave. It never reaches the sides, where it could be taken for a bar line.
+  for(let i=0;i<hits.length;i+=3){x.fillStyle='rgba(190,240,255,'+(.16+.40*hits[i+1]).toFixed(3)+')';x.fillRect(mid-hits[i+2],hits[i],hits[i+2]*2,1)}
 }
 function studioDrawOverview(){
   const cv=$('studioWave');if(!cv||!cv.clientWidth||!cv.clientHeight)return;
@@ -223,6 +245,7 @@ async function studioAnalyze(replace=true){
       ce.span=ceLimitSpan(ce.span);ce.start=ceBoundStart(ce.start);ceSyncZoom();
       studioMessage('Analys klar: {0} BPM · {1} svårighetsgrader klara.',(60/timing.P).toFixed(1),CHART_LEVELS.length)
     }else{
+      studioGenerateAll(raw); // only for the marks on uncertain notes
       S.diff=oldSettings.diff;studioMessage('Analys klar: {0} BPM. Befintliga noter är oförändrade.',(60/timing.P).toFixed(1))
     }
     studioProgress(1,(usedAI?'ADTOF AI':'Classic')+(fallback?' · '+T('ADTOF kunde inte köras. Använder klassisk analys.'):'')+' · '+(60/timing.P).toFixed(1)+' BPM')
@@ -254,8 +277,8 @@ async function studioDemo(){
   try{
     ensureCtx();const [a,b]=await Promise.all([fetch('demos/glory-days.mp3'),fetch('demos/glory-days-analysis.json')]);if(!a.ok||!b.ok)throw Error(T('Kunde inte läsa eller spara lokala filer.'));
     const [buf,analysis]=await Promise.all([ctx.decodeAudioData(await a.arrayBuffer()),b.json()]);
-    studioDuration(buf.duration);const raw=analysis.classic?.raw??analysis.classic?.onsets??analysis.onsets??(Array.isArray(analysis.classic)?analysis.classic:null);if(!Array.isArray(raw))throw Error(T('Ogiltig notfil'));
-    raw.weak=analysis.classic?.weak||null;const bt=estimateBeat(raw);
+    studioDuration(buf.duration);const preset=analysis.ai?.raw?.length?analysis.ai:analysis.classic,raw=preset?.raw??analysis.classic?.raw??analysis.classic?.onsets??analysis.onsets??(Array.isArray(analysis.classic)?analysis.classic:null);if(!Array.isArray(raw))throw Error(T('Ogiltig notfil'));
+    raw.weak=preset?.weak||null;const bt=estimateBeat(raw);
     const previous={raw:game.raw,beatDur:game.beatDur,beat0:game.beat0};Object.assign(game,{raw,beatDur:bt.P,beat0:bt.ph});
     let notes,charts;try{const priorDur=game.dur;game.dur=buf.duration;try{charts=studioGenerateAll(raw);notes=charts[S.diff]}finally{game.dur=priorDur}}catch(e){Object.assign(game,previous);throw e}
     studioResetChart(notes,{charts,title:'Glory Days',duration:buf.duration,beat:bt.P,offset:bt.ph,diff:S.diff,buf,audioLabel:'Glory Days · Tricks & Traps (CC0)',raw,dirty:false});studioMessage('Demolåt laddad.')
@@ -464,7 +487,7 @@ function studioScheduleMetro(){
     q.t=studioClickNext(q.t,segs)
   }
 }
-addEventListener('keydown',e=>{if(game.mode!=='chartedit'||ce.busy||/INPUT|SELECT|TEXTAREA/.test(e.target?.tagName||'')||e.target?.isContentEditable)return;const mod=e.ctrlKey||e.metaKey;let handled=true;if(mod&&e.code==='KeyS')studioSave();else if(mod&&e.code==='KeyA')ceSelectNotes(ce.notes);else if(!mod&&/^Digit[1-8]$/.test(e.code)){const ins=+e.code.slice(-1)-1;if(e.altKey)ceSelectNotes(ce.notes.filter(n=>n.ins===ins));else if(!e.repeat){const t=chartSnap(ce.cursor,ceStep(),ce.offset,game.dur),old=ce.notes.find(n=>n.ins===ins&&Math.abs(n.t-t)<.0005);ceCommit(old?ce.notes.filter(n=>n!==old):[...ce.notes,{t,ins,acc:0,s:1}])}}else if(!mod&&['BracketLeft','BracketRight'].includes(e.code))studioChangeSpeed(studioRates[Math.max(0,Math.min(2,studioRates.indexOf(studioRate)+(e.code==='BracketLeft'?-1:1)))]);else if(!mod&&e.code==='KeyM')$('studioMetro').click();else if(!mod&&e.code==='KeyL')$('ceLoop').click();else if(e.code==='Home')ceGo(0);else if(['Comma','Period'].includes(e.code)){const sg=tmSegs();ceGo(Math.max(0,tmTimeOfBeat(tmBeatAt(ce.cursor,sg)+(e.code==='Comma'?-1:1)*studioStepBeats(),sg)))}else if(e.key==='?'){const p=document.querySelector('.shortcuts');p.open=!p.open}else handled=false;if(handled)e.preventDefault()});
+addEventListener('keydown',e=>{if(game.mode!=='chartedit'||ce.busy||/INPUT|SELECT|TEXTAREA/.test(e.target?.tagName||'')||e.target?.isContentEditable)return;const mod=e.ctrlKey||e.metaKey;let handled=true;if(mod&&e.code==='KeyS')studioSave();else if(mod&&e.code==='KeyA')ceSelectNotes(ce.notes);else if(!mod&&/^Digit[1-8]$/.test(e.code)){const ins=+e.code.slice(-1)-1;if(e.altKey)ceSelectNotes(ce.notes.filter(n=>n.ins===ins));else if(!e.repeat){const t=chartSnap(ce.cursor,ceStep(),ce.offset,game.dur),old=ce.notes.find(n=>n.ins===ins&&Math.abs(n.t-t)<.0005);ceCommit(old?ce.notes.filter(n=>n!==old):[...ce.notes,{t,ins,acc:0,s:1}])}}else if(!mod&&['BracketLeft','BracketRight'].includes(e.code))studioChangeSpeed(studioRates[Math.max(0,Math.min(2,studioRates.indexOf(studioRate)+(e.code==='BracketLeft'?-1:1)))]);else if(!mod&&e.code==='KeyM')$('studioMetro').click();else if(!mod&&e.code==='KeyL')$('ceLoop').click();else if(e.code==='Home')ceGo(0);else if(['Comma','Period'].includes(e.code)){const sg=tmSegs();ceGo(Math.max(0,tmTimeOfBeat(tmBeatAt(ce.cursor,sg)+(e.code==='Comma'?-1:1)*studioStepBeats(),sg)))}else if(e.key==='?'){studioTab('check');const p=document.querySelector('.shortcuts');p.open=true;p.scrollIntoView({block:'nearest'})}else if(!mod&&!e.altKey&&e.code==='KeyN'){studioTab('check');studioDoubtGo(e.shiftKey?-1:1)}else if(!mod&&!e.altKey&&e.code==='KeyY')studioDoubtDone(false);else if(!mod&&!e.altKey&&e.code==='KeyT')studioTest();else if(!mod&&!e.altKey&&e.code==='KeyW')$('studioWaveOn').click();else handled=false;if(handled)e.preventDefault()});
 setInterval(studioAutosave,20000);document.addEventListener('visibilitychange',()=>{if(document.hidden)studioAutosave()});addEventListener('pagehide',studioAutosave);
 let studioArmed=false,studioRecBuf=[],studioRecording=false,studioRecLap=0,studioRecRange=null;
 const studioLevelOrder=['veryeasy','easy','medium','adv','hard'];
@@ -548,7 +571,7 @@ function studioTransform(dt,di,acc,db=0){
 }
 function studioNudge(dir){studioTransform(0,0,undefined,dir*studioStepBeats())}
 function studioNpsCursor(){const marker=$('studioNpsCursor');if(marker)marker.style.left=(100*Math.max(0,Math.min(1,ce.cursor/(game.dur||1))))+'%'}
-function studioQuality(){const cv=$('studioNps'),w=Math.max(1,cv.clientWidth),h=56;if(cv.width!==w)cv.width=w;const g=cv.getContext('2d');g.clearRect(0,0,w,h);const bins=new Array(Math.max(1,Math.ceil(game.dur))).fill(0);for(const n of ce.notes)bins[Math.floor(n.t)]++;const max=Math.max(1,...bins);g.fillStyle='#65dce8';g.globalAlpha=.55;bins.forEach((v,i)=>g.fillRect(i*w/bins.length,h-v/max*h,Math.max(1,w/bins.length),v/max*h));g.globalAlpha=1;studioNpsCursor();const root=$('studioChecks');root.replaceChildren();const groups=new Map(),last=Array(8).fill(-Infinity),over=[],near=[],dense=[],lower=[];for(const n of ce.notes){const k=Math.round(n.t*1000);groups.set(k,(groups.get(k)||0)+1);if(n.t-last[n.ins]<STUDIO_NEAR_S)near.push(n.t);last[n.ins]=n.t}for(const [k,v] of groups)if(v>STUDIO_MAX_SIMUL)over.push(k/1000);const cap=STUDIO_NPS_CAP[studioLevelOrder.indexOf(S.diff)];bins.forEach((v,i)=>{if(v>cap)dense.push(i)});const idx=studioLevelOrder.indexOf(S.diff),higher=ce.charts?.[studioLevelOrder[idx+1]];if(higher){const a=new Map(),b=new Map();for(const n of ce.notes){const k=Math.floor(n.t/STUDIO_LOWER_WINDOW_S);a.set(k,(a.get(k)||0)+1)}for(const n of higher){const k=Math.floor(n.t/STUDIO_LOWER_WINDOW_S);b.set(k,(b.get(k)||0)+1)}for(const [k,v] of a)if(v>(b.get(k)||0))lower.push(k*STUDIO_LOWER_WINDOW_S)}for(const [arr,key] of [[over,'{0} ställen med fler än 3 samtidiga noter'],[dense,'{0} sekunder över rekommenderad täthet'],[near,'{0} nästan överlappande noter'],[lower,'{0} avsnitt där lägre nivå är tätare än högre']])if(arr.length){const li=document.createElement('li'),b=document.createElement('button');b.textContent='⚠ '+T(key,arr.length);b.onclick=()=>ceGo(arr[0]);li.append(b);root.append(li)}if(!root.children.length)root.textContent='✓ '+T('Inga problem')}
+function studioQuality(){studioDoubtSync();studioTwinSync();const cv=$('studioNps'),w=Math.max(1,cv.clientWidth),h=56;if(cv.width!==w)cv.width=w;const g=cv.getContext('2d');g.clearRect(0,0,w,h);const bins=new Array(Math.max(1,Math.ceil(game.dur))).fill(0);for(const n of ce.notes)bins[Math.floor(n.t)]++;const max=Math.max(1,...bins);g.fillStyle='#65dce8';g.globalAlpha=.55;bins.forEach((v,i)=>g.fillRect(i*w/bins.length,h-v/max*h,Math.max(1,w/bins.length),v/max*h));g.globalAlpha=1;studioNpsCursor();const root=$('studioChecks');root.replaceChildren();const groups=new Map(),last=Array(8).fill(-Infinity),over=[],near=[],dense=[],lower=[];for(const n of ce.notes){const k=Math.round(n.t*1000);groups.set(k,(groups.get(k)||0)+1);if(n.t-last[n.ins]<STUDIO_NEAR_S)near.push(n.t);last[n.ins]=n.t}for(const [k,v] of groups)if(v>STUDIO_MAX_SIMUL)over.push(k/1000);const cap=STUDIO_NPS_CAP[studioLevelOrder.indexOf(S.diff)];bins.forEach((v,i)=>{if(v>cap)dense.push(i)});const idx=studioLevelOrder.indexOf(S.diff),higher=ce.charts?.[studioLevelOrder[idx+1]];if(higher){const a=new Map(),b=new Map();for(const n of ce.notes){const k=Math.floor(n.t/STUDIO_LOWER_WINDOW_S);a.set(k,(a.get(k)||0)+1)}for(const n of higher){const k=Math.floor(n.t/STUDIO_LOWER_WINDOW_S);b.set(k,(b.get(k)||0)+1)}for(const [k,v] of a)if(v>(b.get(k)||0))lower.push(k*STUDIO_LOWER_WINDOW_S)}for(const [arr,key] of [[over,'{0} ställen med fler än 3 samtidiga noter'],[dense,'{0} sekunder över rekommenderad täthet'],[near,'{0} nästan överlappande noter'],[lower,'{0} avsnitt där lägre nivå är tätare än högre']])if(arr.length){const li=document.createElement('li'),b=document.createElement('button');b.textContent='⚠ '+T(key,arr.length);b.onclick=()=>ceGo(arr[0]);li.append(b);root.append(li)}if(!root.children.length)root.textContent='✓ '+T('Inga problem')}
 let studioQualityTimer;
 // Reducering (F7): thinChart antar ett jämnt tempo, så varje tempo-segment reduceras för sig med sitt eget tempo och sin egen start.
 function studioReduceNotes(source,target){
@@ -714,6 +737,118 @@ function studioTempoSync(){
 $('ceBpm').onchange=e=>{studioSetActiveBpm(e.target.value);e.target.value=studioActiveSeg().seg.bpm.toFixed(2)};
 $('studioTempoMove').onclick=studioTempoMove;$('studioTimeSig').onchange=e=>studioSetActiveSig(e.target.value);$('studioTempoAdd').onclick=studioTempoAdd;$('studioTap').onclick=studioTap;
 $('studioTapUse').onclick=()=>{if(studioTapBpm){studioSetActiveBpm(studioTapBpm);studioTaps=[];studioTapBpm=0;$('studioTapOut').textContent='';$('studioTapUse').hidden=true}};
+
+/* ---- Notes the analysis was unsure about ----
+   A note is marked when the drum it stands for was heard only just above the engine's limit, or was not heard at all but filled in from a repeated passage.
+   The marks belong to this analysis: a note that is moved, added or approved by hand has none, and nothing about them is written to the chart. */
+const STUDIO_FLOOR=[.26,.28,.38,.43,.50],STUDIO_UNSURE=.07,STUDIO_CLASS=[[0],[1],[1,2],[3],[3,4],[2],[2],[4]];
+function studioFindDoubt(charts,raw){
+  const keys=new Map();if(!raw?.length)return keys;const T0=raw.map(o=>o.t);
+  for(const notes of Object.values(charts))for(const n of notes){const k=Math.round(n.t*1000)+'|'+n.ins;if(keys.has(k))continue;
+    let lo=0,hi=T0.length;while(lo<hi){const m=lo+hi>>1;if(T0[m]<n.t-.045)lo=m+1;else hi=m}
+    let near=false,best=-1;for(let i=lo;i<raw.length&&T0[i]<=n.t+.045;i++){const ai=raw[i].ai;near=true;if(!ai){best=1;continue}for(const c of STUDIO_CLASS[n.ins])if(ai[c]!=null)best=Math.max(best,ai[c]-STUDIO_FLOOR[c])}
+    keys.set(k,!near||best<0?'filled':best<STUDIO_UNSURE?'weak':null)}
+  for(const [k,v] of keys)if(!v)keys.delete(k);return keys;
+}
+let studioDoubt={raw:null,keys:new Map()};
+const studioDoubtKey=n=>Math.round(n.t*1000)+'|'+n.ins,studioDoubtOf=n=>game.raw&&studioDoubt.raw===game.raw?studioDoubt.keys.get(studioDoubtKey(n)):undefined;
+const studioDoubtList=()=>ce.notes.filter(n=>studioDoubtOf(n));
+function studioDrawDoubt(x,n,nx,y,w,h){if(!studioDoubtOf(n))return;x.strokeStyle='#ffd23f';x.lineWidth=1.5;x.setLineDash([4,3]);x.strokeRect(nx-3,y-h/2-3,w+6,h+6);x.setLineDash([]);if(w>26){x.fillStyle='#ffd23f';x.textAlign='left';x.font='bold 12px system-ui';x.fillText('?',nx+w+5,y+4)}}
+function studioDoubtSync(){
+  const list=studioDoubtList(),has=game.raw&&studioDoubt.raw===game.raw,one=ce.selection.size===1?list.find(n=>ce.selection.has(ceKey(n))):null;
+  $('studioDoubtInfo').textContent=!has?T('Analysera låten för att se vilka noter som är osäkra.'):one?T(studioDoubtOf(one)==='filled'?'{0} av {1}: hördes inte, ifylld från en likadan passage.':'{0} av {1}: hördes svagt.',list.indexOf(one)+1,list.length):list.length?T('{0} osäkra noter på den här nivån.',list.length):T('Inga osäkra noter kvar på den här nivån.');
+  for(const id of ['studioDoubtPrev','studioDoubtNext'])$(id).disabled=ce.busy||!list.length;for(const id of ['studioDoubtOk','studioDoubtDel'])$(id).disabled=ce.busy||!one;
+}
+/** Selects the next (or previous) marked note, places the cursor a little before it, and starts over at the end. */
+function studioDoubtGo(dir=1,from=null){
+  if(ce.busy)return;const list=studioDoubtList();if(!list.length){studioDoubtSync();return}
+  if(from===null){const s=ce.selection.size===1&&ce.notes.find(n=>ce.selection.has(ceKey(n)));if(s){const i=list.indexOf(s);if(i>=0){studioDoubtShow(list[(i+dir+list.length)%list.length]);return}from=s.t}else from=ce.cursor}
+  studioDoubtShow(dir>0?list.find(n=>n.t>=from-1e-6)||list[0]:list.findLast(n=>n.t<=from+1e-6)||list.at(-1));
+}
+function studioDoubtShow(n){ceGo(Math.max(0,n.t-ce.beat));ceSelectNotes([n]);studioDoubtSync()}
+function studioDoubtDone(remove){
+  const n=ce.selection.size===1&&ce.notes.find(x=>ce.selection.has(ceKey(x)));if(ce.busy||!n||!studioDoubtOf(n))return;
+  if(remove)ceDeleteNotes();else{studioDoubt.keys.delete(studioDoubtKey(n));ceClearSelection()}
+  if(studioDoubtList().length)studioDoubtGo(1,n.t);else{studioDoubtSync();ceDraw()}
+}
+/* Similar bars: a correction made once can be copied to the other bars that play nearly the same. Works on the active level, from its notes alone. */
+const STUDIO_TWIN=.7,STUDIO_EARLY=1/16; // beats: a hit just before the bar line belongs to the bar that follows
+/** Bars of the song: beat where each starts and ends, and its notes as beats from the start. */
+function studioBars(notes=ce.notes,segs=tmSegs(),dur=game.dur){
+  const out=[];segs.forEach((s,i)=>{const end=i+1<segs.length?segs[i+1].b:tmBeatAt(dur,segs);for(let b=s.b;b<end-1e-6;b+=s.bl)out.push({n:out.length+1,b,e:Math.min(end,b+s.bl),bl:s.bl,notes:[]})});
+  let k=0;for(const n of notes){const b=tmBeatAt(n.t,segs)+STUDIO_EARLY;while(k<out.length-1&&b>=out[k].e)k++;if(out[k]&&b>=out[k].b&&b<out[k].e)out[k].notes.push({n,at:b-STUDIO_EARLY-out[k].b})}
+  return out;
+}
+/** 0..1: the share of notes that have a partner on the same lane, no more than a sixteenth of a beat away. */
+function studioLikeness(a,b){
+  if(Math.abs(a.bl-b.bl)>1e-6||Math.abs((a.e-a.b)-(b.e-b.b))>1e-6||!a.notes.length||!b.notes.length)return 0;const used=new Set();let hit=0;
+  for(const x of a.notes){let best=-1,d=1/16+1e-6;b.notes.forEach((y,i)=>{const q=Math.abs(x.at-y.at);if(y.n.ins===x.n.ins&&!used.has(i)&&q<=d){d=q;best=i}});if(best>=0){used.add(best);hit++}}
+  return 2*hit/(a.notes.length+b.notes.length);
+}
+let studioTwinFrom=null;
+const studioBarAt=(t,bars)=>{const b=tmBeatAt(t)+1e-6;return bars.find(x=>b>=x.b&&b<x.e)};
+/** The chosen bar and the bars that are like it without being the same. */
+function studioTwins(){
+  if(studioTwinFrom===null)return {bar:null,list:[]};const bars=studioBars(),bar=bars.find(x=>Math.abs(x.b-studioTwinFrom)<1e-6);if(!bar||bar.notes.length<3)return {bar,list:[]};
+  return {bar,list:bars.filter(x=>x!==bar).map(x=>({...x,like:studioLikeness(bar,x)})).filter(x=>x.like>=STUDIO_TWIN&&x.like<1-1e-9)};
+}
+function studioTwinSync(){
+  const {bar,list}=studioTwins(),b=tmBeatAt(ce.cursor)+1e-6,here=list.find(x=>b>=x.b&&b<x.e);
+  $('studioTwinInfo').textContent=!bar?T('Rätta en takt, ställ markören i den och hitta takterna som liknar den.'):bar.notes.length<3?T('Takten har för få noter för att jämföras.'):here?T('Takt {0} liknar takt {1} till {2} %.',here.n,bar.n,Math.min(99,Math.round(here.like*100))):list.length?T('Takt {0}: {1} liknande takter skiljer sig.',bar.n,list.length):T('Takt {0}: inga liknande takter skiljer sig.',bar.n);
+  $('studioTwinFind').disabled=ce.busy;for(const id of ['studioTwinPrev','studioTwinNext','studioTwinAll'])$(id).disabled=ce.busy||!list.length;$('studioTwinHere').disabled=ce.busy||!here;
+}
+function studioTwinGo(dir){
+  const {list}=studioTwins();if(ce.busy||!list.length)return;const b=tmBeatAt(ce.cursor)+1e-6,to=dir>0?list.find(x=>x.b>b)||list[0]:list.findLast(x=>x.e<=b)||list.at(-1);
+  ceGo(Math.max(0,tmTimeOfBeat(to.b)));ceSelectNotes(to.notes.map(x=>x.n));
+}
+function studioTwinCopy(all){
+  const {bar,list}=studioTwins(),b=tmBeatAt(ce.cursor)+1e-6,to=all?list:list.filter(x=>b>=x.b&&b<x.e);if(ce.busy||!bar||!to.length)return;
+  const gone=new Set(to.flatMap(x=>x.notes.map(y=>y.n))),segs=tmSegs(),fresh=to.flatMap(x=>bar.notes.map(({n,at})=>({...n,t:tmTimeOfBeat(x.b+at,segs)}))).filter(n=>n.t>=0&&n.t<game.dur);
+  if(ceCommit([...ce.notes.filter(n=>!gone.has(n)),...fresh],fresh))studioMessage('{0} takter fick samma noter som takt {1}.',to.length,bar.n);
+}
+$('studioTwinFind').onclick=()=>{const x=studioBarAt(ce.cursor,studioBars());studioTwinFrom=x?x.b:null;studioTwinSync()};
+$('studioTwinPrev').onclick=()=>studioTwinGo(-1);$('studioTwinNext').onclick=()=>studioTwinGo(1);$('studioTwinHere').onclick=()=>studioTwinCopy(false);$('studioTwinAll').onclick=()=>studioTwinCopy(true);
+$('studioDoubtPrev').onclick=()=>studioDoubtGo(-1);$('studioDoubtNext').onclick=()=>studioDoubtGo(1);$('studioDoubtOk').onclick=()=>studioDoubtDone(false);$('studioDoubtDel').onclick=()=>studioDoubtDone(true);
+
+// A checkbox ticked with the mouse or a finger must not keep the keyboard: the shortcuts go on working. With the Tab key the focus stays.
+document.addEventListener('click',e=>{if(e.detail>0&&e.target.type==='checkbox')e.target.blur()});
+
+/* ---- Side panels as tabs ---- */
+const STUDIO_TABS={song:'left',analysis:'left',grid:'right',edit:'right',check:'right'};
+function studioTab(id,save=true){
+  const side=STUDIO_TABS[id];if(!side)return;
+  for(const b of document.querySelectorAll('[data-side-tab]'))if(STUDIO_TABS[b.dataset.sideTab]===side){const on=b.dataset.sideTab===id;b.setAttribute('aria-selected',String(on));b.tabIndex=on?0:-1}
+  for(const p of document.querySelectorAll('.pane[data-tab]'))if(STUDIO_TABS[p.dataset.tab]===side)p.hidden=p.dataset.tab!==id;
+  if(save)studioSet('tab_'+side,id);if(id==='check')requestAnimationFrame(()=>{studioCountRef=null;studioStats();studioQuality()})
+}
+for(const b of document.querySelectorAll('[data-side-tab]')){
+  b.onclick=()=>studioTab(b.dataset.sideTab);
+  b.onkeydown=e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(!d)return;e.preventDefault();e.stopPropagation();const all=[...b.parentNode.children],n=all[(all.indexOf(b)+d+all.length)%all.length];studioTab(n.dataset.sideTab);n.focus()}
+}
+studioTab(STUDIO_TABS[studioGet('tab_left')]==='left'?studioGet('tab_left'):'song',false);studioTab(STUDIO_TABS[studioGet('tab_right')]==='right'?studioGet('tab_right'):'grid',false);
+$('studioWaveOn').checked=studioWaveOn;$('studioWaveOn').onchange=e=>{studioWaveOn=e.target.checked;studioSet('wave',studioWaveOn);ceDraw()};
+
+/* ---- Try the chart in the game ----
+   The game runs in a frame on top of Studio and reads audio and notes straight from here. It saves nothing, and Esc leads back to the same place. */
+const studioTry={frame:null,ready:null,go:null,on:false};
+window.__bbStudioTest={
+  accept:w=>!!studioTry.frame&&studioTry.frame.contentWindow===w,
+  ready:()=>studioTry.go?.(),
+  done:msg=>{if(!studioTry.on)return;studioTry.on=false;$('studioTry').hidden=true;game.mode='chartedit';studioBusy(false);$('studioTest').focus();studioMessage(msg||'Tillbaka från provspelningen.');ceSync();requestAnimationFrame(ceDraw)}
+};
+async function studioTest(){
+  if(ce.busy||studioTry.on)return;const from=ce.cursor<game.dur-1?ce.cursor:0;
+  if(!ce.notes.some(n=>n.t>=from)){studioMessage('Inga noter att spela härifrån.');return}
+  ceCancelDrag();ceStop();studioTry.on=true;studioBusy(true);$('studioTry').hidden=false;$('studioTryWait').hidden=false;
+  if(!studioTry.frame){const f=studioTry.frame=document.createElement('iframe');f.title=T('Provspela');f.allow='autoplay; midi; fullscreen; gamepad';
+    studioTry.ready=new Promise((ok,no)=>{studioTry.go=ok;setTimeout(()=>no(Error('timeout')),60000)});studioTry.ready.catch(()=>{});f.src='index.html?studio=1';$('studioTry').prepend(f)}
+  try{await studioTry.ready;if(!studioTry.on)return;
+    $('studioTryWait').hidden=true;game.mode='charttest';const w=studioTry.frame.contentWindow,sg=tmSegAt(from,tmSegs());w.focus();
+    await w.__bbStudioPlayer.start({buf:game.buf,dur:game.dur,title:game.song,notes:ce.notes.map(({t,ins,acc,s})=>({t,ins,acc,s})),diff:S.diff,from,beat:60/sg.bpm,offset:Math.max(0,sg.t)});w.focus()
+  }catch(e){console.error(e);studioTry.frame?.remove();studioTry.frame=null;window.__bbStudioTest.done('Kunde inte starta provspelningen.')}
+}
+$('studioTest').onclick=studioTest;
+$('studioTryCancel').onclick=()=>window.__bbStudioTest.done('');
 
 game.song=T('Namnlöst notark');ce.charts={[S.diff]:ce.notes};ce.tool='select';studioResetView();studioApplyLang();requestAnimationFrame(studioTick);
 if('serviceWorker'in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js').catch(()=>{});

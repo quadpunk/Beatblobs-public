@@ -61,6 +61,7 @@ refs = set(re.findall(r"\]\((docs/images/[^)]+)\)", text))
 if not refs or any(not re.fullmatch(r"docs/images/[A-Za-z0-9._-]+\.png", name) for name in refs):
     fail("Invalid or missing README image references")
 required = {
+    "docs/images/banner.png",
     "docs/images/high-neon-start.png",
     "docs/images/high-neon-start-portrait.png",
     "docs/images/high-neon-menu.png",

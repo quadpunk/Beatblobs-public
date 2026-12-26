@@ -1,3 +1,6 @@
+metal-menu.mp3 - menu loop of the Metal scene: original MIDI-Beat music, synthesised by
+tools/build-menu-rock.py without samples, under the same MIT license as the game code.
+
 FutureAmbient_3.mp3 - bundled Beat Blobs menu soundtrack
 
 This recording is supplied by the project owner for use as the menu music

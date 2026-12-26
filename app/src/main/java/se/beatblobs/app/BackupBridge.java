@@ -24,14 +24,14 @@ final class BackupBridge {
     @JavascriptInterface
     public synchronized boolean begin(String id, String name) {
         if (closed || token != null || id == null || !id.matches("[A-Za-z0-9_-]{1,100}") ||
-            name == null || !name.matches("(?:BeatBlobs|MIDI-Beat)-[A-Za-z0-9_-]{1,100}\\.(bbbackup|bbchart|mid)")) return false;
+            name == null || !name.matches("(?:BeatBlobs|MIDI-Beat)-[A-Za-z0-9_-]{1,100}\\.(bbbackup|bbchart|mid|json)")) return false;
         token = id;
         activity.runOnUiThread(() -> {
             synchronized (BackupBridge.this) {
                 if (closed || !id.equals(token)) return;
                 Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
                 intent.addCategory(Intent.CATEGORY_OPENABLE);
-                intent.setType(name.endsWith(".mid") ? "audio/midi" : "application/octet-stream");
+                intent.setType(name.endsWith(".mid") ? "audio/midi" : name.endsWith(".json") ? "application/json" : "application/octet-stream");
                 intent.putExtra(Intent.EXTRA_TITLE, name);
                 try { activity.startActivityForResult(intent, REQUEST); }
                 catch (Exception e) { clear(); notifyTarget(id, "error"); }

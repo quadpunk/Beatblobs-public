@@ -36,6 +36,7 @@ You can import and play any songs you legally own or have permission to use. Use
 - **MIDI:** Connect electronic drums, synthesizers, grooveboxes, MIDI keyboards and pad controllers that send MIDI notes.
 - **Touch:** Play directly on your phone or tablet.
 - **Keyboard and gamepad:** Assign your own buttons.
+- **Pad lights (Beta):** On supported Launchpads, Launchkey MK2 and APC Mini MK2 the pads light up with the notes.
 - Four or eight playable pads, custom mappings and timing calibration.
 - Adjustable note speed, hit position, sound levels and metronome.
 
@@ -51,7 +52,10 @@ MIDI, controller and local file support depend on the device and browser.
 
 ## Local multiplayer
 
-Challenge a friend in two-player split-screen Versus mode. Play the same song side by side with four pads per player, independent difficulty, chart selection, controls and timing calibration. Mix MIDI, gamepad, keyboard and touch controls. Each player has their own score, streak and crowd meter; only Player 1's results and achievements are saved.
+- **Same screen:** Challenge a friend in split-screen Versus with four pads each. Mix MIDI, gamepad, keyboard and touch, and give each player their own difficulty, controls and timing.
+- **Two devices:** On Android and Windows, play the same song against someone on the same Wi-Fi or hotspot. No account and no internet are needed.
+
+Each player has their own score, streak and crowd meter. In split-screen, only Player 1's results and achievements are saved.
 
 ## Difficulty and game modes
 
@@ -71,44 +75,65 @@ Five difficulty levels: Very Easy, Easy, Medium, Hard and Expert.
 
 Choose between two visual styles and seven environments:
 
-- **Adult:** Neon nightclub, Ibiza sunset beach party and Metal rock stage.
-- **Kids:** Club, Studio, Beach and Space.
+- **Adult:** Neon nightclub, Ibiza beach festival at sunset with a DJ and a percussionist, and Metal stage with a full band, with a female or male singer, or a DJ.
+- **Kids:** Club, Studio, Beach and Space, with hosts who scratch, dance and wave.
 
-Enjoy animated performers, dancing audiences, music-reactive lighting, crowd reactions and concert effects. Switch freely between Performance (2D) and Detailed (3D) graphics, adjust resolution and picture settings, and explore cinematic camera angles in Adult Detailed (3D) solo play.
+Performers have their own faces, expressions and movements that follow the tempo, and in Metal the singer follows the vocals of your song. The audience jumps, waves and lights up their phones as your streak grows.
+
+Switch freely between **Simplified (2D)**, for the lightest load, and **High (3D)**. High adjusts itself to your device and always puts the note lane first. Solo play in Adult has six cameras and an automatic one.
 
 <!-- README-SCREENSHOTS:START -->
 
-### Adult — Detailed (3D)
+### Adult — High (3D)
 
 | Neon | Ibiza | Metal |
 | :---: | :---: | :---: |
-| ![High neon gameplay](docs/images/high-neon-gameplay.png) | ![High ibiza gameplay](docs/images/high-ibiza-gameplay.png) | ![High metal gameplay](docs/images/high-metal-gameplay.png) |
-| ![MIDI-Beat High neon menu](docs/images/high-neon-menu.png) | ![MIDI-Beat High ibiza menu](docs/images/high-ibiza-menu.png) | ![MIDI-Beat High metal menu](docs/images/high-metal-menu.png) |
+| ![High (3D) neon gameplay](docs/images/high-neon-gameplay.png) | ![High (3D) ibiza gameplay](docs/images/high-ibiza-gameplay.png) | ![High (3D) metal gameplay](docs/images/high-metal-gameplay.png) |
+| ![Neon DJ from the near camera](docs/images/neon-dj.png) | ![Ibiza DJ from the near camera](docs/images/ibiza-dj.png) | ![Metal band from the near camera](docs/images/metal-band.png) |
+| ![High (3D) neon menu](docs/images/high-neon-menu.png) | ![High (3D) ibiza menu](docs/images/high-ibiza-menu.png) | ![High (3D) metal menu](docs/images/high-metal-menu.png) |
 
-![MIDI-Beat start screen in High Neon](docs/images/high-neon-start.png)
+### Kids — High (3D)
 
-![MIDI-Beat start screen on a portrait display](docs/images/high-neon-start-portrait.png)
-
-### Adult — Performance (2D)
-
-| Neon | Ibiza | Metal |
-| :---: | :---: | :---: |
-| ![Low graphics gameplay](docs/images/adult-gameplay.png) | ![Low graphics gameplay](docs/images/ibiza-gameplay.png) | ![Low graphics gameplay](docs/images/metal-gameplay.png) |
-
-### Kids — Detailed (3D)
-
-| Club | Beach |
+| Club | Studio |
 | :---: | :---: |
-| ![Kids club gameplay](docs/images/kids-gameplay.png) | ![Kids beach gameplay](docs/images/kids-beach-gameplay.png) |
+| ![Kids club gameplay](docs/images/kids-gameplay.png) | ![Kids studio gameplay](docs/images/kids-studio-gameplay.png) |
 
+| Beach | Space |
+| :---: | :---: |
+| ![Kids beach gameplay](docs/images/kids-beach-gameplay.png) | ![Kids space gameplay](docs/images/kids-space-gameplay.png) |
+
+### Adult — Simplified (2D)
+
+| Neon | Ibiza | Metal |
+| :---: | :---: | :---: |
+| ![Simplified (2D) gameplay](docs/images/adult-gameplay.png) | ![Simplified (2D) gameplay](docs/images/ibiza-gameplay.png) | ![Simplified (2D) gameplay](docs/images/metal-gameplay.png) |
+
+### Menus
+
+| Start | Results | Phone |
+| :---: | :---: | :---: |
+| ![Start screen](docs/images/high-neon-start.png) | ![Results](docs/images/results.png) | ![Start screen on a phone](docs/images/high-neon-start-portrait.png) |
 
 <!-- README-SCREENSHOTS:END -->
+
+## Lyrics
+
+Synchronized lyrics are shown beside the lanes: from the song file, from an LRC file, or from [LRCLIB](https://lrclib.net), which the game searches by itself while a song is built or opened. Only artist and title are sent, never the audio. The Lyrics button in the song menu turns off both the lyrics and the search. Lyrics belong to their authors and are kept on your device only.
+
+## Concert mode
+
+Build a setlist from your own songs and play it as one evening. Add several audio files at once: they are analysed ahead, so the music never waits. Choose stage and level for every song, from a sunset in Ibiza to a metal band, and get a total at the end. The stage knows each song: lights gather in a build-up, and the drop brings fog, flames and a jumping DJ.
+
+## Party mode
+
+Two to eight players take turns at one controller, each with their own name and level. Everybody plays every song or one each, with a table between the songs. Family mode uses the Kids stages, and nobody can fail.
 
 ## Chart Editor & Chart Studio
 
 Create, customise and share your own playable songs using the integrated touch-friendly editor or the separate desktop-friendly [Chart Studio](https://quadpunk.github.io/Midibeat/editor.html).
 
 - Automatic chart generation across all five difficulty levels in Chart Studio.
+- The sound drawn behind the notes, and a play test in the real game from where you are.
 - Manual note editing, recording, beat grid, tempo and timing alignment.
 - Multi-note selection, copy, cut, paste, zoom, snapping and quantization.
 - Section editing, automatic note regeneration, undo and redo.
@@ -130,6 +155,7 @@ Create, customise and share your own playable songs using the integrated touch-f
 
 - Personal high scores, custom nickname, achievements and daily streaks.
 - Combos, score multipliers and crowd feedback.
+- A results screen that shows new badges, records and the goals you are closest to.
 - Detailed timing, accuracy and instrument-by-instrument statistics.
 - Separate records for difficulties, chart types and game modes.
 
@@ -156,7 +182,7 @@ MIDI-Beat started as a small personal project to introduce my children to playin
 
 ## License & credits
 
-The original game code is [MIT-licensed](LICENSE). Other components retain their own licenses, including the noncommercial [ADTOF AI model](app/src/main/assets/www/adtof/LICENSE-ADTOF.txt), [demo music](app/src/main/assets/www/demos/DEMO-MUSIC-LICENSE.txt) and [menu soundtrack](app/src/main/assets/www/music/MENU-MUSIC-LICENSE.txt).
+The original game code is [MIT-licensed](LICENSE). Other components retain their own licenses, including the noncommercial [ADTOF AI model](app/src/main/assets/www/adtof/LICENSE-ADTOF.txt), [demo music](app/src/main/assets/www/demos/DEMO-MUSIC-LICENSE.txt) and [menu music](app/src/main/assets/www/music/MENU-MUSIC-LICENSE.txt).
 
 See [third-party licenses and credits](THIRD_PARTY_LICENSES.md) and the [crowd audio sources](app/src/main/assets/www/music/crowd/CROWD-AUDIO-SOURCES.txt). Only import music and charts you are authorised to use.
 
@@ -172,11 +198,11 @@ Windows-versionen döljer spelets enklare touch-editor. Noter redigeras i **Char
 
 En enda exe utan DLL-filer får du från GitHub Actions-bygget (MSVC). Ett lokalt MinGW-bygge behöver `WebView2Loader.dll` bredvid exe-filen.
 
-Hackar det i Windows: sätt Grafik till Låg och välj högpresterande GPU för exe-filen under Windows grafikinställningar.
+Hackar det i Windows: sätt Grafik till Förenklad (2D) och välj högpresterande GPU för exe-filen under Windows grafikinställningar.
 
 ## MIDI device profiles
 
-Pick your controller (searchable, with auto detect) for setup help and, on ten beta profiles (nine Launchpads and APC Mini MK2), pad LED feedback (not yet hardware tested). See [docs/MIDI_DEVICES.md](docs/MIDI_DEVICES.md).
+Pick your controller (searchable, with auto detect) for setup help and, on ten beta profiles (among them Launchpads and APC Mini MK2), pad LED feedback (not yet hardware tested). See [docs/MIDI_DEVICES.md](docs/MIDI_DEVICES.md).
 
 ## Help
 

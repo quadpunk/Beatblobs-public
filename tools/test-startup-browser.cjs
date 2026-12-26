@@ -42,7 +42,7 @@ const server=http.createServer((req,res)=>{
     for(const viewport of [{width:360,height:640},{width:640,height:360},{width:960,height:600},{width:1280,height:800}]){
       await page.setViewportSize(viewport);await page.waitForTimeout(350);
       const picker=page.locator(selector+' select');assert(await picker.isVisible());assert(await picker.isEnabled());
-      assert.equal(await picker.locator('option').count(),selector==='#cameraModeB'?6:5);
+      assert.equal(await picker.locator('option').count(),selector==='#cameraModeB'?7:6);
       const r=await picker.boundingBox();assert(r&&r.x>=-1&&r.y>=-1&&r.x+r.width<=viewport.width+1&&r.y+r.height<=viewport.height+1,'camera selector in viewport');
       if(selector==='#cameraModeB'){
         // Measure the exact two HUD layout states synchronously rather than
@@ -61,17 +61,17 @@ const server=http.createServer((req,res)=>{
     await page.setViewportSize({width:960,height:600});await page.waitForTimeout(350);
   }
   await page.locator('#nick.on #nickInput').fill('StartupTest',{timeout:30000});
-  const nickHigh=page.locator('#nickGraphicsChoice [data-graphics="high"]');
+  const nickHigh=page.locator('#nickGraphicsChoice [data-graphics="ultra"]');
   const nickLow=page.locator('#nickGraphicsChoice [data-graphics="low"]');
   assert.equal(await nickLow.getAttribute('aria-pressed'),'true');
   await checkPickerLayout('#nickGraphicsChoice');
   await page.locator('#nickLangB').click();
-  assert.equal(await nickHigh.textContent(),'Detaljerad (3D)');
-  assert.equal(await nickLow.textContent(),'Prestanda (2D)');
+  assert.equal(await nickHigh.textContent(),'Hög (3D)');
+  assert.equal(await nickLow.textContent(),'Förenklad (2D)');
   assert.equal(await page.locator('#nickGraphicsChoice .graphicsChoiceLabel').textContent(),'Grafik');
   if(process.env.BB_NICK_SCREENSHOT)await page.screenshot({path:process.env.BB_NICK_SCREENSHOT});
   await page.locator('#nickLangB').click();
-  assert.equal(await nickHigh.textContent(),'Detailed (3D)');
+  assert.equal(await nickHigh.textContent(),'High (3D)');
   // Simulated weak hardware must never prevent manual High selection.
   // New players automatically request High; no click is required.
   try{
@@ -81,7 +81,7 @@ const server=http.createServer((req,res)=>{
     assert.equal(await nickHigh.getAttribute('aria-busy'),'true');
     assert.equal(await page.locator('#startGraphicsB').textContent(),'Loading graphics…');
   }finally{finishDownload()}
-  await page.waitForFunction(()=>document.querySelector('#startGraphicsB').textContent==='Graphics: Detailed (3D)',null,{timeout:60000});
+  await page.waitForFunction(()=>document.querySelector('#startGraphicsB').textContent==='Graphics: High (3D)',null,{timeout:60000});
   assert.equal(await nickHigh.getAttribute('aria-pressed'),'true');
   assert(await page.locator('#graphicsLoading').isHidden());
   assert.equal(devicePrompts,0);
@@ -93,9 +93,9 @@ const server=http.createServer((req,res)=>{
   await checkCameraLayout('#cameraStartB');
   assert.equal(await page.locator('#cameraStartB option[value="5"], #cameraMenuB option[value="5"]').count(),0);
 
-  assert.equal(await page.locator('#startGraphicsChoice [data-graphics="high"]').getAttribute('aria-pressed'),'true');
+  assert.equal(await page.locator('#startGraphicsChoice [data-graphics="ultra"]').getAttribute('aria-pressed'),'true');
   await page.locator('#startLangB').click();
-  assert.equal(await page.locator('#startGraphicsB').textContent(),'Grafik: Detaljerad (3D)');
+  assert.equal(await page.locator('#startGraphicsB').textContent(),'Grafik: Hög (3D)');
   assert.equal(await page.locator('#themeSeg [data-t="adult"]').textContent(),'Vuxen');
   assert.equal(await page.locator('#themeSeg [data-t="kids"]').textContent(),'Barn');
   assert.equal(await page.locator('#themeSeg2 [data-t="adult"]').textContent(),'Vuxen');
@@ -104,8 +104,8 @@ const server=http.createServer((req,res)=>{
   await page.locator('#startLangB').click();
   assert.equal(await page.locator('#themeSeg [data-t="adult"]').textContent(),'Adult');
   assert.equal(await page.locator('#themeSeg [data-t="kids"]').textContent(),'Kids');
-  assert.equal(await page.locator('#startGraphicsB').textContent(),'Graphics: Detailed (3D)');
-  for(const mode of ['2','3','4','A','1']){
+  assert.equal(await page.locator('#startGraphicsB').textContent(),'Graphics: High (3D)');
+  for(const mode of ['2','3','4','6','A','1']){
     const b=page.locator("#cameraStartB select");await b.selectOption(mode);
     assert.equal(await b.inputValue(),mode);
     await page.waitForTimeout(150);
@@ -114,7 +114,7 @@ const server=http.createServer((req,res)=>{
   assert.deepEqual(errors,[],'High start screen and WebGL shaders');
   if(process.env.BB_SCREENSHOT)await page.screenshot({path:process.env.BB_SCREENSHOT});
   await page.locator('#startGraphicsChoice [data-graphics="low"]').click();
-  await page.waitForFunction(()=>document.querySelector('#startGraphicsB').textContent==='Graphics: Performance (2D)');
+  await page.waitForFunction(()=>document.querySelector('#startGraphicsB').textContent==='Graphics: Simplified (2D)');
   assert(await page.locator('#cameraStartB').isHidden());
   // Kids starts with original blob models but can use the separate High look.
   await page.locator('#themeSeg [data-t="kids"]').click();
@@ -131,9 +131,9 @@ const server=http.createServer((req,res)=>{
   assert(await page.evaluate(()=>{try{bbValidatePrefs({future_setting:{value:1},bb_settings:{}});try{bbValidatePrefs({bb_settings:'invalid'});return false}catch(e){return true}}catch(e){return false}}),'unknown backup preferences tolerated, invalid known rejected');
   // Start screen controls are actually bound by the main script.
   await page.locator('#startGraphicsB').click();
-  await page.waitForFunction(()=>document.querySelector('#startGraphicsB').textContent==='Graphics: Detailed (3D)',null,{timeout:60000});
+  await page.waitForFunction(()=>document.querySelector('#startGraphicsB').textContent==='Graphics: High (3D)',null,{timeout:60000});
   await page.locator('#startGraphicsB').click();
-  await page.waitForFunction(()=>document.querySelector('#startGraphicsB').textContent==='Graphics: Performance (2D)');
+  await page.waitForFunction(()=>document.querySelector('#startGraphicsB').textContent==='Graphics: Simplified (2D)');
   assert(await page.locator('#cameraStartB').isHidden());
   await page.locator('#stVirt').click();
   await page.locator('#menu.on #bDemo').waitFor({timeout:30000});
@@ -143,10 +143,10 @@ const server=http.createServer((req,res)=>{
   await page.locator('#bDemoBack').click();
   await page.locator('#menu.on').waitFor({timeout:30000});
   await page.locator('#langB').click();
-  assert.equal(await page.locator('#graphicsB').textContent(),'Grafik: Prestanda (2D)');
+  assert.equal(await page.locator('#graphicsB').textContent(),'Grafik: Förenklad (2D)');
   await page.locator('#langB').click();
   await page.locator('#graphicsB').click();
-  await page.waitForFunction(()=>document.querySelector('#graphicsB').textContent==='Graphics: Detailed (3D)',null,{timeout:60000});
+  await page.waitForFunction(()=>document.querySelector('#graphicsB').textContent==='Graphics: High (3D)',null,{timeout:60000});
   await page.waitForTimeout(1000);
   // Check real DOM wrapping and safe title clearance on mobile and desktop,
   // both when the camera dropdown is visible and when it is hidden.
@@ -173,12 +173,12 @@ const server=http.createServer((req,res)=>{
   await page.locator('#langB').click();
   await checkMainMenuLayout('high','sv');
   await page.locator('#graphicsB').click();
-  await page.waitForFunction(()=>document.querySelector('#graphicsB').textContent==='Grafik: Prestanda (2D)');
+  await page.waitForFunction(()=>document.querySelector('#graphicsB').textContent==='Grafik: Förenklad (2D)');
   await checkMainMenuLayout('low','sv');
   await page.locator('#langB').click();
   await checkMainMenuLayout('low','en');
   await page.locator('#graphicsB').click();
-  await page.waitForFunction(()=>document.querySelector('#graphicsB').textContent==='Graphics: Detailed (3D)',null,{timeout:60000});
+  await page.waitForFunction(()=>document.querySelector('#graphicsB').textContent==='Graphics: High (3D)',null,{timeout:60000});
   await page.setViewportSize({width:960,height:600});await page.waitForTimeout(350);
   if(process.env.BB_MENU_SCREENSHOT)await page.screenshot({path:process.env.BB_MENU_SCREENSHOT});
   await page.locator('#bSet').click();
@@ -211,7 +211,7 @@ const server=http.createServer((req,res)=>{
   assert(await page.evaluate(()=>window.__bb.graphicsStatus().split&&window.__bb.graphicsStatus().targetDefault),'split graphics pipeline');
 
   if(process.env.BB_GAME_SCREENSHOT)await page.screenshot({path:process.env.BB_GAME_SCREENSHOT});
-  for(const mode of ['2','3','4','5','A','1']){
+  for(const mode of ['2','3','4','6','5','A','1']){
     const b=page.locator("#cameraModeB select");await b.selectOption(mode);
     assert.equal(await b.inputValue(),mode);
   }
@@ -233,7 +233,7 @@ const server=http.createServer((req,res)=>{
   await page.reload({waitUntil:'domcontentloaded',timeout:60000});
   await page.waitForFunction(()=>typeof document.querySelector('#startGraphicsB').onclick==='function');
   assert.match(await page.evaluate(()=>localStorage.getItem('bb_profile')),/StartupTest/);
-  await page.waitForFunction(()=>document.querySelector('#startGraphicsChoice [data-graphics="high"]').getAttribute('aria-pressed')==='true');
+  await page.waitForFunction(()=>document.querySelector('#startGraphicsChoice [data-graphics="ultra"]').getAttribute('aria-pressed')==='true');
   assert.equal(await page.locator('#cameraStartB select').inputValue(),'1');
   assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('bb_settings')).cameraMode),'5');
   assert.equal(devicePrompts,0,'no automatic graphics prompts even on simulated weak hardware');

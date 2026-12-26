@@ -1,21 +1,21 @@
 # MIDI-enheter och LED-feedback
 
-Under **Pads & inställningar → Styrning** väljer du enhet. Sökfältet filtrerar på tillverkare och modell.
+Under **Pads & inställningar → Styrning** och i **Koppla pads steg för steg** visas samma ruta: vald enhet, bild med pad 1–4 eller 1–8 i banornas färger, korta steg och felsökning. Versus visar guiden för varje spelares enhet.
 
-- **Auto-detektera** (standard): körs när MIDI öppnas. Knappen **Sök efter enhet igen** söker på nytt, t.ex. om USB-kabeln kopplades in efteråt. Den väljer modell om MIDI-portens namn matchar entydigt, annars Generic.
-- **Generic**: fungerar som tidigare. Ett manuellt val sparas tills du byter eller söker igen.
-- **LED**: nio Launchpad-modeller och APC Mini MK2 (röd testfeedback). Push 2 avaktiverad tills paletten verifierats. Välj utgång uttryckligen; manuellt val tillåter okända portnamn.
+- **Auto** (standard): modellen väljs när portnamnet passar en enda modell. Passar det flera visas knappar att välja mellan. Annars Generic.
+- **Lampor**: 26 modeller (Beta). På från start för modeller med stöd (`autoLight`). Modeller med kända fabriksnoter lyser direkt, övriga när padsen kopplats. Av sparas per modell (`ledPref`). Två likadana enheter: ingen lyser förrän första trycket visar vilken som är spelarens. Valt "ljud tillbaka" och pads inlärda i ett läge som lamporna skulle ändra lämnas i fred tills guiden öppnas.
+- **Utan lampprofil**: valet Ljus och ljud tillbaka till padsen skickar noterna till enheten (samma inställning som Feedback till padsen).
+- **Innan padsen kopplats**: kända modeller använder fabriksnoterna, så pad 1–8 spelar bana 1–8. Trumset följer General MIDI.
 
 ## Status och begränsningar
-- Inget är testat på fysisk hårdvara. Portnamnen för auto-detektering och SysEx-bytes behöver bekräftas på riktiga enheter.
-- Källor: Novations programmer's reference för Launchpad X, Mini MK3 och Pro MK3 (kontrollerade via sökutdrag, inga sidcitat insamlade).
-- Övriga modeller har overifierade hjälptexter och ingen LED.
-- LED och enhetsval gäller inte Versus (spelare 2 saknar egen profil).
-- Android: extra utgångsportar visas som "namn port 2".
-- Kvar från planen: JSON-schema, verifiering av övriga modeller, groove-puls, menyanimationer, per spelare-profiler.
+- **Inget är testat på fysisk hårdvara.** Portnamn, steg och lampor behöver bekräftas på riktiga enheter.
+- `basis` i `guides.json` visar hur säkra stegen är. Vid `general` säger spelet själv att knapparna inte är bekräftade.
+- Enheter utan USB-MIDI (äldre MPC, Octatrack) kan inte kännas igen genom ett interface och väljs i listan.
+- Maschine kräver Native Instruments drivrutin på dator. MPC Studio, Renaissance, Element och Touch är gjorda för datorprogrammet.
+- Safari på iPhone och iPad saknar MIDI.
 
 ## Underhåll
-Redigera `app/src/main/assets/www/midi/devices.json`, kör `python3 tools/build-midi-db.py` och `node tools/test-midi-devices.cjs`.
+Se `app/src/main/assets/www/midi/README.md`. Tester: `test-midi-devices`, `test-midi-led-profiles`, `test-midi-reconnect` och `test-midi-guide-browser`.
 
 ## Identifiering efter återanslutning
 Android använder USB-serienumret när enheten rapporterar ett unikt sådant. Annars, och i webbläsare/Windows, kan padsen behöva läras in igen.

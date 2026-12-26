@@ -31,6 +31,12 @@ core=core.replace("ceText('ceSong',T(game.song)+' · '+ce.notes.length+' '+T('no
 core=core.replace('const src=ce.src,bus=ce.bus;ce.src=ce.bus=null;','const src=ce.src,bus=ce.bus;ce.src=ce.bus=null;studioStopSounds();')
 core=core.replace("x.fillText(ceZoomLabel()+' · ↑',W-7,bottom+15,Math.max(55,W-left-88))","x.fillText(ceZoomLabel()+' · ↑',W-7,bottom+15,Math.max(55,W-left-88));studioDrawOverview()")
 core=core.replace("const {first,count}=ceLaneRange(ce.laneView),left=W<400?38:58","const {first,count}=ceLaneRange(ce.laneView),left=W<400?38:76")
+# The sound itself, behind the notes.
+core=core.replace("  const segs=tmSegs(),spb0=","  studioDrawWave(x,ce.geom);\n  const segs=tmSegs(),spb0=")
+assert 'studioDrawWave' in core
+# Notes the analysis was unsure about get a frame of their own.
+core=core.replace("x.fillRect(left+(n.ins-first+.5)*lw-2,y-1,4,2)\n","x.fillRect(left+(n.ins-first+.5)*lw-2,y-1,4,2);studioDrawDoubt(x,n,nx,y,w,h)\n")
+assert 'studioDrawDoubt' in core
 # A full-size desktop grid needs slightly taller notes at high zoom (and larger text).
 core=core.replace("(W<400?'9':'11')+'px system-ui'","(W<400?'9':'13')+'px system-ui'").replace("(W<400?'9':'10')+'px system-ui'","(W<400?'9':'12')+'px system-ui'")
 core=core.replace("if(ce.busy)return false;\n  let clean;", "if(ce.busy)return false;\n  if(ce.src)ceStop();\n  let clean;")

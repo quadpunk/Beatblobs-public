@@ -135,7 +135,7 @@ let combos=0,worst=0;const rows=[];
 for(const style of ['neon','metal','ibiza'])for(const [w,h] of sizes)for(const lanes of [4,8]){
   context.innerWidth=w;context.innerHeight=h;context.S.cameraMode='1';
   context.setup(style,lanes,'pads',true);
-  for(const mode of ['1','2','3','4','5']){
+  for(const mode of ['1','2','3','4','5','6']){
     context.S.cameraMode=mode;context.renderGame();context.renderGame();
     const s=context.gameSnapshot(),E=s.E,camera=E.cameraShot===1?s.cam:s.venueCam,qv=E.highPack.visuals.quaternius09;
     const r=audit(`${style} ${w}x${h} ${lanes}L mode${mode}(shot ${E.cameraShot})`,E,camera,qv);combos++;worst=Math.max(worst,r.bigFlat);

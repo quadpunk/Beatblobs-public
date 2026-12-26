@@ -24,6 +24,13 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Toast;
 
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+
 import androidx.webkit.WebViewAssetLoader;
 
 /**
@@ -40,6 +47,7 @@ public class MainActivity extends Activity {
     private HapticBridge haptics;
     private BackupBridge backup;
     private TvBridge tv;
+    private LanBridge lan;
     private ValueCallback<Uri[]> fileCallback;
     private long lastBack = 0;
     private volatile boolean swedish = false;
@@ -50,6 +58,40 @@ public class MainActivity extends Activity {
         public void setLanguage(String language) {
             swedish = "sv".equals(language);
         }
+    }
+
+    /**
+     * The one question the page may ask the internet: synchronized lyrics from lrclib.net, while lyrics are switched on.
+     * Only the title and the artist are sent. Called on WebView's own background thread.
+     */
+    private static WebResourceResponse searchLyrics(Uri page) {
+        HttpURLConnection c = null;
+        try {
+            Uri.Builder u = Uri.parse("https://lrclib.net/api/search").buildUpon();
+            for (String k : new String[]{"track_name", "artist_name"}) {
+                String v = page.getQueryParameter(k);
+                if (v != null && !v.isEmpty()) u.appendQueryParameter(k, v.length() > 120 ? v.substring(0, 120) : v);
+            }
+            c = (HttpURLConnection) new URL(u.build().toString()).openConnection();
+            c.setConnectTimeout(8000);
+            c.setReadTimeout(12000);
+            c.setRequestProperty("User-Agent", "MIDI-Beat");
+            if (c.getResponseCode() == 200) {
+                ByteArrayOutputStream out = new ByteArrayOutputStream();
+                byte[] b = new byte[16384];
+                try (InputStream in = c.getInputStream()) {
+                    for (int n; (n = in.read(b)) > 0; ) {
+                        out.write(b, 0, n);
+                        if (out.size() > 4 << 20) throw new IOException("too large");
+                    }
+                }
+                return new WebResourceResponse("application/json", "utf-8", new ByteArrayInputStream(out.toByteArray()));
+            }
+        } catch (IOException | RuntimeException ignored) {
+        } finally {
+            if (c != null) c.disconnect();
+        }
+        return new WebResourceResponse("application/json", "utf-8", 502, "Unavailable", null, new ByteArrayInputStream(new byte[0]));
     }
 
     @Override
@@ -86,10 +128,14 @@ public class MainActivity extends Activity {
         s.setLoadWithOverviewMode(true);
         s.setUseWideViewPort(true);
         s.setSupportZoom(false);
+        // The network permission is for Versus on two devices only. The page itself stays off the network, as before.
+        s.setBlockNetworkLoads(true);
 
         web.setWebViewClient(new WebViewClient() {
             @Override
             public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+                if ("/lrclib/search".equals(request.getUrl().getPath())
+                        && "appassets.androidplatform.net".equals(request.getUrl().getHost())) return searchLyrics(request.getUrl());
                 return loader.shouldInterceptRequest(request.getUrl());
             }
 
@@ -137,6 +183,8 @@ public class MainActivity extends Activity {
         web.addJavascriptInterface(haptics, "BBHaptics");
         backup = new BackupBridge(this, web);
         web.addJavascriptInterface(backup, "BBBackup");
+        lan = new LanBridge(this, web);
+        web.addJavascriptInterface(lan, "BBLan");
         web.addJavascriptInterface(new LanguageBridge(), "BBLocale");
         // Använd en ny URL för varje APK-version, utan att rensa IndexedDB eller inställningar.
         // Samma origin behåller användarens låtar, egna noter och kalibrering.
@@ -228,6 +276,7 @@ public class MainActivity extends Activity {
         if (tv != null) tv.close();
         if (midi != null) midi.close();
         if (backup != null) backup.close();
+        if (lan != null) lan.close();
         if (web != null) web.destroy();
         super.onDestroy();
     }

@@ -235,6 +235,9 @@ imported charts and edits remain on the device unless you explicitly share them.
 - **Adult scenery:** Metal features guitar mounts, pentagram medallions and flickering wall torches; Ibiza has distant islands and boats silhouetted against the sunset horizon.
 - **Performance:** Adult audience animations use a GPU-driven instanced mesh of about 1,000–1,260 spectators, a shared pose atlas, beat-synced hopping and swaying, slow rim-light palette changes (no per-frame instance/texture uploads), batched wall ornaments, and a graphics-only adaptive render scale after sustained slow frames. Kids uses the same adaptive render scale in crowd scenes: simplified middle-distance 3D Blobs are instanced and updated at 15 Hz, and the distant crowd uses pre-baked beat-synchronised sprite poses. Input judgment and song time are unchanged.
 - **Notes in both Kids and Adult:** low-profile colored tokens with a small gray cap, matching open-ring pads, subtle beat lines, and consistent four/eight-lane colors. Raised catwalk with full-body spectator clearance in both modes; Ibiza has a denser audience with forward/backward caps in its prewarmed crowd atlases.
+- **Performers:** `tools/build-performer.py` bakes body, hair, clothes, expressions and the face picture (`tools/face_paint.py`); run `tools/trim-performer.cjs` on the result, full and `-lite`.
+- **Input time:** `input-clock.js` compares event time stamps with the game's clock and corrects them only when they have clearly drifted.
+- **Menu music by scene:** `MB_TRACKS` in `index.html`; Metal plays `metal-menu.mp3`, all others the soundtrack below.
 - **Menu soundtrack:** the supplied FutureAmbient_3 MP3 plays in a continuous loop across the menus and fades out for gameplay or calibration. Android attempts playback at startup;
   browsers that block autoplay start the loop after the first permitted interaction. Speakers also pulse to the measured bass attacks of the menu music; the Neon / Kids menu wall features a changing localized message.
 - **Fretboard icon:** four color-coded notes and pads on the game highway, shared by browser tabs, installed web apps and Android launchers.
@@ -381,6 +384,7 @@ unrestricted MIT license for the entire game and all media**:
 | ADTOF model and separate adapter | [CC BY-NC-SA 4.0](../app/src/main/assets/www/adtof/LICENSE-ADTOF.txt), noncommercial |
 | Four Tricks & Traps demo recordings | [CC0 1.0 (Public Domain)](../app/src/main/assets/www/demos/DEMO-MUSIC-LICENSE.txt) |
 | FutureAmbient_3 menu soundtrack | [Bundled soundtrack; other rights reserved](../app/src/main/assets/www/music/MENU-MUSIC-LICENSE.txt) |
+| Metal menu loop (`metal-menu.mp3`) | Original, made by `tools/build-menu-rock.py`; same license as the code |
 | Third-party graphics library, font and groove patterns | [Individual licenses and attribution](../THIRD_PARTY_LICENSES.md) |
 
 For a commercial or entirely unrestricted distribution, remove or replace
@@ -493,3 +497,22 @@ Automated local checks: `python3 tools/check_public.py`, `node tools/test-tv.cjs
 **Graphics and menu controls (1.1.77):** Settings → Graphics offers independent Low/High scene quality, three render-resolution profiles and brightness/contrast/saturation (default 100%, reset available). Standard is the exact previous render-resolution policy, including dynamic resolution and the High venue tiers. Economy starts at 72% of that pixel scale; Sharp requests supersampling on capable hardware and a full-scale initial High venue, with adaptive tiers still active. TV and Versus retain their original upper limits. Additional Sharp supersampling is bounded by the render-target dimensions and 4K pixel budget; a pre-existing Standard scale above that limit is not reduced by choosing Sharp. The current render dimensions are shown in settings. Picture adjustments apply to the game canvas rather than text/UI; they do not alter timing or chart geometry. The song screen keeps a prominent Play button directly beneath difficulty, with timing, drum mode, sample editing and recording in More options. The last-used input is highlighted on the start screen. Nickname and Backup & restore are in Settings → Info (Profile). Camera mode is a single named selector, with the original available views preserved. During solo pause, Sound & sync provides music, hit and crowd volume, plus manual per-input and visual timing corrections without moving the audio playback position. The full calibration wizard remains outside active runs; Versus has its existing separate pause behavior. All preferences are local. Tests cover legacy render-scale parity, preference bindings, unchanged pause position, existing chart/scene/input policies and whole-script startup. Real browser layout and GPU verification are included in CI; real-device performance remains to be measured.
 
 **Name-change preview (1.1.78):** MIDI-Beat replaces the player-facing Beat Blobs name in the menus, browser/PWA, Android app, Chart Studio, export filenames, TV banner and README artwork. The instrument-highway launcher icon already contains no text and remains unchanged. The Android package ID, signing requirements, service-worker scope and cache-key prefix, application storage keys, indexed databases, nickname and achievement data, backup format, .bbchart schema and legacy MIDI-track identifier stay compatible with the earlier name. The repository was renamed to Midibeat; the earlier release remains available and new signed APKs are published under versioned tags. The Android document-export bridge accepts both old and new filename prefixes. The name-change preview was the basis for this public release.
+
+## Versus on two devices
+
+`windows/src/lan.rs` is the Windows program's version of the two Java files below; change the protocol in both. `LanLink.java` is the connection (sockets only, no Android classes), `LanBridge.java` finds devices with Android's service
+discovery and carries messages, `lan.js` is the game's side. The page sees `window.BBLan`; without it nothing is shown.
+
+- Order: hello → the host says yes → song (notes, section, rules, size and SHA-256 of the audio) → have / need → audio in 192 KB
+  pieces, four on the way → lobby → both ready → both build their stage → the host names a start time → play.
+- The start time is converted with the quickest of eight pings. After the start no clock is shared: a pause pauses both,
+  and each device continues from its own position.
+- Everything received is copied field by field in `readSong`. Extend that function when a message gets a new field, and raise `V` when
+  old and new versions cannot play together.
+- A received song has no library id, so nothing about its audio is stored. `release` in `index.html` lets go of it.
+- The connection is not encrypted. Only private addresses are accepted, one guest at a time, and nothing is sent before the host says yes.
+- `setBlockNetworkLoads(true)` keeps the web page itself off the network although the app now has the permission.
+- With target SDK 36 or later, check Android's rules for local network access before raising it.
+- Tests: `tools/test-lan.cjs` (Java sockets, received data) and `tools/test-lan-browser.cjs` (two browsers through the same Java class).
+  Both take `--rust` for Android against Windows; that needs `cargo` and downloads `mdns-sd` and `base64`, so it is not in the default run.
+  Android's own device discovery needs two real Android devices.

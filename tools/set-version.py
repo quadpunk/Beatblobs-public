@@ -8,6 +8,7 @@ if not re.fullmatch(r'\d+\.\d+\.\d+',name) or type(code) is not int or code<1: r
 rules={
  'app/build.gradle':[(r'(?m)^([ \t]*versionCode )\d+',rf'\g<1>{code}'),(r"(?m)^([ \t]*versionName )'[^']+'",rf"\g<1>'{name}-public'")],
  'app/src/main/assets/www/index.html':[(r"const BUILD='[^']+';",f"const BUILD='v{name}-public';"),(r'manifest\.webmanifest\?v=[^"]+',f'manifest.webmanifest?v={name}')],
+ 'app/src/main/assets/www/editor.html':[(r'MIDI-Beat · \d+\.\d+\.\d+',f'MIDI-Beat · {name}')],
  'app/src/main/assets/www/sw.js':[(r"const V=PREFIX\+'[^']+';",lambda m: f"const V=PREFIX+'{name}-public" + (m[0].split("-build-",1)[1].split("'",1)[0].join(["-build-", ""]) if "-build-" in m[0] else "") + "';")]}
 changed=[]
 for file,fixes in rules.items():

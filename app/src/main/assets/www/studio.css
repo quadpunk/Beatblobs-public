@@ -96,3 +96,33 @@ button,select,summary,label,.seg{touch-action:manipulation}
  .transport select,.fill-options input,.fill-options select,input:not([type=checkbox],[type=range]),select{height:34px}
  .top-actions button{padding:3px 7px}
 }
+
+/* ---- Same look as the game's menus: one face, a dark slab with the four lanes along its top, one filled button per place, and side panels as tabs ---- */
+@font-face{font-family:'BB Text';font-weight:500;font-display:swap;src:url(fonts/saira-semi-condensed-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'BB Text';font-weight:700;font-display:swap;src:url(fonts/saira-semi-condensed-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'BB Title';font-weight:800;font-display:swap;src:url(fonts/saira-extra-condensed-latin-800-normal.woff2) format('woff2')}
+:root{--base:#080a16;--panel:#0f1224;--surface:#1a2040;--line:#262d4c;--fg:#f3f6fb;--muted:#a5b0cc;--aqua:#35e4ff;--primary:#35e4ff;--focus:#fff;--lanes:linear-gradient(90deg,#3ddc84 0 25%,#ff4d5e 0 50%,#ffd23f 0 75%,#3f8cff 0)}
+[hidden]{display:none!important}
+body,button,input,select{font-family:'BB Text','Segoe UI',Roboto,system-ui,sans-serif}
+.editor-head h1{font-family:'BB Title','BB Text',sans-serif;font-weight:800;text-transform:uppercase;font-size:24px;line-height:1}
+button,input:not([type=checkbox],[type=range]),select{background:#1b2242;border-color:transparent;border-radius:6px;font-weight:700}
+input:not([type=checkbox],[type=range]),select{background:#0b0e1e;border-color:var(--line);font-weight:500}
+button.primary,.primary{background:var(--aqua);color:#04121b;border-color:transparent}
+.topbar{border-bottom:0;position:relative}.topbar::after{content:"";position:absolute;inset:auto 0 0;height:3px;background:var(--lanes)}
+.sidebar{align-content:start}
+.side-tabs{display:flex;gap:3px;padding:3px;background:rgba(0,0,0,.4);border-radius:8px;position:sticky;top:0;z-index:2}
+.side-tabs button{flex:1;min-width:0;min-height:34px;padding:6px 4px;font-size:13px;background:transparent;color:var(--muted)}
+.side-tabs button[aria-selected=true]{background:#232b52;color:#fff;box-shadow:inset 0 -3px 0 var(--aqua)}
+.pane{background:var(--panel);border-color:transparent}.pane summary{font-size:14px}.pane[open] summary{border-bottom-color:var(--line)}
+.editor-main{background:var(--panel);border-color:transparent}
+.level-row button[data-level][aria-pressed=true]{background:#f3f6fb;color:#0b0d18}.level-row [aria-pressed=true] small{color:#33405f}
+.try{display:inline-flex;align-items:center;gap:5px;background:#2b1b45;color:#ffd6f0}
+#studioTry{position:fixed;inset:0;z-index:50;background:#05060f}#studioTry iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+#studioTryWait{position:absolute;inset:0;z-index:1;display:grid;place-content:center;justify-items:center;gap:14px;background:#05060f;font-size:18px}
+@media(pointer:coarse){.side-tabs button{min-height:44px}}
+@media(max-width:900px){.topbar::after{display:none}}
+.transport select{padding-block:2px}
+@media(max-width:520px){.tool-button{flex-direction:column;gap:2px}.tool-button span{font-size:10px}}
+
+/* The logo keeps the height the title had, so the notes lose no room. */
+.brand.logoPic svg{display:block;height:24px;width:auto}.brand .logoName{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}@media(max-width:760px){.brand.logoPic svg{height:19px}}@media(max-width:520px){.brand.logoPic svg{height:16px}}

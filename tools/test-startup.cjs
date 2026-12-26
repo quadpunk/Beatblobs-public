@@ -74,14 +74,14 @@ async function launch(input,failOnce=false,defaultHigh=false){
   assert.equal(w.__bb.graphicsStatus().loading,defaultHigh);
   assert.equal(d.querySelector('#nickGraphicsChoice [data-graphics=low]').getAttribute('aria-pressed'),'true');
   d.querySelector('#nickLangB').click();
-  assert.equal(d.querySelector('#nickGraphicsChoice [data-graphics=high]').textContent,'Detaljerad (3D)');
+  assert.equal(d.querySelector('#nickGraphicsChoice [data-graphics=ultra]').textContent,'Hög (3D)');
   assert.equal(d.querySelector('#themeSeg [data-t=adult]').textContent,'Vuxen');
   assert.equal(d.querySelector('#themeSeg2 [data-t=kids]').textContent,'Barn');
   for(const id of ['midiNoteMode','wizNoteMode'])assert.match(d.getElementById(id).textContent,/Välj Note\/Keyboard-läge.*Note On.*CC/);
 
-  assert.equal(d.querySelector('#startGraphicsB').textContent,defaultHigh?'Laddar grafik…':'Grafik: Prestanda (2D)');
+  assert.equal(d.querySelector('#startGraphicsB').textContent,defaultHigh?'Laddar grafik…':'Grafik: Förenklad (2D)');
   d.querySelector('#nickLangB').click();
-  assert.equal(d.querySelector('#nickGraphicsChoice [data-graphics=high]').textContent,'Detailed (3D)');
+  assert.equal(d.querySelector('#nickGraphicsChoice [data-graphics=ultra]').textContent,'High (3D)');
   assert.equal(d.querySelector('#themeSeg [data-t=adult]').textContent,'Adult');
   assert.equal(d.querySelector('#themeSeg2 [data-t=kids]').textContent,'Kids');
   for(const id of ['midiNoteMode','wizNoteMode'])assert.match(d.getElementById(id).textContent,/Select Note\/Keyboard mode.*Note On.*CC/);
@@ -93,13 +93,13 @@ async function launch(input,failOnce=false,defaultHigh=false){
   midiPacket([0x90,36,0]);assert.equal(midiMsg.textContent,beforeMidi);
   midiPacket([0x90,36,100]);assert.match(midiMsg.textContent,/36/);
 
-  assert.equal(d.querySelector('#startGraphicsB').textContent,defaultHigh?'Loading graphics…':'Graphics: Performance (2D)');
+  assert.equal(d.querySelector('#startGraphicsB').textContent,defaultHigh?'Loading graphics…':'Graphics: Simplified (2D)');
   d.querySelector('#nickInput').value='StartupTest';d.querySelector('#nickOkFirst').click();assert(d.querySelector('#start.on'),'name form reaches start');
   const firstFrame=frames.find(f=>f.name==='frame');assert(firstFrame,'actual animation loop scheduled');let frameTime=w.performance.now();const drawFrame=(delta=120)=>firstFrame(frameTime=Math.max(frameTime+delta,w.performance.now()));drawFrame();assert(renders>0,'actual scene renderer was invoked');
   if(defaultHigh){
    assert(!d.querySelector('#graphicsLoading').hidden,'automatic High load has visible progress');
    releaseHigh();for(let i=0;i<30&&!w.__bb.graphicsStatus().highReady;i++)await new Promise(r=>setImmediate(r));
-   assert.equal(d.querySelector('#startGraphicsB').textContent,'Graphics: Detailed (3D)');drawFrame();
+   assert.equal(d.querySelector('#startGraphicsB').textContent,'Graphics: High (3D)');drawFrame();
    assert(w.__bb.graphicsStatus().menuHigh,'automatic High scene without clicking the toggle');
    assert(d.querySelector('#graphicsLoading').hidden);assert.deepEqual(errors.map(String),[]);return;
   }
@@ -115,7 +115,8 @@ async function launch(input,failOnce=false,defaultHigh=false){
     for(const el of [menu,panel,logo,nav])measured.set(el,el.getBoundingClientRect);
     menu.getBoundingClientRect=()=>rect(360,640);
     logo.getBoundingClientRect=()=>rect(332,48);
-    panel.getBoundingClientRect=()=>rect(332*(+panel.style.zoom||1),510*(+panel.style.zoom||1));
+    // A panel that scrolls is as high as the limit it was given (max-height in the style sheet), otherwise as high as its content.
+    panel.getBoundingClientRect=()=>rect(332*(+panel.style.zoom||1),Math.min(510,panel.dataset.scroll?parseFloat(panel.style.getPropertyValue('--scroll-h')):Infinity)*(+panel.style.zoom||1));
     w.getComputedStyle=(el,...args)=>el===menu?{paddingTop:'12px',paddingBottom:'64px',paddingLeft:'14px',paddingRight:'14px',rowGap:'10px'}:getCSS.call(w,el,...args);
     try{
       // A wrapped camera dropdown adds an entire row. Low still needs room
@@ -131,7 +132,7 @@ async function launch(input,failOnce=false,defaultHigh=false){
       w.getComputedStyle=getCSS;[w.innerWidth,w.innerHeight]=before;
       for(const [el,method] of measured)el.getBoundingClientRect=method;
       delete menu.clientWidth;delete menu.clientHeight;delete panel.scrollWidth;delete panel.scrollHeight;
-      panel.style.zoom='';menu.classList.remove('on');start.classList.add('on');
+      panel.style.zoom='';delete panel.dataset.scroll;menu.classList.remove('on');start.classList.add('on');
     }
   }
   const change=(el,value,type='change')=>{el.value=value;el.dispatchEvent(new w.Event(type,{bubbles:true}))};
@@ -154,37 +155,37 @@ async function launch(input,failOnce=false,defaultHigh=false){
   assert.equal(JSON.parse(w.localStorage.getItem('bb_settings')).cameraMode,'1');
   // Kids High must work with zero downloaded Adult model scripts.
   d.querySelector('#themeSeg [data-t=kids]').click();
-  d.querySelector('#startGraphicsChoice [data-graphics=high]').click();
-  assert.equal(d.querySelector('#startGraphicsB').textContent,'Graphics: Detailed (3D)');
+  d.querySelector('#startGraphicsChoice [data-graphics=ultra]').click();
+  assert.equal(d.querySelector('#startGraphicsB').textContent,'Graphics: High (3D)');
   drawFrame(600);
   assert(w.__bb.graphicsStatus().kidsMenu);
   assert.equal(w.__bb.graphicsStatus().adultAssets,0);
   assert.equal(w.__bb.menuScene.children.filter(o=>o.userData?.inner).length,8);
   d.querySelector('#startGraphicsB').click();
-  assert.equal(d.querySelector('#startGraphicsB').textContent,'Graphics: Performance (2D)');
+  assert.equal(d.querySelector('#startGraphicsB').textContent,'Graphics: Simplified (2D)');
   assert.equal(w.__bb.graphicsStatus().kidsMenu,false);
   d.querySelector('#themeSeg [data-t=adult]').click();
-  d.querySelector('#startGraphicsChoice [data-graphics=high]').click();
+  d.querySelector('#startGraphicsChoice [data-graphics=ultra]').click();
   assert(!d.querySelector('#graphicsLoading').hidden,'visible progress while High assets are delayed');
   assert.equal(d.querySelector('#startGraphicsB').textContent,'Loading graphics…');
   assert.equal(d.querySelector('#startGraphicsB').getAttribute('aria-pressed'),'false');
-  assert.equal(d.querySelector('#startGraphicsChoice [data-graphics=high]').getAttribute('aria-busy'),'true');
+  assert.equal(d.querySelector('#startGraphicsChoice [data-graphics=ultra]').getAttribute('aria-busy'),'true');
   assert.equal(d.querySelector('#graphicsLoadingBar').value,0);
   assert.equal(w.__bb.graphicsStatus().highReady,false);
   releaseHigh();
   if(failOnce===true){
-   for(let i=0;i<30&&d.querySelector('#startGraphicsB').textContent!=='Graphics: Performance (2D)';i++)await new Promise(r=>setImmediate(r));
-   assert.equal(d.querySelector('#startGraphicsB').textContent,'Graphics: Performance (2D)');
+   for(let i=0;i<30&&d.querySelector('#startGraphicsB').textContent!=='Graphics: Simplified (2D)';i++)await new Promise(r=>setImmediate(r));
+   assert.equal(d.querySelector('#startGraphicsB').textContent,'Graphics: Simplified (2D)');
    assert(!d.querySelector('#graphicsNotice').hidden,'visible fallback notice');
    assert.equal(errors.length,1);errors.length=0;
    d.querySelector('#startGraphicsB').click();
   }
-  for(let i=0;i<30&&d.querySelector('#startGraphicsB').textContent!=='Graphics: Detailed (3D)';i++)await new Promise(r=>setImmediate(r));
-  assert.equal(d.querySelector('#startGraphicsB').textContent,'Graphics: Detailed (3D)','all High assets loaded');assert.equal(d.querySelector('#startGraphicsChoice [data-graphics=high]').getAttribute('aria-pressed'),'true');
-  drawFrame();assert.equal(d.querySelector('#startGraphicsB').textContent,'Graphics: Detailed (3D)','High frame did not fall back: '+errors.map(String).join('; '));
-  assert(!cameraButton.hidden);assert(d.querySelector('#graphicsLoading').hidden);assert(streamUpdates>=10,'stream byte progress');assert(observedProgress.some(n=>n>0&&n<99),'intermediate byte progress visible');assert(w.__bb.graphicsStatus().menuHigh,'actual High menu active');
-  for(const id of ['cameraStartB','cameraMenuB'])assert.deepEqual([...d.querySelector('#'+id).querySelectorAll('option')].map(b=>b.value),['A','1','2','3','4']);
-  assert.deepEqual([...d.querySelector('#cameraModeB').querySelectorAll('option')].map(b=>b.value),['A','1','2','3','4','5']);
+  for(let i=0;i<30&&d.querySelector('#startGraphicsB').textContent!=='Graphics: High (3D)';i++)await new Promise(r=>setImmediate(r));
+  assert.equal(d.querySelector('#startGraphicsB').textContent,'Graphics: High (3D)','all High assets loaded');assert.equal(d.querySelector('#startGraphicsChoice [data-graphics=ultra]').getAttribute('aria-pressed'),'true');
+  drawFrame();assert.equal(d.querySelector('#startGraphicsB').textContent,'Graphics: High (3D)','High frame did not fall back: '+errors.map(String).join('; '));
+  assert(!cameraButton.hidden);assert(d.querySelector('#graphicsLoading').hidden);assert(streamUpdates>=6,'stream byte progress, two pieces for each of the three sources Ultra needs');assert.equal(evalScript('typeof DJ10_MODELS'),'undefined','older DJ not fetched');assert(observedProgress.some(n=>n>0&&n<99),'intermediate byte progress visible');assert(w.__bb.graphicsStatus().menuHigh,'actual High menu active');
+  for(const id of ['cameraStartB','cameraMenuB'])assert.deepEqual([...d.querySelector('#'+id).querySelectorAll('option')].map(b=>b.value),['A','1','2','3','4','6']);
+  assert.deepEqual([...d.querySelector('#cameraModeB').querySelectorAll('option')].map(b=>b.value),['A','1','2','3','4','6','5']);
   for(const mode of ['2','3','4','A','1']){
     const b=cameraButton.querySelector("select");change(b,mode);
     assert.equal(b.value,mode);
@@ -195,7 +196,7 @@ async function launch(input,failOnce=false,defaultHigh=false){
   for(const id of ['cameraStartB','cameraMenuB'])assert.equal(d.querySelector('#'+id+' select').value,'1');
   assert.equal(d.querySelector('#cameraModeB select').value,'5');
   drawFrame();
-  d.querySelector('#startGraphicsB').click();assert.equal(d.querySelector('#startGraphicsB').textContent,'Graphics: Performance (2D)');
+  d.querySelector('#startGraphicsB').click();assert.equal(d.querySelector('#startGraphicsB').textContent,'Graphics: Simplified (2D)');
   assert(cameraButton.hidden);assert.equal(JSON.parse(w.localStorage.getItem('bb_settings')).cameraMode,'5');
   Object.assign(w.__bb.game,{on:true,paused:true,counting:false,pauseSt:12.3,pauseElapsed:12.4});
   const prefs=()=>JSON.parse(w.localStorage.getItem("bb_settings")),baseOffset=prefs().offsetMs;
