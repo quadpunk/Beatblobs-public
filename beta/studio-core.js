@@ -351,10 +351,25 @@ function refineChart(res0,dk,weak){const dubs=res0.filter(n=>n.dub);let res=res0
       i=j}}
   game.fixInfo={add:add.length+wAdd,del:del.size+dubs.length-keptDub+gDel};
   return out.sort((a,b)=>a.t-b.t)}
+/* Hard keeps nearly everything in songs whose slides or loose drumming give no clear grid, and was then the same chart as Expert. In songs with
+ * plenty of notes it is thinned to about five in six: first what follows closest after another hit, cymbals before toms and kicks, soft before
+ * strong. Crashes and strong snares stay, and never do two hits in a row disappear. */
+const HARD_SHARE=.90,HARD_GOAL=.83;
+function easeHard(notes,expert){
+  if(expert.length<60||notes.length<=expert.length*HARD_SHARE)return notes;
+  const span=notes[notes.length-1].t-notes[0].t;if(expert.length/Math.max(1,span)<2)return notes;
+  const G=[];for(const n of notes){const g=G[G.length-1];if(g&&n.t-g.t<.015)g.n.push(n);else G.push({t:n.t,n:[n]})}
+  const free=[];G.forEach((g,i)=>{const gap=i?g.t-G[i-1].t:9;for(const n of g.n){
+    if(n.ins===7||(n.ins===1||n.ins===2)&&(n.acc||0)>=0)continue;
+    free.push([Math.min(1,gap/.5)+(n.ins===3||n.ins===4?0:n.ins===0?.35:.5)+(n.acc<0?-.25:n.acc>0?.3:0)+(g.n.length>1?-.12:0)+i*1e-7,i,n])}});
+  free.sort((a,b)=>a[0]-b[0]);const gone=new Set(),hit=new Set();let left=notes.length-Math.round(expert.length*HARD_GOAL);
+  for(const [,i,n] of free){if(left<=0)break;if(hit.has(i)||hit.has(i-1)||hit.has(i+1))continue;gone.add(n);hit.add(i);left--}
+  return notes.filter(n=>!gone.has(n));
+}
 function buildChart(onsets,diffKey){
   if(diffKey==='veryeasy'){const easy=buildChart(onsets,'easy');return singleNotes(easy.length?easy:foldNotes(buildChart(onsets,'hard'),'veryeasy'))}
   if(diffKey!=='hard'&&DIFF[diffKey]){const k2='L|'+diffKey;const base=buildChart(onsets,'hard');if(CC(onsets).cl&&CC(onsets).cl.k===k2&&CC(onsets).cl.base===base)return CC(onsets).cl.res;
-    const res=foldNotes(thinChart(base,diffKey,game.beat0,game.beatDur),diffKey);CC(onsets).cl={k:k2,base,res};return res}
+    const thin=thinChart(base,diffKey,game.beat0,game.beatDur),res=foldNotes(diffKey==='adv'?easeHard(thin,base):thin,diffKey);CC(onsets).cl={k:k2,base,res};return res}
   const key=diffKey+'|'+(S.fix!==false)+'|'+(S.cmode||'arcade')+'|'+!!GROOVES+'|'+game.beatDur+'|'+game.beat0+'|'+JSON.stringify(game.fixP||0);
   if(CC(onsets).cc&&CC(onsets).cc.key===key){game.fixInfo=CC(onsets).cc.info;return CC(onsets).cc.res}
   const res=refineChart(buildChartRaw(onsets,diffKey),diffKey,onsets.weak);CC(onsets).cc={key,res,info:game.fixInfo};return res}
@@ -407,6 +422,55 @@ function estimateBeat(raw){
   let bp=P,br=R(P);for(let p=P*.985;p<=P*1.015;p+=.0001){const r=R(p);if(r[0]>br[0]){br=r;bp=p}}P=bp;
   let ph=br[1]/(2*Math.PI)*P;if(ph<0)ph+=P;
   return {P,ph};
+}
+/* ================= Sång: när sjunger någon? =================
+   Only for the singer on Ultra's Metal stage. Runs in a background thread on the device, stands still while a song is played, and is
+   kept with the song. Audio, chart, clock and score are never touched. Without a result the singer follows a fixed plan. */
+let vocalJob=null;
+function vocalInfo(text=''){const e=$('vocalInfo'),on=!!text&&ultraOn()&&adultStyle()==='metal'&&metalAct()==='band';e.hidden=!on;e.textContent=on?text:''}
+function vocalFound(buf,list){if(game.buf!==buf)return;game.vocals={buf,list,run:null,plan:null};vocalInfo(list.length?T('Sångaren på scenen följer sången i låten.'):T('Ingen sång hittades. Sångaren peppar publiken i stället.'))}
+async function startVocals(){
+  startTimeline();
+  const V=window.BBVocals,buf=game.buf,rec=game.songRec;
+  if(vocalJob&&vocalJob.buf!==buf){vocalJob.api?.stop();vocalJob=null}
+  if(buf&&rec&&!VS_ROLE){await songLyrics(buf,rec);if(game.buf!==buf)return}
+  if(!V||!buf||!rec||VS_ROLE||!ultraOn()){vocalInfo();return}
+  if(game.lyrics?.lines){if(vocalJob){vocalJob.api?.stop();vocalJob=null}vocalFound(buf,BBLyrics.voices(game.lyrics.lines,buf.duration));game.vocals.lyrics=true;vocalInfo(T('Sångaren på scenen följer låttexten.'));return}
+  if(game.vocals?.buf===buf){vocalFound(buf,game.vocals.list);return}
+  vocalInfo();if(vocalJob)return;
+  const demo=rec.demo?V.DEMOS[rec.demoKey]:null;if(demo){vocalFound(buf,demo);return}
+  const job=vocalJob={buf,api:null};
+  try{
+    const saved=rec.id?(await lib.get(rec.id))?.vocals:null;if(vocalJob!==job)return;
+    if(saved?.v===V.VERSION&&Array.isArray(saved.list)){vocalFound(buf,saved.list);return}
+    if(navigator.deviceMemory<3)return; // too little memory for a network beside the game
+    job.api=V.analyse(buf,{busy:()=>game.on||game.mode==='load',progress:p=>{if(vocalJob===job&&game.buf===buf)vocalInfo(T('Lyssnar efter sången, till sångaren på scenen… {0} %',Math.round(p*100)))}});
+    const list=await job.api.promise;if(!list||vocalJob!==job)return;
+    vocalFound(buf,list);if(rec.id)await lib.patch(rec.id,{vocals:{v:V.VERSION,list}});
+  }catch(e){console.warn('Vocal analysis unavailable',e);if(vocalJob===job)vocalInfo()}
+  finally{if(vocalJob===job)vocalJob=null}
+}
+/* What the singer should do in this picture; null = unknown. */
+// The menu music has no vocals: hands and hair only, mouth closed.
+const MENU_CUE=Object.freeze({mic:false,voice:false,since:99,left:99,hush:true});
+function singerCue(){
+  const V=window.BBVocals,run=game.playback;if(!V||game.free||game.calRun||game.lesson||!run)return null;
+  const t=Number.isFinite(game.vClk)?game.vClk:game.lastSt||0;
+  if(game.vocals?.buf===game.buf){const v=game.vocals;if(v.run!==game.runId){v.run=game.runId;v.plan=V.plan(v.list,run)}return V.at(v.plan,t)}
+  // The analysis stands still during play. What it had time for is used; after that the singer rests while there are no drums and otherwise follows the fixed plan.
+  if(!Array.isArray(game.raw))return null;
+  let g=singerGuess;if(g?.run!==game.runId||g.buf!==game.buf){const k=vocalJob?.buf===game.buf&&vocalJob.api?.known()||{list:[],until:0};
+    g=singerGuess={run:game.runId,buf:game.buf,until:k.until,plan:V.plan(k.list,run),band:V.plan(V.band(game.raw.map(n=>n.t)),run)}}
+  const L=run.b-run.a,at=run.a+(L>0?(Math.max(0,t)*run.rate)%L:0);if(at<g.until)return V.at(g.plan,t);
+  const c=V.at(g.band,t);return c.mic?null:c;
+}
+let singerGuess=null;
+/* The first time a song is played with the singer on stage: a short wait, so the beginning is known. Saved with the song afterwards. */
+async function waitVocals(limit=6000){
+  if(!vocalJob||vocalJob.buf!==game.buf||!ultraOn()||adultStyle()!=='metal'||metalAct()!=='band')return;
+  const job=vocalJob,g=game.seg,goal=Math.min(g.b,g.a+75),end=performance.now()+limit;$('sceneLoadingLabel').textContent=T('Lyssnar efter sången…');
+  while(vocalJob===job&&game.mode==='song'&&performance.now()<end){const u=job.api?.known().until||0;if(u>=goal)break;sceneStep(.2+.4*Math.min(1,u/goal));await new Promise(r=>setTimeout(r,120))}
+  if(!$('sceneLoading').hidden)$('sceneLoadingLabel').textContent=T('Förbereder låten…');
 }
 
 const GM={35:0,36:0,38:1,40:1,37:1,39:2,42:3,44:3,46:4,41:5,43:5,45:5,47:6,48:6,50:6,49:7,51:7,52:7,55:7,57:7,59:7};
@@ -794,6 +858,7 @@ function ceDraw(){
   }
   x.save();x.beginPath();x.rect(left,top,W-left,lh);x.clip();
   const a=Math.max(ce.start,ce.a),b=Math.min(end,ce.b);if(b>a){x.fillStyle='rgba(53,211,228,.10)';x.fillRect(left,tx(b),W-left,tx(a)-tx(b))}
+  studioDrawWave(x,ce.geom);
   const segs=tmSegs(),spb0=60/tmSegAt(ce.start,segs).bpm,stepB=(ceStep()||ce.beat/4)/ce.beat;let visB=stepB;
   while(visB<1&&visB*spb0*lh/ce.span<3)visB*=2;visB=Math.min(visB,1);
   const timeMarks=ceTimeMarks(ce.start,end);
@@ -810,7 +875,7 @@ function ceDraw(){
     const y=tx(n.t),c='#'+ADULT_LANE_COLORS[n.ins].toString(16).padStart(6,'0'),w=Math.max(5,lw*.69),h=ceNoteHeight(ce.geom);
     const nx=left+(n.ins-first+.5)*lw-w/2;
     if((boxKeys||ce.selection).has(ceKey(n))){x.fillStyle='#eafaff';x.fillRect(nx-2,y-h/2-2,w+4,h+4)}
-    x.fillStyle=c;x.fillRect(nx,y-h/2,w,h);x.fillStyle=n.acc>0?'#fff':n.acc<0?'#718095':'#222937';x.fillRect(left+(n.ins-first+.5)*lw-2,y-1,4,2)
+    x.fillStyle=c;x.fillRect(nx,y-h/2,w,h);x.fillStyle=n.acc>0?'#fff':n.acc<0?'#718095':'#222937';x.fillRect(left+(n.ins-first+.5)*lw-2,y-1,4,2);studioDrawDoubt(x,n,nx,y,w,h)
   }
   if(drag?.moved&&drag.preview){for(const n of drag.preview){
     if(n.ins<first||n.ins>=first+count)continue;

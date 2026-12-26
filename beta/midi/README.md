@@ -1,5 +1,15 @@
 # MIDI-beat device database
 
-Auto detection is the default; unknown or ambiguous devices use Generic. Manual selection overrides detection. Candidate setup hints are not certified compatibility. Ten opt-in beta LED profiles: nine Launchpads and APC Mini MK2 (red-only test feedback). Push 2 is disabled pending palette verification. Manual selection permits explicit non-DAW output selection; automatic mode requires matching names. No physical tests. Split-screen uses existing MIDI mapping, not independent LED profiles.
+Automatic detection is the default. A port name that fits several models gives buttons with the possible models; unknown devices use Generic. A manual choice overrides detection.
 
-Edit devices.json and led-profiles.json, run `python tools/build-midi-db.py`, then `node tools/test-midi-devices.cjs`. CI checks generated data. Record exact manual revision, page, date and hardware test results before claiming verification.
+| File | Holds |
+| --- | --- |
+| `devices.json` | One entry per model: name, `port_names` (extra names used by the ports), `guide`, optional `start_pads` (factory channel and notes of pads 1–8) |
+| `guides.json` | Setup guide per device family: cable type, short steps in Swedish and English, drawing, buttons to press, tip, and `basis` |
+| `led-profiles.json` | How to light the pads |
+
+`basis` tells how sure the steps are: `official` (maker's manual or support page), `community` (published protocol work) or `general` (normal way of working; the game says that the exact buttons are not confirmed).
+
+LED profiles: 25 beta profiles, none tested on real hardware. `encoder` is left out for plain notes, or `sysex_rgb`, `sysex_rgb_all`, `sysex_color`, `atom`. `port_role` picks the DAW or User port where the device needs it. `same_notes` means that the mode switch does not renumber the pads. `learned_channel` lights the channel that was learned.
+
+After an edit run `python3 tools/build-midi-db.py`, then `node tools/test-midi-devices.cjs` and `node tools/test-midi-led-profiles.cjs`. Record source and hardware results before claiming verification.

@@ -10,7 +10,7 @@ body.bb-tv .scr.on:not(#hud):not(#chartedit) .small{font-size:clamp(13px,1.8vw,1
 body.bb-tv .scr.on:not(#hud):not(#chartedit) .lbl{font-size:clamp(12px,1.5vw,16px)}
 body.bb-tv .scr.on:not(#hud):not(#chartedit) button,body.bb-tv .scr.on:not(#hud):not(#chartedit) select{min-height:40px}
 body.bb-tv #hud .htop{top:max(12px,4vh);left:max(14px,4vw);right:max(14px,4vw)}
-body.bb-tv.adult #timeL,body.bb-tv.adult #prog,body.bb-tv.adult #meterW,body.bb-tv.adult #lifeW{left:max(14px,4vw)}
+body.bb-tv #timeL,body.bb-tv #prog,body.bb-tv #meterW,body.bb-tv #lifeW{left:max(14px,4vw)}
 body.bb-tv #bbVersusRoot .vsBar{padding-inline:max(12px,3vw)}
 body.bb-tv #bbVersusRoot .vsSetup{padding:max(15px,3vh) max(18px,4vw)}
 body.bb-tv #bbVersusRoot .vsPanel{max-width:min(920px,100%);padding:16px}
@@ -26,3 +26,6 @@ body.bb-tv #stTvRemote{min-height:44px}
  body.bb-tv .scr.on:not(#hud):not(#chartedit) .panel{font-size:17px}
  body.bb-tv #song .panel,body.bb-tv #set .panel{width:min(960px,100%)}
 }
+/* Help sits in the bottom left corner of the main menu: inside the safe area, with the hint beside it. */
+body.bb-tv #bHelp{left:max(20px,4vw)!important;bottom:3vh!important}
+#bbTvHint{left:calc(max(20px,4vw) + 104px)}

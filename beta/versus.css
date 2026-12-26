@@ -36,6 +36,11 @@ body.bb-versus-child #res .panel{max-height:100%;overflow:auto;touch-action:pan-
 #bbVersusRoot .vsLayoutRow{margin:10px auto;max-width:400px;text-align:left}
 #bbVersusRoot .vsAbove .vsFrames{flex-direction:column-reverse}
 #bbVersusRoot .vsAbove iframe{width:100%;height:calc(50% - 1px);min-height:0;flex:1 1 0}
+/* Shared lyrics: between the two highways side by side, at the left edge when the players sit opposite each other. */
+#bbVersusRoot .vsLyric{position:absolute;z-index:1;left:50%;top:46%;width:min(17vw,340px);margin-left:max(-8.5vw,-170px);text-align:center;font-size:clamp(12px,2.1vmin,26px)}
+#bbVersusRoot .vsLyric>div{transform-origin:center}
+#bbVersusRoot .vsAbove .vsLyric{left:8px;top:72%;width:26vw;margin:0;text-align:left}
+#bbVersusRoot .vsAbove .vsLyric>div{transform-origin:left center}
 #bbVersusRoot .vsAbove iframe:nth-child(2){transform:rotate(180deg)}
 #bbVersusRoot .vsAbove .vsBar{height:30px}
 #bbVersusRoot .vsAbove .vsOverlay:not(.vsResult){inset:30px 0 0}
@@ -83,3 +88,11 @@ body.bb-versus-child.adult #stepLbl{top:calc(max(10px,env(safe-area-inset-top)) 
 #bbVersusRoot .vsSetup button,#bbVersusRoot .vsSetup .vsBindings button{min-height:clamp(36px,5.2vmin,42px);font-size:clamp(12px,2.1vmin,17px)}
 #bbVersusRoot .vsSetup .vsPanel>.vsActions{position:sticky;bottom:0;background:#20243b;padding:8px 0 clamp(10px,2vmin,16px)}
 #bbVersusRoot .vsSetup .vsPanel>.vsActions button{min-width:180px;min-height:clamp(40px,6vmin,50px)}
+/* A player frame is only ever a playfield: its own start menu never shows through while loading. */
+body.bb-versus-child #start,body.bb-versus-child #startNav{visibility:hidden}
+/* Side by side: the result is a strip below the players, so it no longer covers their numbers. */
+#bbVersusRoot .vsStage:not(.vsAbove) .vsOverlay.vsResult{position:static;flex:0 0 auto;background:#121827;padding:0}
+#bbVersusRoot .vsStage:not(.vsAbove) .vsResult .vsPanel{max-width:none;border-radius:0;display:flex;align-items:center;gap:4px 18px;text-align:left;padding:clamp(8px,1.8vmin,16px) clamp(12px,3vw,40px)}
+#bbVersusRoot .vsStage:not(.vsAbove) .vsResult .vsPanel h2{margin:0}
+#bbVersusRoot .vsStage:not(.vsAbove) .vsResult .vsActions{flex:1;padding:0;flex-wrap:nowrap;justify-content:flex-end}
+#bbVersusRoot .vsStage:not(.vsAbove) .vsResult .vsActions button{flex:0 1 170px;min-width:90px;min-height:44px}

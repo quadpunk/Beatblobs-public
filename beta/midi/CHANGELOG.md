@@ -6,6 +6,9 @@
 
 # Changelog
 
+## 0.5 (game 1.1.99, milestone M18)
+134 models (17 new). Every model has a drawing and short numbered steps in both languages, from `guides.json`. Port names for detection, model suggestions when the name is ambiguous, factory notes for pads 1–8. 25 beta LED profiles through one encoder shared with Versus. The pad guide lights the next pad.
+
 ## 0.1
 Initial candidate inventory; no certified hardware profiles.
 
